@@ -82,6 +82,10 @@ struct AddressBarView: View {
                 }
             }
 
+            if let tab, tab.article != nil {
+                ScholarlyBadges(tab: tab, manager: manager)
+            }
+
             if tab?.displayURL != nil {
                 Button {
                     manager.toggleBookmark()

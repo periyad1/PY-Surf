@@ -79,8 +79,27 @@ final class BrowserWebView: WKWebView {
 
     /// Ada teks terpilih (WebKit menampilkan "Copy")? Tambahkan submenu Highlight.
     private func addHighlightMenu(to menu: NSMenu) {
-        guard let manager = tab?.manager, !manager.isPrivate,
+        guard let manager = tab?.manager,
               let copyIndex = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierCopy" }) else { return }
+
+        // Salin dengan sitasi (juga di jendela private: hanya menyalin, tidak menyimpan apa pun).
+        let citeMenu = NSMenu()
+        let inText = NSMenuItem(title: tr("Kutipan + Sitasi dalam Teks", "Quote + In-text Citation"),
+                                action: #selector(copyWithCitation(_:)), keyEquivalent: "")
+        inText.target = self
+        inText.representedObject = false
+        citeMenu.addItem(inText)
+        let withRef = NSMenuItem(title: tr("Kutipan + Daftar Pustaka", "Quote + Reference Entry"),
+                                 action: #selector(copyWithCitation(_:)), keyEquivalent: "")
+        withRef.target = self
+        withRef.representedObject = true
+        citeMenu.addItem(withRef)
+        let cite = NSMenuItem(title: tr("Salin dengan Sitasi (APA)", "Copy with Citation (APA)"), action: nil, keyEquivalent: "")
+        cite.image = NSImage(systemSymbolName: "quote.opening", accessibilityDescription: nil)
+        cite.submenu = citeMenu
+        menu.insertItem(cite, at: copyIndex + 1)
+
+        guard !manager.isPrivate else { return }
 
         let submenu = NSMenu()
         for color in HighlightColor.allCases {
@@ -94,7 +113,13 @@ final class BrowserWebView: WKWebView {
         let highlight = NSMenuItem(title: tr("Highlight", "Highlight"), action: nil, keyEquivalent: "")
         highlight.image = NSImage(systemSymbolName: "highlighter", accessibilityDescription: nil)
         highlight.submenu = submenu
-        menu.insertItem(highlight, at: copyIndex + 1)
+        menu.insertItem(highlight, at: copyIndex + 2)
+    }
+
+    @objc private func copyWithCitation(_ sender: NSMenuItem) {
+        guard let tab else { return }
+        let includeReference = sender.representedObject as? Bool ?? false
+        Task { await tab.copySelectionWithCitation(includeReference: includeReference) }
     }
 
     @objc private func highlightFromMenu(_ sender: NSMenuItem) {

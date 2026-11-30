@@ -2,6 +2,15 @@
 
 ## Belum dirilis
 
+## 0.9.0 — 2026-11-30
+
+- Versi gratis (Open Access): di halaman artikel berbayar muncul lencana hijau "PDF Gratis"/"Versi Gratis" bila ada versi legal di repositori, arXiv, atau situs penerbit; klik untuk membukanya di tab baru
+- Lencana abu-abu "Berbayar" untuk artikel tertutup (perlu langganan/login institusi) tanpa versi gratis; klik untuk tips akses dan pencarian di Google Scholar
+- Peringatan retraksi: artikel yang ditarik, diragukan (expression of concern), atau dikoreksi diberi lencana merah/oranye di address bar beserta rincian dan tautan pemberitahuannya; juga diperingatkan saat membuat sitasi
+- Jendela Referensi: semua referensi ber-DOI diperiksa otomatis; tanda merah untuk yang ditarik, tombol hijau untuk membuka versi gratis
+- Salin dengan Sitasi: pilih teks → klik kanan → Salin dengan Sitasi (APA), menghasilkan “kutipan” (Penulis et al., 2023), bisa sekalian dengan entri daftar pustaka; juga ⌥⇧⌘C dan dari daftar highlight di panel Catatan
+- Pemeriksaan hanya mengirim DOI ke OpenAlex & Crossref, hasil disimpan 7 hari, tidak berjalan di jendela private, dan bisa dimatikan di menu PY-Surf
+
 ## 0.8.0 — 2026-11-30
 
 - Cari di Workspace (⇧⌘F, tombol 🔍 di toolbar): satu kotak untuk mencari tab, referensi, isi catatan, teks highlight, bookmark, dan riwayat; bisa di workspace ini atau di semua workspace

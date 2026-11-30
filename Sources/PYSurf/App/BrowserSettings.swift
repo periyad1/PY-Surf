@@ -16,6 +16,7 @@ final class BrowserSettings {
     private enum Keys {
         static let suspendMinutes = "suspendInactiveTabsMinutes"
         static let siteZoom = "siteZoom"
+        static let scholarlyChecks = "scholarlyChecks"
     }
 
     /// Pilihan menu "Tidurkan Tab Tidak Aktif". 0 = mati.
@@ -26,6 +27,11 @@ final class BrowserSettings {
         didSet { UserDefaults.standard.set(suspendAfterMinutes, forKey: Keys.suspendMinutes) }
     }
 
+    /// Periksa Open Access & retraksi artikel secara otomatis (mengirim DOI saja ke OpenAlex & Crossref).
+    var scholarlyChecks: Bool {
+        didSet { UserDefaults.standard.set(scholarlyChecks, forKey: Keys.scholarlyChecks) }
+    }
+
     /// Zoom per domain, mis. ["kompas.com": 1.25]. Hanya nilai selain 100% yang disimpan.
     @ObservationIgnored private var siteZoom: [String: Double]
 
@@ -34,6 +40,7 @@ final class BrowserSettings {
     init() {
         let defaults = UserDefaults.standard
         suspendAfterMinutes = defaults.object(forKey: Keys.suspendMinutes) as? Int ?? 30
+        scholarlyChecks = defaults.object(forKey: Keys.scholarlyChecks) as? Bool ?? true
         siteZoom = defaults.dictionary(forKey: Keys.siteZoom) as? [String: Double] ?? [:]
     }
 

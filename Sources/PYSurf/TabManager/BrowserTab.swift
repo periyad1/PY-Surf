@@ -303,6 +303,7 @@ extension BrowserTab: WKNavigationDelegate {
                 await self.restoreHighlights()
                 if self.article == nil, let info = await self.detectArticle(), info.isArticle {
                     self.article = info
+                    self.checkScholarlyStatus()
                 }
             }
         }

@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.8.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.9.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -138,11 +138,18 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Pencarian di seluruh workspace (tab, referensi, catatan, highlight, bookmark, riwayat)
 - [x] Tombol Salin & Tempel di address bar; DOI bisa langsung diketik/ditempel
 
+**0.9 — Integritas & akses**
+- [x] Lencana versi gratis (Open Access) dari OpenAlex
+- [x] Peringatan retraksi/koreksi (Crossref + Retraction Watch, OpenAlex), di halaman dan di daftar referensi
+- [x] Salin kutipan dengan sitasi dalam teks APA (+ entri daftar pustaka)
+
 **1.0 — Matang**
+- [ ] Jejak sitasi: jumlah "cited by", artikel yang mengutip, dan artikel terkait (OpenAlex)
+- [ ] Buka lewat proxy perpustakaan kampus (EZproxy)
 - [ ] Impor dari Zotero (BibTeX) dan bookmark Safari/Chrome
 - [ ] Tes dengan situs jurnal utama: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
 
-**Prinsip privasi riset:** semua data riset disimpan di Mac pengguna. Yang dikirim ke luar hanya DOI ke Crossref saat membuat sitasi.
+**Prinsip privasi riset:** semua data riset disimpan di Mac pengguna. Yang dikirim ke luar hanya DOI: ke Crossref saat membuat sitasi, dan ke OpenAlex & Crossref untuk memeriksa versi gratis dan retraksi (bisa dimatikan).
 
 ## 🌴 Fase 3 — v2.0 (Bulan 6+)
 

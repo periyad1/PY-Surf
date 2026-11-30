@@ -60,6 +60,11 @@ struct BrowserCommands: Commands {
                 }
             }
 
+            Toggle(tr("Periksa Versi Gratis & Retraksi Artikel", "Check Articles for Free Versions & Retractions"), isOn: Binding(
+                get: { services.settings.scholarlyChecks },
+                set: { services.settings.scholarlyChecks = $0 }
+            ))
+
             Toggle(tr("Blokir Pelacak & Iklan", "Block Trackers & Ads"), isOn: Binding(
                 get: { services.contentBlocker.isEnabled },
                 set: { services.contentBlocker.isEnabled = $0 }
@@ -252,6 +257,13 @@ struct BrowserCommands: Commands {
                 .disabled(manager.isPrivate)
 
             Divider()
+
+            Button(tr("Salin Teks Terpilih dengan Sitasi", "Copy Selection with Citation")) {
+                if let tab = manager.selectedTab {
+                    Task { await tab.copySelectionWithCitation(includeReference: false) }
+                }
+            }
+            .keyboardShortcut("c", modifiers: [.command, .shift, .option])
 
             Button(tr("Highlight Teks Terpilih", "Highlight Selected Text")) { manager.highlightSelection() }
                 .keyboardShortcut("h", modifiers: [.command, .shift])

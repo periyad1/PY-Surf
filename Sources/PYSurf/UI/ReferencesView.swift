@@ -82,6 +82,12 @@ struct ReferencesView: View {
         .navigationSubtitle(tr("\(allReferences.count) referensi · \(workspaceName)", "\(allReferences.count) references · \(workspaceName)"))
         .searchable(text: $query, placement: .toolbar, prompt: tr("Cari judul, penulis, jurnal, DOI", "Search title, author, journal, DOI"))
         .onChange(of: workspaces.activeID) { viewedWorkspaceID = nil }
+        .task(id: "\(workspaceID)-\(allReferences.count)") {
+            // Periksa retraksi & versi gratis semua referensi ber-DOI (hasil disimpan 7 hari).
+            let services = AppServices.shared
+            guard services.settings.scholarlyChecks else { return }
+            await services.scholarly.checkAll(allReferences.map(\.doi))
+        }
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Picker(tr("Workspace", "Workspace"), selection: Binding(
@@ -175,6 +181,8 @@ private struct ReferenceRow: View {
 
     private var library: PDFLibrary { AppServices.shared.pdfLibrary }
 
+    private var scholarly: ScholarlyStatus? { AppServices.shared.scholarly.status(for: reference.doi) }
+
     /// PDF tersimpan yang masih ada di disk.
     private var pdf: String? {
         guard let file = reference.pdfFile, library.fileExists(file) else { return nil }
@@ -188,6 +196,31 @@ private struct ReferenceRow: View {
                 .font(style.isFormatted ? .callout : .system(.caption, design: .monospaced))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let scholarly, scholarly.isProblematic || scholarly.hasCorrection {
+                let serious = scholarly.isProblematic
+                Image(systemName: serious ? "exclamationmark.triangle.fill" : "exclamationmark.circle")
+                    .foregroundStyle(serious ? Color.red : Color.orange)
+                    .help(scholarly.notices.isEmpty
+                          ? tr("Artikel ini ditandai ditarik (retracted). Periksa sebelum mengutip.",
+                               "This article is marked as retracted. Check before citing it.")
+                          : scholarly.notices.map(\.title).joined(separator: ", ")
+                            + tr(". Periksa sebelum mengutip.", ". Check before citing it."))
+                    .accessibilityLabel(serious ? tr("Peringatan retraksi", "Retraction warning") : tr("Ada koreksi", "Has correction"))
+            }
+
+            if pdf == nil, let scholarly, let oa = scholarly.oaURL, let free = URL(string: oa) {
+                Button {
+                    openURL(free)
+                } label: {
+                    Image(systemName: "lock.open.fill")
+                        .foregroundStyle(Color.green)
+                }
+                .buttonStyle(.borderless)
+                .help(tr("Buka versi gratis (Open Access)", "Open the free (Open Access) version")
+                      + (scholarly.oaHost.map { " · \($0)" } ?? ""))
+                .accessibilityLabel(tr("Buka versi gratis: ", "Open free version: ") + reference.title)
+            }
 
             if let pdf {
                 Button {

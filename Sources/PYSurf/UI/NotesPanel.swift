@@ -44,6 +44,15 @@ struct NotesPanel: View {
         .frame(minWidth: 260, idealWidth: 300, maxWidth: 420, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private func copyQuote(_ highlight: PageHighlight, tab: BrowserTab, page: URL, workspaceID: UUID, includeReference: Bool) {
+        let doi = note?.doi.isEmpty == false ? note!.doi : (tab.article?.doi ?? "")
+        Task {
+            let ref = await QuoteCitation.reference(doi: doi, url: page, title: note?.title ?? tab.title, article: tab.article,
+                                                    workspace: workspaceID, services: services)
+            QuoteCitation.copy(quote: highlight.quote, reference: ref, includeReference: includeReference)
+        }
+    }
+
     private func unavailable(_ text: String) -> some View {
         Text(text)
             .font(.callout)
@@ -121,6 +130,13 @@ struct NotesPanel: View {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(highlight.quote, forType: .string)
                             }
+                            Button(tr("Salin Kutipan + Sitasi (APA)", "Copy Quote + Citation (APA)")) {
+                                copyQuote(highlight, tab: tab, page: page, workspaceID: workspaceID, includeReference: false)
+                            }
+                            Button(tr("Salin Kutipan + Daftar Pustaka", "Copy Quote + Reference Entry")) {
+                                copyQuote(highlight, tab: tab, page: page, workspaceID: workspaceID, includeReference: true)
+                            }
+                            Divider()
                             Button(tr("Hapus Highlight", "Remove Highlight"), role: .destructive) {
                                 services.notes.removeHighlight(highlight, page: page, workspace: workspaceID)
                                 Task { await tab.removeHighlight(highlight) }

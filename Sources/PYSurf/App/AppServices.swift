@@ -22,6 +22,7 @@ final class AppServices {
     let pdfLibrary = PDFLibrary()
     let notes = NotesStore()
     let theme = ThemeSettings()
+    let scholarly = ScholarlyChecker()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

@@ -40,6 +40,15 @@ struct CitationPopover: View {
             Label(tr("Sitasi", "Citation"), systemImage: "quote.opening")
                 .font(.headline)
 
+            if let doi = tab.article?.doi, let status = manager.services.scholarly.status(for: doi), status.isProblematic {
+                Label(tr("Artikel ini ditarik atau diragukan (lihat lencana merah di address bar). Pertimbangkan ulang sebelum mengutip.",
+                         "This article was retracted or flagged (see the red badge in the address bar). Reconsider before citing it."),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(Color.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if isLoading {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)

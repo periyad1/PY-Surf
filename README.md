@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.8.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.9.0.
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -25,6 +25,8 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Referensi per workspace** (⇧⌘R): salin daftar pustaka, ekspor BibTeX/RIS untuk Zotero, Mendeley, LaTeX
 - **Pustaka PDF per proyek**: simpan PDF jurnal ke folder workspace dengan nama "Penulis Tahun - Judul.pdf", terhubung ke referensinya (login institusi tetap berlaku)
 - **Highlight & catatan**: highlight teks (4 warna, ⇧⌘H), panel Catatan per halaman (⌥⌘N), ekspor ke Markdown lengkap dengan sitasi
+- **Versi gratis & peringatan retraksi**: lencana hijau bila ada versi Open Access legal, lencana merah bila artikel ditarik atau diragukan (data OpenAlex, Crossref, Retraction Watch)
+- **Salin dengan Sitasi** (⌥⇧⌘C): “kutipan” (Penulis et al., 2023) siap tempel, bisa dengan entri daftar pustaka
 - **Cari di Workspace** (⇧⌘F): tab, referensi, catatan, highlight, bookmark, dan riwayat dalam satu kotak, di satu atau semua workspace
 
 **Menjelajah**
@@ -48,7 +50,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Unduhan ditandai karantina agar diperiksa Gatekeeper sebelum dibuka
 - Halaman peringatan untuk sertifikat tidak valid, tanpa opsi melewati
 - Berjalan di App Sandbox; tab yang crash dimuat ulang tanpa menutup aplikasi
-- Data riset tersimpan di Mac; untuk sitasi, hanya nomor DOI yang dikirim ke doi.org
+- Data riset tersimpan di Mac; yang dikirim hanya nomor DOI: ke doi.org untuk sitasi, ke OpenAlex & Crossref untuk cek versi gratis/retraksi (bisa dimatikan)
 
 Rencana lengkap ada di [ROADMAP.md](ROADMAP.md), perubahan tiap versi di [CATATAN-RILIS.md](CATATAN-RILIS.md).
 
@@ -96,7 +98,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.8.0.
+> **Status:** 🚧 Heading to v1.0, version 0.9.0.
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -108,6 +110,8 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **References per workspace** (⇧⌘R): copy a bibliography, export BibTeX/RIS for Zotero, Mendeley, LaTeX
 - **PDF library per project**: save journal PDFs to the workspace folder as "Author Year - Title.pdf", linked to their references (institutional logins still apply)
 - **Highlights & notes**: highlight text (4 colors, ⇧⌘H), a per-page Notes panel (⌥⌘N), export to Markdown with citations
+- **Free versions & retraction warnings**: a green badge when a legal Open Access version exists, a red badge when an article was retracted or flagged (data from OpenAlex, Crossref, Retraction Watch)
+- **Copy with Citation** (⌥⇧⌘C): “quote” (Author et al., 2023) ready to paste, optionally with the reference entry
 - **Search Workspace** (⇧⌘F): tabs, references, notes, highlights, bookmarks, and history in one box, in one or all workspaces
 
 **Browsing**
@@ -131,7 +135,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - Downloads are quarantined so Gatekeeper checks them before they open
 - Warning page for invalid certificates, with no way to bypass it
 - Runs in the App Sandbox; a crashed tab reloads without closing the app
-- Research data stays on your Mac; for citations, only the DOI is sent to doi.org
+- Research data stays on your Mac; only DOIs are sent: to doi.org for citations, to OpenAlex & Crossref for free-version/retraction checks (can be turned off)
 
 See [ROADMAP.md](ROADMAP.md) for the plan and [CATATAN-RILIS.md](CATATAN-RILIS.md) for release notes (in Indonesian).
 
