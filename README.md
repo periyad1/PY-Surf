@@ -15,7 +15,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
-## Fitur Saat Ini (v0.1, pengembangan)
+## Fitur Saat Ini (v0.2, pengembangan)
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup

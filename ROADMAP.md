@@ -78,7 +78,7 @@ Tujuan: browser yang bisa dipakai sehari-hari untuk kebutuhan dasar.
 - [x] Bisa diset sebagai browser default
 - [x] Cari di halaman, upload file, dialog `alert`/`confirm`, halaman error
 - [ ] Pembaruan otomatis dari GitHub Releases
-- [ ] 🏁 **Rilis v0.1 (beta publik)**
+- [ ] 🏁 **Rilis v0.2 (beta publik pertama)**
 
 ## 🌊 Fase 2 — v1.0 (Bulan 3–5)
 
