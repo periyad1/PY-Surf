@@ -10,6 +10,10 @@ import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Updater.shared.startAutomaticChecks()
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         let services = AppServices.shared
         services.openMainWindow?()

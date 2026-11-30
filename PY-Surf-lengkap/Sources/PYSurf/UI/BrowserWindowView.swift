@@ -18,6 +18,9 @@ struct BrowserWindowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if !manager.isPrivate {
+                UpdateBanner()
+            }
             TabBarView(manager: manager)
             Divider()
 

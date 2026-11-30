@@ -30,6 +30,9 @@ final class DownloadItem: Identifiable {
     var progress: Double = 0
     var state: State = .downloading
 
+    /// Lokasi sementara di container PY-Surf selama mengunduh.
+    @ObservationIgnored var temporaryURL: URL?
+
     @ObservationIgnored weak var download: WKDownload?
     @ObservationIgnored var progressObservation: NSKeyValueObservation?
 
@@ -93,9 +96,19 @@ final class DownloadManager: NSObject {
         itemsByDownload[ObjectIdentifier(download)] = nil
     }
 
+    /// Folder Downloads pengguna yang asli (/Users/<nama>/Downloads), bukan jalur
+    /// container sandbox, agar file langsung terlihat di Finder.
+    static var downloadsFolder: URL {
+        if let entry = getpwuid(getuid()), let home = entry.pointee.pw_dir {
+            return URL(fileURLWithPath: String(cString: home), isDirectory: true)
+                .appendingPathComponent("Downloads", isDirectory: true)
+        }
+        return FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    }
+
     /// Folder Downloads + nama file unik: "laporan.pdf", "laporan (1).pdf", …
-    private static func uniqueDestination(for suggestedFilename: String) -> URL {
-        let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    static func uniqueDestination(for suggestedFilename: String) -> URL {
+        let folder = downloadsFolder
         let safeName = suggestedFilename.replacingOccurrences(of: "/", with: "-")
         let base = (safeName as NSString).deletingPathExtension
         let ext = (safeName as NSString).pathExtension
@@ -111,7 +124,7 @@ final class DownloadManager: NSObject {
     }
 
     /// Tandai file sebagai unduhan dari internet agar Gatekeeper memeriksanya.
-    private static func applyQuarantine(to url: URL, source: URL?) {
+    static func applyQuarantine(to url: URL, source: URL?) {
         var properties: [String: Any] = [
             kLSQuarantineAgentNameKey as String: "PY-Surf",
             kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload as String,
@@ -134,29 +147,54 @@ extension DownloadManager: WKDownloadDelegate {
         decideDestinationUsing response: URLResponse,
         suggestedFilename: String
     ) async -> URL? {
-        let destination = Self.uniqueDestination(for: suggestedFilename)
-        if let item = trackedItem(for: download) {
-            item.filename = destination.lastPathComponent
-            item.destination = destination
+        // WebKit menulis file lewat proses jaringan terpisah. Folder sementara milik
+        // PY-Surf selalu diizinkan sandbox; setelah selesai, PY-Surf sendiri yang
+        // memindahkannya ke ~/Downloads.
+        let safeName = suggestedFilename.replacingOccurrences(of: "/", with: "-")
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PYSurfDownloads", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+            trackedItem(for: download)?.state = .failed("Folder sementara tidak bisa dibuat: \(error.localizedDescription)")
+            return nil
         }
-        return destination
+        let temporary = folder.appendingPathComponent(safeName.isEmpty ? "unduhan" : safeName)
+        if let item = trackedItem(for: download) {
+            item.filename = temporary.lastPathComponent
+            item.temporaryURL = temporary
+        }
+        return temporary
     }
 
     func downloadDidFinish(_ download: WKDownload) {
-        if let item = trackedItem(for: download) {
+        if let item = trackedItem(for: download), let temporary = item.temporaryURL {
             item.progress = 1
-            item.state = .finished
-            if let destination = item.destination {
+            let destination = Self.uniqueDestination(for: item.filename)
+            do {
+                try FileManager.default.moveItem(at: temporary, to: destination)
+                try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent())
+                item.destination = destination
+                item.filename = destination.lastPathComponent
+                item.state = .finished
                 Self.applyQuarantine(to: destination, source: item.sourceURL)
+            } catch {
+                item.state = .failed("Tidak bisa menyimpan ke Downloads: \(error.localizedDescription)")
             }
         }
         finish(download)
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        if let item = trackedItem(for: download), item.state != .cancelled {
-            let nsError = error as NSError
-            item.state = nsError.code == NSURLErrorCancelled ? .cancelled : .failed(error.localizedDescription)
+        if let item = trackedItem(for: download) {
+            if item.state != .cancelled {
+                let nsError = error as NSError
+                item.state = nsError.code == NSURLErrorCancelled ? .cancelled : .failed(error.localizedDescription)
+            }
+            if let temporary = item.temporaryURL {
+                try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent())
+            }
         }
         finish(download)
     }

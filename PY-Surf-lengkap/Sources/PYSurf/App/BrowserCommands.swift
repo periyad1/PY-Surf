@@ -30,6 +30,17 @@ struct BrowserCommands: Commands {
 
     var body: some Commands {
         // MARK: Menu aplikasi
+        CommandGroup(after: .appInfo) {
+            Button("Periksa Pembaruan…") {
+                Task { await Updater.shared.checkFromMenu() }
+            }
+
+            Toggle("Periksa Pembaruan Otomatis", isOn: Binding(
+                get: { Updater.shared.autoCheck },
+                set: { Updater.shared.autoCheck = $0 }
+            ))
+        }
+
         CommandGroup(after: .appSettings) {
             Toggle("Blokir Pelacak & Iklan", isOn: Binding(
                 get: { services.contentBlocker.isEnabled },

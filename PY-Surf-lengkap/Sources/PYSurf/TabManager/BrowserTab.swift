@@ -16,7 +16,7 @@ import WebKit
 @Observable
 final class BrowserTab: NSObject, Identifiable {
     let id = UUID()
-    let webView: WKWebView
+    let webView: BrowserWebView
 
     private(set) var title: String = "Tab Baru"
     private(set) var url: URL?
@@ -30,14 +30,19 @@ final class BrowserTab: NSObject, Identifiable {
     var isSecure: Bool { url?.scheme?.lowercased() == "https" && !isShowingErrorPage }
 
     @ObservationIgnored weak var manager: TabManager?
+
+    /// Diaktifkan sesaat oleh menu klik kanan "Unduh …": permintaan jendela baru
+    /// berikutnya diunduh, bukan dibuka sebagai tab.
+    @ObservationIgnored private var downloadsNextNewWindow = false
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private var isLoadingErrorPage = false
 
     init(configuration: WKWebViewConfiguration, manager: TabManager?) {
-        self.webView = WKWebView(frame: .zero, configuration: configuration)
+        self.webView = BrowserWebView(frame: .zero, configuration: configuration)
         self.manager = manager
         super.init()
 
+        webView.tab = self
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true   // swipe trackpad
@@ -49,6 +54,21 @@ final class BrowserTab: NSObject, Identifiable {
 
     func load(_ url: URL) {
         webView.load(URLRequest(url: url))
+    }
+
+    /// Dipanggil menu klik kanan "Unduh …" sebelum menjalankan aksi "buka di jendela baru".
+    func downloadNextNewWindowRequest() {
+        downloadsNextNewWindow = true
+        // Pengaman: jika WebKit tidak jadi meminta jendela baru, batalkan setelah 2 detik.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, self.downloadsNextNewWindow else { return }
+            self.downloadsNextNewWindow = false
+            self.manager?.services.downloads.reportFailure(
+                filename: "Unduhan",
+                message: "Unduhan tidak dimulai: WebKit tidak mengirim alamatnya."
+            )
+        }
     }
 
     /// Memasang / melepas daftar blokir pelacak sesuai pengaturan.
@@ -169,6 +189,16 @@ extension BrowserTab: WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard let manager else { return nil }
+
+        if downloadsNextNewWindow {
+            downloadsNextNewWindow = false
+            let downloads = manager.services.downloads
+            webView.startDownload(using: navigationAction.request) { download in
+                downloads.track(download)
+            }
+            return nil
+        }
+
         let tab = manager.newTab(configuration: configuration)
         return tab.webView
     }

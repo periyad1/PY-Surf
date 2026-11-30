@@ -23,6 +23,7 @@ PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swi
 - Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Bisa dijadikan browser default macOS
+- Pemberitahuan versi baru dari GitHub Releases
 
 **Privasi & keamanan**
 - Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
