@@ -7,10 +7,12 @@
 //  Menu bawaan WKWebView menampilkan "Download Linked File" dan "Download Image",
 //  tetapi tanpa penanganan dari aplikasi keduanya tidak melakukan apa-apa.
 //
-//  Cara PY-Surf: item "Unduh …" menjalankan aksi bawaan WebKit "buka di jendela baru"
-//  (WebKit sendiri yang tahu persis link/gambar mana yang diklik, termasuk di dalam
-//  iframe), lalu BrowserTab mencegat jendela baru itu dan mengunduh alamatnya
-//  alih-alih membuka tab.
+//  Cara PY-Surf mencari alamat link/gambar yang diklik kanan:
+//  1. Periksa SEMUA elemen yang bertumpuk di titik klik (elementsFromPoint),
+//     karena situs seperti Google Images menaruh lapisan transparan di atas gambar.
+//  2. Jika tidak ketemu (mis. di dalam iframe), jalankan aksi bawaan WebKit
+//     "buka di jendela baru" dan cegat permintaannya (lihat BrowserTab).
+//  Gambar yang tertanam (data:image/…;base64) disimpan langsung tanpa WebKit.
 //
 
 import AppKit
@@ -18,6 +20,9 @@ import WebKit
 
 final class BrowserWebView: WKWebView {
     weak var tab: BrowserTab?
+
+    /// Titik klik kanan terakhir, dalam koordinat halaman (CSS px, dari kiri atas).
+    private var lastMenuPoint: CGPoint?
 
     private enum MenuID {
         static let downloadLink = "WKMenuItemIdentifierDownloadLinkedFile"
@@ -27,8 +32,18 @@ final class BrowserWebView: WKWebView {
         static let openFrame = "WKMenuItemIdentifierOpenFrameInNewWindow"
     }
 
+    private enum Target: String {
+        case link
+        case image
+    }
+
     override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
         super.willOpenMenu(menu, with: event)
+
+        let point = convert(event.locationInWindow, from: nil)
+        let scale = max(pageZoom * magnification, 0.01)
+        let top = isFlipped ? point.y : bounds.height - point.y
+        lastMenuPoint = CGPoint(x: point.x / scale, y: top / scale)
 
         let openLink = menu.items.first { $0.identifier?.rawValue == MenuID.openLink }
         let openImage = menu.items.first { $0.identifier?.rawValue == MenuID.openImage }
@@ -37,10 +52,14 @@ final class BrowserWebView: WKWebView {
             switch item.identifier?.rawValue {
             case MenuID.downloadLink:
                 item.title = "Unduh File dari Link"
-                redirect(item, to: openLink)
+                item.representedObject = openLink
+                item.target = self
+                item.action = #selector(downloadLinkedFile(_:))
             case MenuID.downloadImage:
                 item.title = "Unduh Gambar"
-                redirect(item, to: openImage)
+                item.representedObject = openImage
+                item.target = self
+                item.action = #selector(downloadImage(_:))
             case MenuID.openLink:
                 item.title = "Buka Link di Tab Baru"
             case MenuID.openImage:
@@ -53,25 +72,92 @@ final class BrowserWebView: WKWebView {
         }
     }
 
-    /// Arahkan item "Unduh …" ke aksi "buka di jendela baru" milik WebKit.
-    private func redirect(_ downloadItem: NSMenuItem, to openItem: NSMenuItem?) {
-        guard let openItem, openItem.action != nil else {
-            downloadItem.isHidden = true
-            return
-        }
-        downloadItem.representedObject = openItem
-        downloadItem.target = self
-        downloadItem.action = #selector(downloadFromContextMenu(_:))
+    @objc private func downloadLinkedFile(_ sender: NSMenuItem) {
+        resolveAndDownload(.link, fallback: sender.representedObject as? NSMenuItem)
     }
 
-    @objc private func downloadFromContextMenu(_ sender: NSMenuItem) {
-        guard let openItem = sender.representedObject as? NSMenuItem,
-              let action = openItem.action,
-              let tab else {
-            NSSound.beep()
+    @objc private func downloadImage(_ sender: NSMenuItem) {
+        resolveAndDownload(.image, fallback: sender.representedObject as? NSMenuItem)
+    }
+
+    // MARK: - Mencari alamat
+
+    private func resolveAndDownload(_ target: Target, fallback: NSMenuItem?) {
+        guard let point = lastMenuPoint else {
+            useFallback(fallback, target: target)
+            return
+        }
+
+        let script = """
+        (function (x, y, wanted) {
+          var stack = document.elementsFromPoint(x, y);
+          var i, el;
+          if (wanted === 'image') {
+            for (i = 0; i < stack.length; i++) {
+              el = stack[i];
+              if (el.tagName === 'IMG' && (el.currentSrc || el.src)) return el.currentSrc || el.src;
+            }
+            for (i = 0; i < stack.length; i++) {
+              var bg = getComputedStyle(stack[i]).backgroundImage || '';
+              var m = bg.match(/url\\(["']?(.*?)["']?\\)/);
+              if (m && m[1]) return new URL(m[1], document.baseURI).href;
+            }
+          } else {
+            for (i = 0; i < stack.length; i++) {
+              el = stack[i];
+              var a = el.closest ? el.closest('a[href]') : null;
+              if (a && a.href) return a.href;
+            }
+          }
+          return '';
+        })(\(point.x), \(point.y), '\(target.rawValue)')
+        """
+
+        Log.download.info("klik kanan \(target.rawValue, privacy: .public) di titik \(Double(point.x)), \(Double(point.y))")
+        evaluateJavaScript(script) { [weak self] result, error in
+            MainActor.assumeIsolated {
+                Log.download.info("hasil cari alamat: \(String(describing: result), privacy: .public) error: \(String(describing: error), privacy: .public)")
+                guard let self else { return }
+                if let text = result as? String, !text.isEmpty, let url = URL(string: text) {
+                    self.download(url)
+                } else {
+                    self.useFallback(fallback, target: target)
+                }
+            }
+        }
+    }
+
+    /// Jalur cadangan: aksi bawaan WebKit "buka di jendela baru", dicegat BrowserTab.
+    private func useFallback(_ openItem: NSMenuItem?, target: Target) {
+        guard let openItem, let action = openItem.action, let tab else {
+            reportFailure(target, "Alamat \(target == .image ? "gambar" : "link") di titik ini tidak ditemukan.")
             return
         }
         tab.downloadNextNewWindowRequest()
         NSApp.sendAction(action, to: openItem.target, from: openItem)
+    }
+
+    // MARK: - Mengunduh
+
+    private func download(_ url: URL) {
+        guard let downloads = tab?.manager?.services.downloads else { return }
+
+        switch url.scheme?.lowercased() {
+        case "http", "https":
+            startDownload(using: URLRequest(url: url)) { download in
+                downloads.track(download)
+            }
+        case "data":
+            downloads.save(dataURL: url)
+        default:
+            reportFailure(.image, "Alamat jenis \"\(url.scheme ?? "?")\" tidak bisa diunduh.")
+        }
+    }
+
+    private func reportFailure(_ target: Target, _ message: String) {
+        tab?.manager?.services.downloads.reportFailure(
+            filename: target == .image ? "Gambar" : "File dari link",
+            message: message
+        )
     }
 }

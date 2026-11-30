@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200" role="img" aria-label="PY-Surf">
-  <defs><clipPath id="c"><rect width="200" height="200" rx="45"/></clipPath></defs>
-  <g clip-path="url(#c)">
-    <rect width="200" height="200" fill="#0A2540"/>
-    <circle cx="140" cy="58" r="20" fill="#FFFFFF"/>
-    <path d="M18 150 C52 148 70 126 84 100 C102 66 134 48 162 60 C184 70 184 100 162 106 C146 110 134 98 141 86 C126 88 116 104 111 122 C106 140 112 152 200 152 L200 200 L0 200 L0 150 Z" fill="#FFFFFF"/>
-  </g>
-</svg>

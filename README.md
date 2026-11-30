@@ -23,6 +23,7 @@ PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swi
 - Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Bisa dijadikan browser default macOS
+- Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
 - Pemberitahuan versi baru dari GitHub Releases
 
 **Privasi & keamanan**
@@ -48,6 +49,8 @@ xcode-select --install          # sekali saja
 ./build.sh --install            # build universal + pasang di /Applications + jalankan
 ./build.sh --install --arm64-only   # build cepat khusus Apple Silicon
 ./build.sh --dmg                # buat installer build/PY-Surf-<versi>.dmg
+./release.sh --simpan "catatan"  # simpan perubahan ke GitHub tanpa rilis
+./release.sh                    # rilis: DMG + GitHub Release (butuh gh)
 ```
 
 Jika sertifikat lokal **"PY-Sys Local"** (dari `./make-cert.sh` di repo PY-Sys) sudah ada, PY-Surf otomatis ditandatangani dengannya.
@@ -57,12 +60,14 @@ Jika sertifikat lokal **"PY-Sys Local"** (dari `./make-cert.sh` di repo PY-Sys) 
 ```
 Package.swift            Swift Package (tanpa Xcode)
 build.sh                 Build, pasang, dan buat DMG
+release.sh               Simpan ke GitHub / rilis ke GitHub Releases
+CATATAN-RILIS.md         Catatan perubahan tiap versi
 Sources/PYSurf/
-  App/                   Titik masuk & menu/shortcut
+  App/                   Titik masuk, menu/shortcut, pembaruan
   UI/                    Jendela, address bar, baris tab
   TabManager/            Pengelolaan tab
-  WebEngine/             WKWebView & pengolah URL
-  Storage/               Riwayat
+  WebEngine/             WKWebView, unduhan, pemblokir pelacak
+  Storage/               Riwayat, bookmark, sesi
 Support/                 Info.plist, entitlements, ikon
 ```
 

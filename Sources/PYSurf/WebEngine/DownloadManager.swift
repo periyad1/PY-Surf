@@ -54,6 +54,7 @@ final class DownloadManager: NSObject {
     @ObservationIgnored private var itemsByDownload: [ObjectIdentifier: DownloadItem] = [:]
 
     func track(_ download: WKDownload) {
+        Log.download.info("track \(download.originalRequest?.url?.absoluteString ?? "-", privacy: .public)")
         let item = DownloadItem(sourceURL: download.originalRequest?.url)
         item.download = download
         item.progressObservation = download.progress.observe(\.fractionCompleted) { [weak item] progress, _ in
@@ -79,6 +80,56 @@ final class DownloadManager: NSObject {
     func open(_ item: DownloadItem) {
         guard let url = item.destination, item.state == .finished else { return }
         NSWorkspace.shared.open(url)
+    }
+
+    /// Tampilkan kegagalan di daftar unduhan (agar pengguna tahu apa yang terjadi).
+    func reportFailure(filename: String, message: String) {
+        Log.download.error("\(filename, privacy: .public): \(message, privacy: .public)")
+        let item = DownloadItem(sourceURL: nil)
+        item.filename = filename
+        item.state = .failed(message)
+        items.insert(item, at: 0)
+    }
+
+    /// Simpan gambar/file yang tertanam di halaman (data:…;base64,…) langsung ke Downloads.
+    func save(dataURL: URL) {
+        let text = dataURL.absoluteString
+        guard text.lowercased().hasPrefix("data:"), let comma = text.firstIndex(of: ",") else {
+            reportFailure(filename: "Gambar", message: "Data gambar tidak valid.")
+            return
+        }
+        let header = text[text.index(text.startIndex, offsetBy: 5)..<comma].lowercased()
+        let payload = String(text[text.index(after: comma)...])
+        let mime = header.split(separator: ";").first.map(String.init) ?? ""
+
+        let data: Data?
+        if header.hasSuffix(";base64") {
+            data = Data(base64Encoded: payload.removingPercentEncoding ?? payload, options: .ignoreUnknownCharacters)
+        } else {
+            data = payload.removingPercentEncoding?.data(using: .utf8)
+        }
+        guard let data, !data.isEmpty else {
+            reportFailure(filename: "Gambar", message: "Data gambar tidak bisa dibaca.")
+            return
+        }
+
+        let extensions = [
+            "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp",
+            "image/svg+xml": "svg", "image/avif": "avif", "image/heic": "heic", "application/pdf": "pdf",
+        ]
+        let destination = Self.uniqueDestination(for: "gambar.\(extensions[mime] ?? "bin")")
+        let item = DownloadItem(sourceURL: nil)
+        item.filename = destination.lastPathComponent
+        items.insert(item, at: 0)
+        do {
+            try data.write(to: destination, options: .atomic)
+            Self.applyQuarantine(to: destination, source: nil)
+            item.destination = destination
+            item.progress = 1
+            item.state = .finished
+        } catch {
+            item.state = .failed("Tidak bisa menyimpan ke Downloads: \(error.localizedDescription)")
+        }
     }
 
     func clearFinished() {
@@ -161,6 +212,7 @@ extension DownloadManager: WKDownloadDelegate {
             return nil
         }
         let temporary = folder.appendingPathComponent(safeName.isEmpty ? "unduhan" : safeName)
+        Log.download.info("tujuan sementara \(temporary.path, privacy: .public) (item ada: \(self.trackedItem(for: download) != nil))")
         if let item = trackedItem(for: download) {
             item.filename = temporary.lastPathComponent
             item.temporaryURL = temporary
@@ -172,6 +224,7 @@ extension DownloadManager: WKDownloadDelegate {
         if let item = trackedItem(for: download), let temporary = item.temporaryURL {
             item.progress = 1
             let destination = Self.uniqueDestination(for: item.filename)
+            Log.download.info("selesai, pindah ke \(destination.path, privacy: .public)")
             do {
                 try FileManager.default.moveItem(at: temporary, to: destination)
                 try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent())
@@ -180,6 +233,7 @@ extension DownloadManager: WKDownloadDelegate {
                 item.state = .finished
                 Self.applyQuarantine(to: destination, source: item.sourceURL)
             } catch {
+                Log.download.error("pindah gagal: \(error.localizedDescription, privacy: .public)")
                 item.state = .failed("Tidak bisa menyimpan ke Downloads: \(error.localizedDescription)")
             }
         }
@@ -187,6 +241,7 @@ extension DownloadManager: WKDownloadDelegate {
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        Log.download.error("unduhan gagal: \(error.localizedDescription, privacy: .public)")
         if let item = trackedItem(for: download) {
             if item.state != .cancelled {
                 let nsError = error as NSError

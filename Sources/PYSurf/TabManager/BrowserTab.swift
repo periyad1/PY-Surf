@@ -62,7 +62,12 @@ final class BrowserTab: NSObject, Identifiable {
         // Pengaman: jika WebKit tidak jadi meminta jendela baru, batalkan setelah 2 detik.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2))
-            self?.downloadsNextNewWindow = false
+            guard let self, self.downloadsNextNewWindow else { return }
+            self.downloadsNextNewWindow = false
+            self.manager?.services.downloads.reportFailure(
+                filename: "Unduhan",
+                message: "Unduhan tidak dimulai: WebKit tidak mengirim alamatnya."
+            )
         }
     }
 
@@ -117,6 +122,7 @@ final class BrowserTab: NSObject, Identifiable {
 
     private func showErrorPage(for error: Error) {
         let nsError = error as NSError
+        Log.navigation.info("gagal muat: \(nsError.domain, privacy: .public) \(nsError.code) \(nsError.localizedDescription, privacy: .public)")
         // Bukan error sungguhan: navigasi dibatalkan, atau berubah menjadi unduhan.
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
         if nsError.domain == "WebKitErrorDomain" && nsError.code == 102 { return }
@@ -131,23 +137,30 @@ final class BrowserTab: NSObject, Identifiable {
 
 extension BrowserTab: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
-        navigationAction.shouldPerformDownload ? .download : .allow
+        let download = navigationAction.shouldPerformDownload
+        Log.navigation.debug("action \(navigationAction.request.url?.absoluteString ?? "-", privacy: .public) download=\(download)")
+        return download ? .download : .allow
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-        if let http = navigationResponse.response as? HTTPURLResponse,
+        let response = navigationResponse.response
+        var policy: WKNavigationResponsePolicy = navigationResponse.canShowMIMEType ? .allow : .download
+        if let http = response as? HTTPURLResponse,
            let disposition = http.value(forHTTPHeaderField: "Content-Disposition"),
            disposition.lowercased().hasPrefix("attachment") {
-            return .download
+            policy = .download
         }
-        return navigationResponse.canShowMIMEType ? .allow : .download
+        Log.navigation.info("response \(response.url?.absoluteString ?? "-", privacy: .public) mime=\(response.mimeType ?? "-", privacy: .public) canShow=\(navigationResponse.canShowMIMEType) → \(policy == .download ? "UNDUH" : "tampilkan", privacy: .public)")
+        return policy
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        Log.download.info("didBecome (action) manager=\(self.manager != nil)")
         manager?.services.downloads.track(download)
     }
 
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        Log.download.info("didBecome (response) manager=\(self.manager != nil)")
         manager?.services.downloads.track(download)
     }
 
@@ -186,6 +199,7 @@ extension BrowserTab: WKUIDelegate {
         guard let manager else { return nil }
 
         if downloadsNextNewWindow {
+            Log.download.info("menu klik kanan → unduh \(navigationAction.request.url?.absoluteString ?? "-", privacy: .public)")
             downloadsNextNewWindow = false
             let downloads = manager.services.downloads
             webView.startDownload(using: navigationAction.request) { download in
