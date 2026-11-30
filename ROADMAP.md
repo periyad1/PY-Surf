@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.6.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.7.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -129,8 +129,10 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Buka cepat PDF proyek dari PY-Surf (jendela Referensi, folder PDF per workspace)
 
 **0.7 — Catatan & highlight**
-- [ ] Highlight teks di halaman/PDF dan catatan per halaman, tersimpan per workspace
-- [ ] Ekspor catatan + referensi ke Markdown (untuk Obsidian/Word)
+- [x] Highlight teks di halaman web dan catatan per halaman (juga untuk PDF), tersimpan per workspace
+- [ ] Highlight di dalam PDF
+- [x] Ekspor catatan + referensi ke Markdown (untuk Obsidian/Word)
+- [x] Tema tampilan (terang/gelap, latar bawaan, gambar sendiri), halaman Tab Baru, tab aktif berwarna
 
 **1.0 — Matang**
 - [ ] Pencarian di seluruh workspace (tab, referensi, catatan)

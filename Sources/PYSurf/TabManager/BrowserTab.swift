@@ -299,10 +299,10 @@ extension BrowserTab: WKNavigationDelegate {
             for delay in [0.0, 2.5, 6.0] {
                 if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
                 guard let self, self.webView.url == loadedURL, !self.isSuspended else { return }
-                let info = await self.detectArticle()
-                if let info, info.isArticle {
+                // Highlight tersimpan dipasang lagi (aman diulang; yang sudah ada dilewati).
+                await self.restoreHighlights()
+                if self.article == nil, let info = await self.detectArticle(), info.isArticle {
                     self.article = info
-                    return
                 }
             }
         }

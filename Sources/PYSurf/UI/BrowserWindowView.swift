@@ -30,8 +30,14 @@ struct BrowserWindowView: View {
             }
 
             if let tab = manager.selectedTab {
-                WebView(tab: tab)
-                    .id(tab.id)
+                ZStack {
+                    WebView(tab: tab)
+                        .id(tab.id)
+                    // Tab baru yang masih kosong: tampilkan halaman Tab Baru.
+                    if tab.displayURL == nil, !tab.isLoading {
+                        StartPage(manager: manager)
+                    }
+                }
             } else {
                 Color(nsColor: .windowBackgroundColor)
             }
@@ -49,6 +55,10 @@ struct BrowserWindowView: View {
             if !manager.isPrivate {
                 manager.services.openMainWindow = { openWindow(id: WindowID.main) }
             }
+        }
+        .inspector(isPresented: Bindable(manager).isNotesPanelVisible) {
+            NotesPanel(manager: manager)
+                .inspectorColumnWidth(min: 260, ideal: 300, max: 420)
         }
         .toolbar {
             if !manager.isPrivate {
@@ -87,6 +97,15 @@ struct BrowserWindowView: View {
             ToolbarItem(placement: .principal) {
                 AddressBarView(manager: manager)
                     .frame(minWidth: 360, idealWidth: 640, maxWidth: 820)
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    manager.isNotesPanelVisible.toggle()
+                } label: {
+                    Label(tr("Catatan", "Notes"), systemImage: "note.text")
+                }
+                .help(tr("Catatan & highlight halaman ini (⌥⌘N)", "Notes & highlights for this page (⌥⌘N)"))
             }
 
             ToolbarItem(placement: .primaryAction) {

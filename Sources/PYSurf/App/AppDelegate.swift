@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updater.shared.startAutomaticChecks()
         AppServices.shared.memoryGuard.start()
+        AppServices.shared.theme.applyAppearance()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -27,5 +28,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         AppServices.shared.workspaces.saveAll()
         HistoryStore.shared.saveNow()
+        AppServices.shared.notes.saveNow()
     }
 }

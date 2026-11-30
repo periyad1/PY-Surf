@@ -47,6 +47,9 @@ final class TabManager {
     private(set) var lastFindMatched: Bool?
     private(set) var findFocusRequest = 0
 
+    /// Panel "Catatan" di sisi kanan jendela.
+    var isNotesPanelVisible = false
+
     /// Dinaikkan oleh menu "Buat Sitasi" (⇧⌘C) untuk membuka popover sitasi.
     private(set) var citationRequest = 0
 
@@ -275,6 +278,11 @@ final class TabManager {
 
     func requestCitation() {
         citationRequest += 1
+    }
+
+    func highlightSelection(color: HighlightColor = .yellow) {
+        guard let tab = selectedTab else { return }
+        Task { await tab.highlightSelection(color: color) }
     }
 
     // MARK: - Saran address bar

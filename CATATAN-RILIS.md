@@ -2,6 +2,15 @@
 
 ## Belum dirilis
 
+## 0.7.0 — 2026-11-30
+
+- Highlight teks di halaman: pilih teks → klik kanan → Highlight (kuning, hijau, biru, merah muda) atau ⇧⌘H; highlight tersimpan dan muncul lagi saat halaman dibuka
+- Panel Catatan (⌥⌘N, tombol di toolbar): catatan per halaman dan daftar highlight (klik untuk melompat ke teksnya)
+- Ekspor catatan workspace ke Markdown: judul, tautan, sitasi APA, highlight sebagai kutipan, dan catatan
+- Tab yang sedang dibuka kini jelas terlihat: latar dan garis berwarna workspace (ungu di jendela private), judul tebal
+- Menu View → Tema: mode Terang/Gelap/Ikuti Sistem, latar Laut/Senja/Hutan/Malam, atau gambar sendiri
+- Halaman Tab Baru: latar tema, nama workspace, bookmark, dan situs yang terakhir dikunjungi
+
 ## 0.6.0 — 2026-11-30
 
 - Pustaka PDF per proyek: "Simpan PDF ke Proyek" dari halaman artikel (tombol ❝) atau dari PDF yang sedang terbuka

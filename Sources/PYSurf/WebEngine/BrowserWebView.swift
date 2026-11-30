@@ -16,6 +16,7 @@
 //
 
 import AppKit
+import SwiftUI
 import WebKit
 
 final class BrowserWebView: WKWebView {
@@ -70,6 +71,35 @@ final class BrowserWebView: WKWebView {
                 break
             }
         }
+
+        addHighlightMenu(to: menu)
+    }
+
+    // MARK: - Highlight teks terpilih
+
+    /// Ada teks terpilih (WebKit menampilkan "Copy")? Tambahkan submenu Highlight.
+    private func addHighlightMenu(to menu: NSMenu) {
+        guard let manager = tab?.manager, !manager.isPrivate,
+              let copyIndex = menu.items.firstIndex(where: { $0.identifier?.rawValue == "WKMenuItemIdentifierCopy" }) else { return }
+
+        let submenu = NSMenu()
+        for color in HighlightColor.allCases {
+            let item = NSMenuItem(title: color.title, action: #selector(highlightFromMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = color.rawValue
+            item.image = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(paletteColors: [NSColor(Color(hex: color.css))]))
+            submenu.addItem(item)
+        }
+        let highlight = NSMenuItem(title: tr("Highlight", "Highlight"), action: nil, keyEquivalent: "")
+        highlight.image = NSImage(systemSymbolName: "highlighter", accessibilityDescription: nil)
+        highlight.submenu = submenu
+        menu.insertItem(highlight, at: copyIndex + 1)
+    }
+
+    @objc private func highlightFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let color = HighlightColor(rawValue: raw), let tab else { return }
+        Task { await tab.highlightSelection(color: color) }
     }
 
     @objc private func downloadLinkedFile(_ sender: NSMenuItem) {

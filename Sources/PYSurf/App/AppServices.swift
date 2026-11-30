@@ -20,6 +20,8 @@ final class AppServices {
     let memoryGuard = MemoryGuard()
     let references = ReferenceStore()
     let pdfLibrary = PDFLibrary()
+    let notes = NotesStore()
+    let theme = ThemeSettings()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

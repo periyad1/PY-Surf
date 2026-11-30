@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.6.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.7.0.
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -24,7 +24,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Sitasi satu klik** (❝ di address bar atau ⇧⌘C): APA 7, IEEE, BibTeX, RIS dari DOI; huruf miring ikut saat ditempel ke Word
 - **Referensi per workspace** (⇧⌘R): salin daftar pustaka, ekspor BibTeX/RIS untuk Zotero, Mendeley, LaTeX
 - **Pustaka PDF per proyek**: simpan PDF jurnal ke folder workspace dengan nama "Penulis Tahun - Judul.pdf", terhubung ke referensinya (login institusi tetap berlaku)
-- Segera: catatan & highlight
+- **Highlight & catatan**: highlight teks (4 warna, ⇧⌘H), panel Catatan per halaman (⌥⌘N), ekspor ke Markdown lengkap dengan sitasi
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
@@ -37,6 +37,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Zoom per situs** (⌘+ / ⌘− / ⌘0) yang diingat, dan cetak halaman (⌘P)
 - **Tab hemat RAM**: tab yang lama tidak dibuka "ditidurkan" dan dimuat lagi saat dibuka; saat RAM Mac menipis semua tab latar langsung ditidurkan; tombol **Bebaskan RAM** di [PY-Sys](https://github.com/periyad1/PY-Sys) ikut menidurkan tab latar PY-Surf
 - Dua bahasa: **Indonesia & English** (menu PY-Surf → Bahasa / Language)
+- **Tema**: Terang/Gelap, latar bawaan, atau gambar sendiri; halaman Tab Baru dengan bookmark & situs terakhir; tab aktif berwarna workspace
 - Bisa dijadikan browser default macOS
 - Pemberitahuan versi baru dari GitHub Releases
 
@@ -94,7 +95,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.6.0.
+> **Status:** 🚧 Heading to v1.0, version 0.7.0.
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -105,7 +106,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **One-click citations** (❝ in the address bar or ⇧⌘C): APA 7, IEEE, BibTeX, RIS from DOIs; italics carry over when pasted into Word
 - **References per workspace** (⇧⌘R): copy a bibliography, export BibTeX/RIS for Zotero, Mendeley, LaTeX
 - **PDF library per project**: save journal PDFs to the workspace folder as "Author Year - Title.pdf", linked to their references (institutional logins still apply)
-- Coming soon: notes & highlights
+- **Highlights & notes**: highlight text (4 colors, ⇧⌘H), a per-page Notes panel (⌥⌘N), export to Markdown with citations
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
@@ -118,6 +119,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **Per-site zoom** (⌘+ / ⌘− / ⌘0) that's remembered, and printing (⌘P)
 - **RAM-saving tabs**: tabs you haven't opened in a while go to sleep and reload when you open them; when your Mac runs low on memory, all background tabs sleep right away; **Free up RAM** in [PY-Sys](https://github.com/periyad1/PY-Sys) also puts PY-Surf's background tabs to sleep
 - Two languages: **Indonesian & English** (PY-Surf menu → Bahasa / Language)
+- **Themes**: Light/Dark, built-in backgrounds, or your own image; a New Tab page with bookmarks & recent sites; the active tab uses the workspace color
 - Can be set as the default macOS browser
 - New version notices from GitHub Releases
 

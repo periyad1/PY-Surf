@@ -112,6 +112,40 @@ struct BrowserCommands: Commands {
 
             Divider()
 
+            Menu(tr("Tema", "Theme")) {
+                Picker(tr("Mode Tampilan", "Appearance"), selection: Binding(
+                    get: { services.theme.appearance },
+                    set: { services.theme.appearance = $0 }
+                )) {
+                    ForEach(ThemeSettings.Appearance.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+
+                Picker(tr("Latar", "Background"), selection: Binding(
+                    get: { services.theme.background },
+                    set: { value in
+                        if value == .image, services.theme.image == nil {
+                            services.theme.chooseImage()
+                        } else {
+                            services.theme.background = value
+                        }
+                    }
+                )) {
+                    ForEach(ThemeSettings.Background.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+
+                Divider()
+
+                Button(tr("Pilih Gambar Tema…", "Choose Theme Image…")) { services.theme.chooseImage() }
+                Button(tr("Hapus Gambar Tema", "Remove Theme Image")) { services.theme.removeImage() }
+                    .disabled(services.theme.image == nil)
+            }
+
+            Divider()
+
             let counts = services.memoryGuard.tabCounts
             Text(tr("Tab: \(counts.awake) aktif · \(counts.asleep) tidur", "Tabs: \(counts.awake) awake · \(counts.asleep) asleep"))
 
@@ -199,6 +233,22 @@ struct BrowserCommands: Commands {
 
             Button(tr("Simpan PDF ke Proyek…", "Save PDF to Project…")) { manager.requestCitation() }
                 .disabled(manager.isPrivate)
+
+            Divider()
+
+            Button(tr("Highlight Teks Terpilih", "Highlight Selected Text")) { manager.highlightSelection() }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
+                .disabled(manager.isPrivate)
+
+            Button(manager.isNotesPanelVisible ? tr("Sembunyikan Catatan Halaman", "Hide Page Notes") : tr("Tampilkan Catatan Halaman", "Show Page Notes")) {
+                manager.isNotesPanelVisible.toggle()
+            }
+            .keyboardShortcut("n", modifiers: [.command, .option])
+
+            Button(tr("Ekspor Catatan Workspace (Markdown)…", "Export Workspace Notes (Markdown)…")) {
+                let workspace = services.workspaces.active
+                services.notes.exportMarkdown(for: workspace, references: services.references.references(for: workspace.id))
+            }
 
             Button(tr("Referensi Workspace…", "Workspace References…")) { openWindow(id: WindowID.references) }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
