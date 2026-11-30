@@ -12,6 +12,16 @@ struct TabBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if manager.isPrivate {
+                Label("Private", systemImage: "eye.slash")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Color.purple.opacity(0.18)))
+                    .padding(.leading, 8)
+                    .help("Jendela private: riwayat, cookie, dan data situs tidak disimpan")
+            }
+
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(manager.tabs) { tab in

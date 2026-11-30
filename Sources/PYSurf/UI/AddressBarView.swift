@@ -3,7 +3,7 @@
 //  PY-Surf
 //
 //  Address bar: menampilkan URL tab aktif, menerima URL atau kata kunci,
-//  indikator HTTPS, dan progres loading.
+//  indikator HTTPS, progres loading, dan tombol bookmark.
 //
 
 import SwiftUI
@@ -22,7 +22,7 @@ struct AddressBarView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(tab?.isSecure == true ? "Koneksi aman" : "Situs")
 
-            TextField("Cari atau ketik alamat", text: $text)
+            TextField(manager.isPrivate ? "Cari atau ketik alamat (private)" : "Cari atau ketik alamat", text: $text)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
                 .onSubmit {
@@ -33,6 +33,18 @@ struct AddressBarView: View {
                     syncText()
                     isFocused = false
                 }
+
+            if tab?.url != nil {
+                Button {
+                    manager.toggleBookmark()
+                } label: {
+                    Image(systemName: manager.isSelectedBookmarked ? "star.fill" : "star")
+                        .foregroundStyle(manager.isSelectedBookmarked ? Color.yellow : Color.secondary)
+                }
+                .buttonStyle(.borderless)
+                .help(manager.isSelectedBookmarked ? "Hapus bookmark (⌘D)" : "Tambah bookmark (⌘D)")
+                .accessibilityLabel(manager.isSelectedBookmarked ? "Hapus bookmark" : "Tambah bookmark")
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)

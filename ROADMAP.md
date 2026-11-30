@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Perencanaan · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 1 (MVP) · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -19,9 +19,9 @@ PY-Surf adalah browser yang **terasa benar-benar Mac**: hemat baterai dan RAM, m
 | Bahasa & UI | Swift, SwiftUI + AppKit |
 | macOS minimum | macOS 14 Sonoma (ekstensi butuh macOS 15.4+) |
 | Arsitektur CPU | Apple Silicon & Intel (Universal) |
-| Build | Swift Package + build.sh (tanpa Xcode, seperti PY-Sys) |
+| Build | Swift Package + `build.sh` (tanpa Xcode, seperti PY-Sys) |
 | Distribusi | GitHub Releases, ditandatangani + notarisasi |
-| Auto-update | Sparkle (feed dari GitHub Releases) |
+| Auto-update | Dari GitHub Releases (seperti PY-Sys) |
 | Bundle ID | `id.pysurf.app` |
 | Bahasa aplikasi | Bahasa Indonesia & Inggris |
 
@@ -40,40 +40,44 @@ Tujuan: proyek siap dikembangkan dengan arsitektur yang rapi.
 
 - [x] Swift Package `PYSurf` + `build.sh` (tanpa Xcode)
 - [x] Struktur modul terpisah: `UI`, `TabManager`, `WebEngine`, `Storage`
-- [x] Aktifkan App Sandbox dan entitlement jaringan (hardened runtime saat rilis Developer ID)
-- [ ] Siapkan signing (Developer ID) dan alur notarisasi
+- [x] Aktifkan App Sandbox dan entitlement jaringan
+- [x] Signing dengan sertifikat lokal "PY-Sys Local" (Developer ID + notarisasi saat rilis)
 - [x] CI GitHub Actions: build otomatis
-- [ ] README, LICENSE, CONTRIBUTING
+- [x] README
+- [ ] LICENSE, CONTRIBUTING
 
 ## 🌱 Fase 1 — MVP (Minggu 3–8)
 
 Tujuan: browser yang bisa dipakai sehari-hari untuk kebutuhan dasar.
 
 **Navigasi inti**
-- [ ] Jendela dengan `WKWebView` dan multi-tab
-- [ ] Address bar: URL + pencarian, back/forward/reload
-- [ ] Shortcut standar: ⌘T, ⌘W, ⌘L, ⌘⇧T, ⌘[ / ⌘], ⌘F, ⌘R
-- [ ] Gestur trackpad (swipe back/forward, pinch zoom)
-- [ ] Banyak jendela
+- [x] Jendela dengan `WKWebView` dan multi-tab
+- [x] Address bar: URL + pencarian, back/forward/reload
+- [x] Shortcut standar: ⌘T, ⌘W, ⌘L, ⌘⇧T, ⌘[ / ⌘], ⌘F, ⌘R, ⌘D
+- [x] Gestur trackpad (swipe back/forward, pinch zoom)
+- [x] Jendela utama + jendela private
+- [ ] Banyak jendela utama
 
 **Data dasar**
-- [ ] Riwayat (penyimpanan lokal, SwiftData/SQLite)
-- [ ] Bookmark sederhana
-- [ ] Restore sesi setelah aplikasi ditutup atau crash
+- [x] Riwayat (penyimpanan lokal JSON; SwiftData/SQLite di v1.0)
+- [x] Bookmark sederhana (⌘D, menu Bookmark)
+- [x] Restore sesi setelah aplikasi ditutup atau crash
 
 **Stabilitas & keamanan**
-- [ ] Reload otomatis tab yang crash (`webViewWebContentProcessDidTerminate`)
-- [ ] Download manager + atribut `com.apple.quarantine`
-- [ ] Indikator HTTPS dan peringatan sertifikat
-- [ ] Izin situs: kamera, mikrofon, lokasi, notifikasi
+- [x] Reload otomatis tab yang crash (`webViewWebContentProcessDidTerminate`)
+- [x] Download manager + atribut `com.apple.quarantine`
+- [x] Indikator HTTPS dan halaman peringatan sertifikat
+- [x] Izin situs: kamera, mikrofon
+- [ ] Izin situs: lokasi, notifikasi
 
 **Privasi**
-- [ ] Content blocker iklan/tracker via `WKContentRuleList`
-- [ ] Jendela private (`WKWebsiteDataStore.nonPersistent()`)
+- [x] Content blocker iklan/tracker via `WKContentRuleList` (daftar bawaan)
+- [x] Jendela private (`WKWebsiteDataStore.nonPersistent()`)
 
 **Rilis**
-- [ ] Bisa diset sebagai browser default
-- [ ] Auto-update via Sparkle
+- [x] Bisa diset sebagai browser default
+- [x] Cari di halaman, upload file, dialog `alert`/`confirm`, halaman error
+- [ ] Pembaruan otomatis dari GitHub Releases
 - [ ] 🏁 **Rilis v0.1 (beta publik)**
 
 ## 🌊 Fase 2 — v1.0 (Bulan 3–5)
@@ -89,9 +93,10 @@ Tujuan: siap menggantikan browser utama pengguna.
 - [ ] Penampil PDF dan print
 - [ ] Throttling tab background + tab suspension (hemat RAM & baterai)
 - [ ] Proteksi phishing/malware
+- [ ] Daftar blokir besar (EasyList) untuk content blocker
 - [ ] Onboarding: import data → set browser default → mulai
 - [ ] Aksesibilitas: VoiceOver dan navigasi penuh dengan keyboard
-- [ ] Tes UI otomatis (XCUITest) untuk alur inti
+- [ ] Tes otomatis untuk alur inti (swift test di CI)
 - [ ] 🏁 **Rilis v1.0**
 
 ## 🌴 Fase 3 — v2.0 (Bulan 6+)

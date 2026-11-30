@@ -9,7 +9,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ---
 
-> **Status:** 🚧 Fase 0 (fondasi). Belum ada rilis.
+> **Status:** 🚧 Fase 1 (MVP). Belum ada rilis.
 
 ## Tentang
 
@@ -17,13 +17,19 @@ PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swi
 
 ## Fitur Saat Ini (v0.1, pengembangan)
 
-- Multi-tab dengan shortcut standar macOS (⌘T, ⌘W, ⌘⇧T, ⌘L, ⌘R, ⌘[, ⌘], ⌃Tab)
+**Menjelajah**
+- Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading
-- Swipe trackpad untuk kembali/maju, pinch zoom
-- Link `target="_blank"` dibuka di tab baru
-- Tab yang crash dimuat ulang otomatis
-- Riwayat penjelajahan lokal
-- Berjalan di App Sandbox
+- Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
+- Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
+- Bisa dijadikan browser default macOS
+
+**Privasi & keamanan**
+- Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
+- Jendela private (⇧⌘N): riwayat, cookie, dan data situs tidak disimpan
+- Unduhan ditandai karantina agar diperiksa Gatekeeper sebelum dibuka
+- Halaman peringatan untuk sertifikat tidak valid, tanpa opsi melewati
+- Berjalan di App Sandbox; tab yang crash dimuat ulang tanpa menutup aplikasi
 
 Rencana lengkap ada di [ROADMAP.md](ROADMAP.md).
 

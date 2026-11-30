@@ -21,12 +21,14 @@ struct HistoryEntry: Codable, Identifiable, Hashable {
 @MainActor
 @Observable
 final class HistoryStore {
+    static let shared = HistoryStore()
+
     private(set) var entries: [HistoryEntry] = []
 
     @ObservationIgnored private let fileURL: URL
     @ObservationIgnored private let maxEntries = 5_000
 
-    init() {
+    private init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let folder = support.appendingPathComponent("PY-Surf", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
