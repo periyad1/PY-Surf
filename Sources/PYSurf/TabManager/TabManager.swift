@@ -53,6 +53,13 @@ final class TabManager {
     /// Dinaikkan oleh menu "Buat Sitasi" (⇧⌘C) untuk membuka popover sitasi.
     private(set) var citationRequest = 0
 
+    /// Permintaan dari menu: salin alamat / tempel & buka (ditangani address bar).
+    private(set) var copyAddressRequest = 0
+    private(set) var pasteAndGoRequest = 0
+
+    /// Lembar "Cari di Workspace" (⇧⌘F).
+    var isWorkspaceSearchVisible = false
+
     // Saran address bar
     private(set) var suggestions: [Suggestion] = []
     var selectedSuggestionIndex: Int?
@@ -274,6 +281,29 @@ final class TabManager {
 
     func focusAddressBar() {
         addressBarFocusRequest += 1
+    }
+
+    func requestCopyAddress() { copyAddressRequest += 1 }
+    func requestPasteAndGo() { pasteAndGoRequest += 1 }
+
+    /// Pilih tab yang sudah membuka alamat ini; jika belum ada, buka di tab baru.
+    @discardableResult
+    func openOrSelect(_ url: URL) -> BrowserTab {
+        let key = NotesStore.key(for: url)
+        let existing = tabs.first { tab in
+            guard let address = tab.displayURL else { return false }
+            return NotesStore.key(for: address) == key
+        }
+        if let existing {
+            select(existing)
+            return existing
+        }
+        if let current = selectedTab, current.displayURL == nil, !current.isLoading {
+            // Tab baru yang masih kosong: pakai saja.
+            current.load(url)
+            return current
+        }
+        return newTab(url: url)
     }
 
     func requestCitation() {

@@ -161,6 +161,15 @@ struct BrowserCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Divider()
 
+            Button(tr("Salin Alamat Halaman", "Copy Page Address")) { manager.requestCopyAddress() }
+                .keyboardShortcut("c", modifiers: [.command, .control])
+                .disabled(manager.selectedTab?.displayURL == nil)
+
+            Button(tr("Tempel dan Buka", "Paste and Go")) { manager.requestPasteAndGo() }
+                .keyboardShortcut("v", modifiers: [.command, .control])
+
+            Divider()
+
             Button(tr("Cari di Halaman…", "Find on Page…")) { manager.showFindBar() }
                 .keyboardShortcut("f", modifiers: .command)
 
@@ -228,6 +237,14 @@ struct BrowserCommands: Commands {
 
         // MARK: Menu Riset
         CommandMenu(tr("Riset", "Research")) {
+            Button(tr("Cari di Workspace…", "Search Workspace…")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.isWorkspaceSearchVisible = true
+            }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
+
+            Divider()
+
             Button(tr("Buat Sitasi Halaman Ini…", "Cite This Page…")) { manager.requestCitation() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
 

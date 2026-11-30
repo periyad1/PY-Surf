@@ -68,11 +68,13 @@ struct TabBarView: View {
                     .background(Circle().fill(theme.hasBackground ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(Color.clear)))
             }
             .buttonStyle(.borderless)
+            .focusable(false)
             .help(tr("Tab Baru (⌘T)", "New Tab (⌘T)"))
             .accessibilityLabel(tr("Tab Baru", "New Tab"))
             .padding(.trailing, 8)
         }
         .frame(height: 38)
+        .focusEffectDisabled()   // tidak ada garis biru di baris tab; penanda hanya tab aktif
         .background {
             if theme.hasBackground {
                 ThemeBackdrop(theme: theme).clipped()
@@ -118,6 +120,7 @@ private struct TabItemView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusable(false)   // tab dipilih dengan klik/⌃Tab; tanpa garis fokus
 
             Button(action: onClose) {
                 Image(systemName: "xmark")
@@ -125,6 +128,7 @@ private struct TabItemView: View {
                     .frame(width: 16, height: 16)
             }
             .buttonStyle(.borderless)
+            .focusable(false)
             .opacity(isHovering || isSelected ? 1 : 0)
             .help(tr("Tutup Tab (⌘W)", "Close Tab (⌘W)"))
             .accessibilityLabel(tr("Tutup tab ", "Close tab ") + tab.title)

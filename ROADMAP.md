@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.7.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.8.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -134,8 +134,11 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Ekspor catatan + referensi ke Markdown (untuk Obsidian/Word)
 - [x] Tema tampilan (terang/gelap, latar bawaan, gambar sendiri), halaman Tab Baru, tab aktif berwarna
 
+**0.8 — Pencarian & clipboard**
+- [x] Pencarian di seluruh workspace (tab, referensi, catatan, highlight, bookmark, riwayat)
+- [x] Tombol Salin & Tempel di address bar; DOI bisa langsung diketik/ditempel
+
 **1.0 — Matang**
-- [ ] Pencarian di seluruh workspace (tab, referensi, catatan)
 - [ ] Impor dari Zotero (BibTeX) dan bookmark Safari/Chrome
 - [ ] Tes dengan situs jurnal utama: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
 

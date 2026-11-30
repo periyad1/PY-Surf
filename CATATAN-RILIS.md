@@ -2,6 +2,16 @@
 
 ## Belum dirilis
 
+## 0.8.0 — 2026-11-30
+
+- Cari di Workspace (⇧⌘F, tombol 🔍 di toolbar): satu kotak untuk mencari tab, referensi, isi catatan, teks highlight, bookmark, dan riwayat; bisa di workspace ini atau di semua workspace
+- Hasil pencarian langsung dibuka: tab dipilih, referensi membuka PDF tersimpan atau DOI-nya, highlight membuka halamannya lalu melompat ke teks yang di-highlight
+- Tombol Salin di address bar: salin alamat halaman; tahan klik untuk menyalin judul & alamat, tautan Markdown, atau tautan DOI (⌃⌘C)
+- Tombol Tempel di address bar: tempel alamat, DOI, atau kata kunci dari clipboard lalu langsung dibuka; tahan klik untuk menempel tanpa membuka (⌃⌘V)
+- Ketik atau tempel DOI saja (mis. 10.1109/5.771073) di address bar: langsung dibuka lewat doi.org
+- Alamat yang terpotong baris saat disalin dari PDF otomatis digabung saat ditempel
+- Perbaikan: garis fokus biru tidak lagi muncul di tab yang tidak aktif saat PY-Surf dibuka; yang ditandai hanya tab aktif
+
 ## 0.7.0 — 2026-11-30
 
 - Highlight teks di halaman: pilih teks → klik kanan → Highlight (kuning, hijau, biru, merah muda) atau ⇧⌘H; highlight tersimpan dan muncul lagi saat halaman dibuka

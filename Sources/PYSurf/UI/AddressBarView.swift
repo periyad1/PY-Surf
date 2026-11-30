@@ -7,6 +7,7 @@
 //  indikator HTTPS, progres loading, zoom, dan tombol bookmark.
 //
 
+import AppKit
 import SwiftUI
 
 struct AddressBarView: View {
@@ -14,6 +15,7 @@ struct AddressBarView: View {
 
     @State private var text = ""
     @State private var showCitation = false
+    @State private var justCopied = false
     @FocusState private var isFocused: Bool
 
     private var tab: BrowserTab? { manager.selectedTab }
@@ -46,6 +48,8 @@ struct AddressBarView: View {
                     manager.moveSuggestionSelection(by: -1)
                     return .handled
                 }
+
+            clipboardButtons
 
             if let tab, abs(tab.zoom - 1.0) > 0.001 {
                 Button {
@@ -130,9 +134,89 @@ struct AddressBarView: View {
         .onChange(of: manager.addressBarFocusRequest) {
             isFocused = true
         }
+        .onChange(of: manager.copyAddressRequest) {
+            if let url = tab?.displayURL { copy(url.absoluteString) }
+        }
+        .onChange(of: manager.pasteAndGoRequest) {
+            pasteAndGo()
+        }
         .onChange(of: manager.citationRequest) {
             if tab?.displayURL != nil { showCitation = true }
         }
+    }
+
+    // MARK: - Salin & tempel
+
+    /// Tombol Salin (alamat halaman) dan Tempel (isi clipboard langsung dibuka).
+    @ViewBuilder
+    private var clipboardButtons: some View {
+        if let tab, let url = tab.displayURL {
+            Menu {
+                Button(tr("Salin Alamat", "Copy Address")) { copy(url.absoluteString) }
+                Button(tr("Salin Judul & Alamat", "Copy Title & Address")) {
+                    copy(tab.title.isEmpty ? url.absoluteString : "\(tab.title)\n\(url.absoluteString)")
+                }
+                Button(tr("Salin sebagai Tautan Markdown", "Copy as Markdown Link")) {
+                    let title = (tab.title.isEmpty ? url.absoluteString : tab.title)
+                        .replacingOccurrences(of: "[", with: "(")
+                        .replacingOccurrences(of: "]", with: ")")
+                    copy("[\(title)](\(url.absoluteString))")
+                }
+                if let doi = tab.article?.doi, !doi.isEmpty {
+                    Button(tr("Salin Tautan DOI", "Copy DOI Link")) { copy("https://doi.org/\(doi)") }
+                }
+            } label: {
+                Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
+                    .foregroundStyle(justCopied ? Color.green : Color.secondary)
+            } primaryAction: {
+                copy(url.absoluteString)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(tr("Salin alamat (⌃⌘C). Tahan klik untuk pilihan lain: judul, Markdown, DOI",
+                     "Copy address (⌃⌘C). Click and hold for more: title, Markdown, DOI"))
+            .accessibilityLabel(tr("Salin alamat", "Copy address"))
+        }
+
+        Menu {
+            Button(tr("Tempel dan Buka", "Paste and Go")) { pasteAndGo() }
+            Button(tr("Tempel untuk Diedit", "Paste to Edit")) { pasteToEdit() }
+        } label: {
+            Image(systemName: "doc.on.clipboard")
+                .foregroundStyle(Color.secondary)
+        } primaryAction: {
+            pasteAndGo()
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(tr("Tempel alamat, DOI, atau kata kunci lalu buka (⌃⌘V). Tahan klik untuk menempel tanpa membuka",
+                 "Paste an address, DOI, or keywords and go (⌃⌘V). Click and hold to paste without opening"))
+        .accessibilityLabel(tr("Tempel dan buka", "Paste and go"))
+    }
+
+    private func copy(_ string: String) {
+        AddressClipboard.copy(string)
+        justCopied = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            justCopied = false
+        }
+    }
+
+    private func pasteAndGo() {
+        guard let pasted = AddressClipboard.read() else { NSSound.beep(); return }
+        text = pasted
+        manager.clearSuggestions()
+        manager.open(input: pasted)
+        isFocused = false
+    }
+
+    private func pasteToEdit() {
+        guard let pasted = AddressClipboard.read() else { NSSound.beep(); return }
+        text = pasted
+        isFocused = true
     }
 
     private func submit() {
@@ -147,5 +231,37 @@ struct AddressBarView: View {
 
     private func syncText() {
         text = tab?.displayURL?.absoluteString ?? ""
+    }
+}
+
+/// Clipboard untuk address bar.
+@MainActor
+enum AddressClipboard {
+    static func copy(_ string: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(string, forType: .string)
+    }
+
+    /// Teks atau URL dari clipboard, dirapikan (baris pertama yang berisi, tanpa spasi tepi).
+    static func read() -> String? {
+        let pasteboard = NSPasteboard.general
+        var raw = pasteboard.string(forType: .string)
+        if raw == nil, let urls = pasteboard.readObjects(forClasses: [NSURL.self]) as? [URL] {
+            raw = urls.first?.absoluteString
+        }
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        // Alamat yang terpotong baris (sering terjadi saat menyalin dari PDF): gabungkan.
+        let lines = trimmed.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        if lines.count > 1, let first = lines.first,
+           first.hasPrefix("http") || URLResolver.bareDOI(in: first) != nil || first.lowercased().hasPrefix("doi:"),
+           !lines.joined().contains(" ") {
+            return lines.joined()
+        }
+        return String(trimmed.prefix(2000))
     }
 }

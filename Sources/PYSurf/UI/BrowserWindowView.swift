@@ -56,6 +56,9 @@ struct BrowserWindowView: View {
                 manager.services.openMainWindow = { openWindow(id: WindowID.main) }
             }
         }
+        .sheet(isPresented: Bindable(manager).isWorkspaceSearchVisible) {
+            WorkspaceSearchView(manager: manager)
+        }
         .inspector(isPresented: Bindable(manager).isNotesPanelVisible) {
             NotesPanel(manager: manager)
                 .inspectorColumnWidth(min: 260, ideal: 300, max: 420)
@@ -97,6 +100,18 @@ struct BrowserWindowView: View {
             ToolbarItem(placement: .principal) {
                 AddressBarView(manager: manager)
                     .frame(minWidth: 360, idealWidth: 640, maxWidth: 820)
+            }
+
+            if !manager.isPrivate {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        manager.isWorkspaceSearchVisible = true
+                    } label: {
+                        Label(tr("Cari di Workspace", "Search Workspace"), systemImage: "text.magnifyingglass")
+                    }
+                    .help(tr("Cari tab, referensi, catatan, dan highlight (⇧⌘F)",
+                             "Search tabs, references, notes, and highlights (⇧⌘F)"))
+                }
             }
 
             ToolbarItem(placement: .primaryAction) {

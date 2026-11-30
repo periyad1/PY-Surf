@@ -123,6 +123,20 @@ final class WorkspaceStore {
         return workspaces.first { $0.id == id }
     }
 
+    /// Tab sebuah workspace untuk pencarian: dari tab manager jika sudah dibuat,
+    /// jika belum dari berkas sesinya (tanpa memuat halaman apa pun).
+    func tabSnapshot(for id: UUID) -> [(tabID: UUID?, title: String, url: URL)] {
+        if let manager = managers[id] {
+            return manager.tabs.compactMap { tab in
+                tab.displayURL.map { (tabID: Optional(tab.id), title: tab.title, url: $0) }
+            }
+        }
+        guard let session = SessionStore.load(workspace: id) else { return [] }
+        return session.urls.enumerated().map { index, url in
+            (tabID: nil, title: session.titles?[safe: index] ?? "", url: url)
+        }
+    }
+
     private func manager(for id: UUID, loadSelected: Bool) -> TabManager {
         if let existing = managers[id] { return existing }
         let manager = TabManager(mode: .standard, services: services, workspaceID: id, loadSelected: loadSelected)

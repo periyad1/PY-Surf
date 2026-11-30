@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.7.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.8.0.
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -25,10 +25,11 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Referensi per workspace** (⇧⌘R): salin daftar pustaka, ekspor BibTeX/RIS untuk Zotero, Mendeley, LaTeX
 - **Pustaka PDF per proyek**: simpan PDF jurnal ke folder workspace dengan nama "Penulis Tahun - Judul.pdf", terhubung ke referensinya (login institusi tetap berlaku)
 - **Highlight & catatan**: highlight teks (4 warna, ⇧⌘H), panel Catatan per halaman (⌥⌘N), ekspor ke Markdown lengkap dengan sitasi
+- **Cari di Workspace** (⇧⌘F): tab, referensi, catatan, highlight, bookmark, dan riwayat dalam satu kotak, di satu atau semua workspace
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
-- Address bar untuk URL dan pencarian, indikator HTTPS, progres loading
+- Address bar untuk URL dan pencarian, indikator HTTPS, progres loading; tombol **Salin** dan **Tempel & Buka**, DOI bisa langsung ditempel
 - Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
@@ -95,7 +96,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.7.0.
+> **Status:** 🚧 Heading to v1.0, version 0.8.0.
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -107,10 +108,11 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **References per workspace** (⇧⌘R): copy a bibliography, export BibTeX/RIS for Zotero, Mendeley, LaTeX
 - **PDF library per project**: save journal PDFs to the workspace folder as "Author Year - Title.pdf", linked to their references (institutional logins still apply)
 - **Highlights & notes**: highlight text (4 colors, ⇧⌘H), a per-page Notes panel (⌥⌘N), export to Markdown with citations
+- **Search Workspace** (⇧⌘F): tabs, references, notes, highlights, bookmarks, and history in one box, in one or all workspaces
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
-- Address bar for URLs and search, HTTPS indicator, loading progress
+- Address bar for URLs and search, HTTPS indicator, loading progress; **Copy** and **Paste & Go** buttons, paste a DOI directly
 - Bookmarks (⌘D), find on page (⌘F), trackpad swipe, pinch to zoom
 - `target="_blank"` links open in a new tab; file uploads and web page dialogs
 - Context menu: download image, download linked file, open in new tab
