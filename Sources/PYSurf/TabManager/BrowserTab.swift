@@ -85,7 +85,7 @@ final class BrowserTab: NSObject, Identifiable {
 
     /// Lepaskan halaman dari memori jika aman: tidak memutar media, tidak memakai
     /// kamera/mikrofon, dan bukan sedang memuat.
-    func suspendIfIdle() async {
+    func suspendIfIdle(allowSelected: Bool = false) async {
         guard !isSuspended, !isLoading, !isShowingErrorPage,
               let current = webView.url,
               let scheme = current.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return }
@@ -93,7 +93,7 @@ final class BrowserTab: NSObject, Identifiable {
         guard media != .playing,
               webView.cameraCaptureState == .none,
               webView.microphoneCaptureState == .none,
-              !isSuspended, manager?.selectedID != id else { return }
+              !isSuspended, allowSelected || manager?.selectedID != id else { return }
 
         suspendedURL = current
         isSuspended = true

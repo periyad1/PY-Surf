@@ -2,6 +2,14 @@
 
 ## Belum dirilis
 
+## 0.4.0 — 2026-11-30
+
+- Workspace per proyek: setiap workspace (mis. Disertasi, Manuskrip Jurnal, Mengajar, Pribadi) punya tab dan sesinya sendiri; login dan cookie tetap dipakai bersama
+- Pemilih workspace di toolbar dan menu Workspace; pindah cepat dengan ⌃1…⌃9; Workspace Baru (⌃⌘N) dengan template, warna, dan ikon
+- Workspace yang ditinggalkan menidurkan semua tabnya (hemat RAM) dan melanjutkannya saat dibuka lagi
+- Klik kanan tab: Pindahkan ke Workspace, Tidurkan Tab, Tutup Tab
+- Tab dari versi sebelumnya otomatis masuk ke workspace "Utama"
+
 ## 0.3.1 — 2026-11-30
 
 - Riwayat Penjelajahan (⌘Y): dikelompokkan per hari, bisa dicari, dibuka, dan dihapus (satu jam terakhir, hari ini, atau semua); 12 situs terakhir di menu Riwayat

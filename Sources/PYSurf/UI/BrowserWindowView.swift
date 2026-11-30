@@ -51,6 +51,12 @@ struct BrowserWindowView: View {
             }
         }
         .toolbar {
+            if !manager.isPrivate {
+                ToolbarItem(placement: .navigation) {
+                    WorkspaceMenu(workspaces: manager.services.workspaces)
+                }
+            }
+
             ToolbarItemGroup(placement: .navigation) {
                 Button {
                     manager.goBack()
@@ -100,7 +106,12 @@ struct BrowserWindowView: View {
 
     private var windowTitle: String {
         let title = manager.selectedTab?.title ?? "PY-Surf"
-        return manager.isPrivate ? "Private · \(title)" : title
+        if manager.isPrivate { return "Private · \(title)" }
+        if let workspace = manager.services.workspaces.workspace(for: manager),
+           manager.services.workspaces.workspaces.count > 1 {
+            return "\(workspace.name) — \(title)"
+        }
+        return title
     }
 }
 

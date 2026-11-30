@@ -31,6 +31,17 @@ struct TabBarView: View {
                             onSelect: { manager.select(tab) },
                             onClose: { manager.close(tab) }
                         )
+                        .contextMenu {
+                            Button(tr("Tutup Tab", "Close Tab")) { manager.close(tab) }
+                            Button(tr("Tidurkan Tab", "Put Tab to Sleep")) {
+                                Task { await tab.suspendIfIdle() }
+                            }
+                            .disabled(tab.isSuspended || tab.id == manager.selectedID)
+                            if !manager.isPrivate {
+                                Divider()
+                                MoveTabToWorkspaceMenu(workspaces: manager.services.workspaces, tab: tab, source: manager)
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, 8)

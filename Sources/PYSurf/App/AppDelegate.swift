@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        AppServices.shared.mainManager.saveSession()
+        AppServices.shared.workspaces.saveAll()
         HistoryStore.shared.saveNow()
     }
 }

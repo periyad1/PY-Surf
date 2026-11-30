@@ -3,13 +3,15 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.3.1 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.4.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
 ## 🎯 Visi
 
-PY-Surf adalah browser yang **terasa benar-benar Mac**: hemat baterai dan RAM, menghormati privasi pengguna secara default, dan tidak menjadi tiruan Chrome.
+PY-Surf adalah **browser untuk peneliti** yang **terasa benar-benar Mac**: setiap proyek riset punya ruang kerjanya sendiri (tab, PDF jurnal, sitasi, dan catatan), hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
+
+**Fitur pembeda (diputuskan 30 November 2026):** mode riset/akademik di atas fondasi workspace per proyek.
 
 ## 🧱 Keputusan Teknis Dasar
 
@@ -27,7 +29,7 @@ PY-Surf adalah browser yang **terasa benar-benar Mac**: hemat baterai dan RAM, m
 
 ## ❓ Keputusan yang Masih Terbuka
 
-- [ ] **Fitur pembeda utama**: privasi, manajemen tab (vertical tabs/workspace), atau mode riset/akademik?
+- [x] **Fitur pembeda utama**: mode riset/akademik + workspace per proyek
 - [ ] Mesin pencari default
 - [ ] Penyedia proteksi phishing/malware (mis. Google Safe Browsing) dan implikasi privasinya
 - [ ] Lisensi proyek (MIT, GPL, atau closed source)
@@ -91,7 +93,7 @@ Tujuan: siap menggantikan browser utama pengguna.
 - [ ] Integrasi Keychain, passkey, dan autofill
 - [x] Saran address bar dari riwayat, bookmark, dan tab terbuka
 - [x] Riwayat penjelajahan (⌘Y)
-- [ ] **Fitur pembeda utama** (sesuai keputusan terbuka di atas)
+- [ ] **Fitur pembeda: PY-Surf Riset** (lihat bagian di bawah)
 - [ ] Profil terpisah (mis. Kerja / Pribadi)
 - [x] Zoom per situs
 - [ ] Reader mode, Picture-in-Picture
@@ -105,6 +107,37 @@ Tujuan: siap menggantikan browser utama pengguna.
 - [ ] Aksesibilitas: VoiceOver dan navigasi penuh dengan keyboard
 - [ ] Tes otomatis untuk alur inti (swift test di CI)
 - [ ] 🏁 **Rilis v1.0**
+
+## 🔬 PY-Surf Riset — fitur pembeda (0.4 → 1.0)
+
+Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu tempat.
+
+**0.4 — Workspace per proyek**
+- [x] Workspace (mis. "Disertasi", "Manuskrip Jurnal", "Mengajar", "Pribadi"), masing-masing dengan tab dan sesinya sendiri
+- [x] Pindah workspace cepat (⌃1…⌃9) dan pemilih di toolbar, dengan warna/ikon per workspace
+- [x] Pindahkan tab ke workspace lain
+- [ ] Bookmark per workspace
+
+**0.5 — Sitasi satu klik**
+- [ ] Deteksi DOI & metadata artikel otomatis (meta tag `citation_*`, DOI di halaman/URL)
+- [ ] Buat sitasi **APA 7** dan **IEEE** (serta BibTeX) lewat DOI → Crossref; salin dengan satu klik
+- [ ] Daftar referensi per workspace, ekspor ke **BibTeX** dan **RIS** (untuk Zotero/Mendeley/LaTeX)
+
+**0.6 — Pustaka PDF per proyek**
+- [ ] "Simpan PDF ke proyek": PDF jurnal disimpan ke folder workspace dengan nama rapi (Penulis-Tahun-Judul.pdf)
+- [ ] PDF tersimpan otomatis terhubung ke referensinya (DOI)
+- [ ] Buka cepat PDF proyek dari PY-Surf
+
+**0.7 — Catatan & highlight**
+- [ ] Highlight teks di halaman/PDF dan catatan per halaman, tersimpan per workspace
+- [ ] Ekspor catatan + referensi ke Markdown (untuk Obsidian/Word)
+
+**1.0 — Matang**
+- [ ] Pencarian di seluruh workspace (tab, referensi, catatan)
+- [ ] Impor dari Zotero (BibTeX) dan bookmark Safari/Chrome
+- [ ] Tes dengan situs jurnal utama: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
+
+**Prinsip privasi riset:** semua data riset disimpan di Mac pengguna. Yang dikirim ke luar hanya DOI ke Crossref saat membuat sitasi.
 
 ## 🌴 Fase 3 — v2.0 (Bulan 6+)
 

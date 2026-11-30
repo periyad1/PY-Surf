@@ -2,7 +2,7 @@
 //  SessionStore.swift
 //  PY-Surf
 //
-//  Menyimpan tab jendela utama agar dipulihkan saat PY-Surf dibuka lagi,
+//  Menyimpan tab tiap workspace agar dipulihkan saat PY-Surf dibuka lagi,
 //  termasuk setelah crash. Jendela private tidak pernah disimpan.
 //
 
@@ -16,16 +16,26 @@ struct Session: Codable {
 }
 
 enum SessionStore {
-    private static let fileURL = StorageLocation.file("session.json")
+    /// Berkas sesi sebelum ada workspace (0.1–0.3); dipindahkan ke workspace pertama.
+    static let legacyFileURL = StorageLocation.file("session.json")
 
-    static func load() -> Session? {
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
+    static func fileURL(for workspace: UUID?) -> URL {
+        guard let workspace else { return legacyFileURL }
+        return StorageLocation.file("session-\(workspace.uuidString).json")
+    }
+
+    static func load(workspace: UUID?) -> Session? {
+        guard let data = try? Data(contentsOf: fileURL(for: workspace)) else { return nil }
         return try? JSONDecoder().decode(Session.self, from: data)
     }
 
-    static func save(_ session: Session) {
+    static func save(_ session: Session, workspace: UUID?) {
         guard let data = try? JSONEncoder().encode(session) else { return }
-        try? data.write(to: fileURL, options: .atomic)
+        try? data.write(to: fileURL(for: workspace), options: .atomic)
+    }
+
+    static func delete(workspace: UUID) {
+        try? FileManager.default.removeItem(at: fileURL(for: workspace))
     }
 }
 

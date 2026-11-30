@@ -22,11 +22,14 @@ final class TabManager {
     let mode: BrowsingMode
     var isPrivate: Bool { mode == .privateBrowsing }
 
+    /// Workspace pemilik tab-tab ini (nil untuk jendela private).
+    let workspaceID: UUID?
+
     private(set) var tabs: [BrowserTab] = []
 
     var selectedID: UUID? {
         didSet {
-            guard oldValue != selectedID else { return }
+            guard oldValue != selectedID, !isRestoring else { return }
             tabs.first { $0.id == oldValue }?.lastActive = Date()
             if let tab = selectedTab {
                 tab.lastActive = Date()
@@ -53,14 +56,18 @@ final class TabManager {
     @ObservationIgnored private var recentlyClosed: [URL] = []
     @ObservationIgnored private var blockerObserver: NSObjectProtocol?
     @ObservationIgnored private var suspendTimer: Timer?
+    /// True selama memulihkan sesi: memilih tab tidak langsung memuatnya.
+    @ObservationIgnored private var isRestoring = false
 
     var selectedTab: BrowserTab? {
         tabs.first { $0.id == selectedID }
     }
 
-    init(mode: BrowsingMode, services: AppServices) {
+    /// loadSelected: false = semua tab dari sesi disiapkan "tidur" (workspace yang belum dibuka).
+    init(mode: BrowsingMode, services: AppServices, workspaceID: UUID? = nil, loadSelected: Bool = true) {
         self.mode = mode
         self.services = services
+        self.workspaceID = workspaceID
 
         let config = WKWebViewConfiguration()
         // Private: penyimpanan data di memori saja, hilang saat jendela ditutup.
@@ -79,7 +86,7 @@ final class TabManager {
         }
 
         services.memoryGuard.register(self)
-        restoreOrOpenHome()
+        restoreOrOpenHome(loadSelected: loadSelected)
         startSuspendTimer()
     }
 
@@ -87,21 +94,33 @@ final class TabManager {
 
     /// Hanya tab yang aktif yang langsung dimuat; tab lain menunggu sampai dibuka
     /// (membuka PY-Surf dengan banyak tab tetap cepat dan hemat RAM).
-    private func restoreOrOpenHome() {
-        if mode == .standard, let session = SessionStore.load(), !session.urls.isEmpty {
+    private func restoreOrOpenHome(loadSelected: Bool) {
+        isRestoring = true
+        defer { isRestoring = false }
+        if mode == .standard, let session = SessionStore.load(workspace: workspaceID), !session.urls.isEmpty {
             let selectedIndex = min(max(session.selectedIndex, 0), session.urls.count - 1)
             for (index, url) in session.urls.enumerated() {
                 let tab = makeTab()
-                if index == selectedIndex {
+                if index == selectedIndex && loadSelected {
                     tab.load(url)
                 } else {
                     tab.prepareSuspended(url: url, title: session.titles?[safe: index])
                 }
             }
             selectedID = tabs[selectedIndex].id
-        } else {
+        } else if loadSelected {
             newTab(url: URLResolver.homeURL)
+        } else {
+            let tab = makeTab()
+            tab.prepareSuspended(url: URLResolver.homeURL, title: nil)
+            selectedID = tab.id
         }
+    }
+
+    /// Tambah tab "tidur" (mis. dipindahkan dari workspace lain); dimuat saat dibuka.
+    func appendSuspendedTab(url: URL, title: String) {
+        let tab = makeTab()
+        tab.prepareSuspended(url: url, title: title)
     }
 
     func saveSession() {
@@ -112,7 +131,7 @@ final class TabManager {
         }
         let selectedURL = selectedTab?.displayURL
         let selected = saved.firstIndex { $0.0 == selectedURL } ?? 0
-        SessionStore.save(Session(urls: saved.map(\.0), selectedIndex: selected, titles: saved.map(\.1)))
+        SessionStore.save(Session(urls: saved.map(\.0), selectedIndex: selected, titles: saved.map(\.1)), workspace: workspaceID)
     }
 
     // MARK: - Tab
@@ -193,6 +212,13 @@ final class TabManager {
         timer.tolerance = 15
         RunLoop.main.add(timer, forMode: .common)
         suspendTimer = timer
+    }
+
+    /// Tidurkan semua tab, termasuk yang sedang dipilih (saat workspace ditinggalkan).
+    func suspendAllTabs() {
+        for tab in tabs where !tab.isSuspended {
+            Task { await tab.suspendIfIdle(allowSelected: true) }
+        }
     }
 
     /// Tidurkan semua tab latar sekarang juga (menu, tekanan memori, atau permintaan PY-Sys).

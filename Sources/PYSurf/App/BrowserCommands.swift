@@ -162,6 +162,36 @@ struct BrowserCommands: Commands {
                 .keyboardShortcut(.tab, modifiers: [.control, .shift])
         }
 
+        // MARK: Menu Workspace
+        CommandMenu(tr("Workspace", "Workspace")) {
+            let workspaces = services.workspaces!
+            ForEach(Array(workspaces.workspaces.enumerated()), id: \.element.id) { index, workspace in
+                Button(workspace.id == workspaces.activeID ? "✓ \(workspace.name)" : workspace.name) {
+                    openWindow(id: WindowID.main)
+                    workspaces.activate(workspace.id)
+                }
+                .keyboardShortcut(index < 9 ? KeyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .control) : nil)
+            }
+
+            Divider()
+
+            Button(tr("Workspace Baru…", "New Workspace…")) {
+                openWindow(id: WindowID.main)
+                workspaces.beginCreate()
+            }
+            .keyboardShortcut("n", modifiers: [.command, .control])
+
+            Button(tr("Ubah Workspace Ini…", "Edit This Workspace…")) {
+                openWindow(id: WindowID.main)
+                workspaces.beginEditActive()
+            }
+
+            if !manager.isPrivate, let tab = manager.selectedTab {
+                Divider()
+                MoveTabToWorkspaceMenu(workspaces: workspaces, tab: tab, source: manager)
+            }
+        }
+
         // MARK: Menu Riwayat
         CommandMenu(tr("Riwayat", "History")) {
             Button(tr("Tampilkan Semua Riwayat", "Show All History")) { openWindow(id: WindowID.history) }

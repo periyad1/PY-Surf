@@ -3,7 +3,8 @@
 //  PY-Surf
 //
 //  Layanan yang dipakai bersama oleh semua jendela:
-//  unduhan, bookmark, pemblokir pelacak, dan tab manager jendela utama.
+//  unduhan, bookmark, pemblokir pelacak, pengaturan, penjaga RAM,
+//  dan workspace (tab manager jendela utama per proyek).
 //
 
 import Foundation
@@ -18,13 +19,17 @@ final class AppServices {
     let settings = BrowserSettings()
     let memoryGuard = MemoryGuard()
 
-    /// Tab manager jendela utama (sesi disimpan & dipulihkan).
-    private(set) var mainManager: TabManager!
+    /// Workspace per proyek; jendela utama menampilkan workspace aktif.
+    private(set) var workspaces: WorkspaceStore!
+
+    /// Tab manager workspace yang sedang aktif di jendela utama.
+    var mainManager: TabManager { workspaces.activeManager }
 
     /// Diisi oleh jendela utama agar AppDelegate bisa memunculkannya kembali.
     var openMainWindow: (() -> Void)?
 
     private init() {
-        mainManager = TabManager(mode: .standard, services: self)
+        workspaces = WorkspaceStore(services: self)
+        _ = workspaces.activeManager
     }
 }

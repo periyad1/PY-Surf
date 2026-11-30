@@ -13,11 +13,15 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.3.1.
+> **Status:** 🚧 Menuju v1.0, versi 0.4.0.
 
-PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
+PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
 ### Fitur
+
+**Riset & workspace**
+- **Workspace per proyek** (mis. Disertasi, Manuskrip Jurnal, Mengajar, Pribadi): tab dan sesi terpisah, pindah cepat ⌃1…⌃9, tab bisa dipindah antar-workspace
+- Segera: sitasi APA/IEEE/BibTeX satu klik dari DOI, pustaka PDF per proyek, catatan & highlight
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
@@ -86,11 +90,15 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.3.1.
+> **Status:** 🚧 Heading to v1.0, version 0.4.0.
 
-PY-Surf is a macOS browser built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
+PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
 ### Features
+
+**Research & workspaces**
+- **Per-project workspaces** (e.g. Dissertation, Journal Manuscript, Teaching, Personal): separate tabs and sessions, quick switching with ⌃1…⌃9, move tabs between workspaces
+- Coming soon: one-click APA/IEEE/BibTeX citations from DOIs, a PDF library per project, notes & highlights
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs

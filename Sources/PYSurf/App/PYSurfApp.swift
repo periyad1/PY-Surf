@@ -15,7 +15,7 @@ struct PYSurfApp: App {
 
     var body: some Scene {
         Window("PY-Surf", id: WindowID.main) {
-            BrowserWindowView(manager: services.mainManager)
+            MainWindowRoot(workspaces: services.workspaces)
         }
         .defaultSize(width: 1280, height: 820)
         .commands {
