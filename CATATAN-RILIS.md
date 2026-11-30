@@ -2,8 +2,6 @@
 
 ## Belum dirilis
 
-## 0.2.0 — 2026-11-30
-
 - Restore sesi otomatis, termasuk setelah crash
 - Download manager dengan atribut karantina (Gatekeeper)
 - Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
@@ -14,6 +12,8 @@
 - Upload file, dialog alert/confirm, izin kamera & mikrofon
 - Menu klik kanan: Unduh File dari Link, Unduh Gambar, Buka Link di Tab Baru
 - Pemberitahuan versi baru dari GitHub Releases (menu PY-Surf → Periksa Pembaruan…)
+- Dua bahasa: Indonesia & English (menu PY-Surf → Bahasa / Language)
+- Riwayat Unduhan (⌥⌘L): cari, buka, tampilkan di Finder, hapus dari riwayat
 
 ## 0.1.0 — Fase 0 (tidak dirilis publik)
 

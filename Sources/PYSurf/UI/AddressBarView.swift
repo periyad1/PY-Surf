@@ -20,9 +20,9 @@ struct AddressBarView: View {
         HStack(spacing: 8) {
             Image(systemName: tab?.isSecure == true ? "lock.fill" : "globe")
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(tab?.isSecure == true ? "Koneksi aman" : "Situs")
+                .accessibilityLabel(tab?.isSecure == true ? tr("Koneksi aman", "Secure connection") : tr("Situs", "Site"))
 
-            TextField(manager.isPrivate ? "Cari atau ketik alamat (private)" : "Cari atau ketik alamat", text: $text)
+            TextField(manager.isPrivate ? tr("Cari atau ketik alamat (private)", "Search or enter address (private)") : tr("Cari atau ketik alamat", "Search or enter address"), text: $text)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
                 .onSubmit {
@@ -42,8 +42,8 @@ struct AddressBarView: View {
                         .foregroundStyle(manager.isSelectedBookmarked ? Color.yellow : Color.secondary)
                 }
                 .buttonStyle(.borderless)
-                .help(manager.isSelectedBookmarked ? "Hapus bookmark (⌘D)" : "Tambah bookmark (⌘D)")
-                .accessibilityLabel(manager.isSelectedBookmarked ? "Hapus bookmark" : "Tambah bookmark")
+                .help(manager.isSelectedBookmarked ? tr("Hapus bookmark (⌘D)", "Remove bookmark (⌘D)") : tr("Tambah bookmark (⌘D)", "Add bookmark (⌘D)"))
+                .accessibilityLabel(manager.isSelectedBookmarked ? tr("Hapus bookmark", "Remove bookmark") : tr("Tambah bookmark", "Add bookmark"))
             }
         }
         .padding(.horizontal, 10)

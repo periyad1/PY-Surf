@@ -2,7 +2,8 @@
 //  PYSurfApp.swift
 //  PY-Surf — Browser web native untuk macOS
 //
-//  Titik masuk aplikasi: jendela utama (sesi dipulihkan) dan jendela private.
+//  Titik masuk aplikasi: jendela utama (sesi dipulihkan), jendela private,
+//  dan jendela Riwayat Unduhan.
 //
 
 import SwiftUI
@@ -22,14 +23,20 @@ struct PYSurfApp: App {
         }
 
         // Jendela private dibuat baru setiap kali dibuka; datanya hilang saat ditutup.
-        Window("Jendela Private", id: WindowID.privateBrowsing) {
+        Window(tr("Jendela Private", "Private Window"), id: WindowID.privateBrowsing) {
             PrivateWindowRoot()
         }
         .defaultSize(width: 1180, height: 780)
+
+        Window(tr("Riwayat Unduhan", "Download History"), id: WindowID.downloads) {
+            DownloadHistoryView(history: services.downloads.history)
+        }
+        .defaultSize(width: 680, height: 500)
     }
 }
 
 enum WindowID {
     static let main = "main"
     static let privateBrowsing = "private"
+    static let downloads = "downloads"
 }

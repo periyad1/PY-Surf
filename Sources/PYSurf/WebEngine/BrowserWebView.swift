@@ -51,21 +51,21 @@ final class BrowserWebView: WKWebView {
         for item in menu.items {
             switch item.identifier?.rawValue {
             case MenuID.downloadLink:
-                item.title = "Unduh File dari Link"
+                item.title = tr("Unduh File dari Link", "Download Linked File")
                 item.representedObject = openLink
                 item.target = self
                 item.action = #selector(downloadLinkedFile(_:))
             case MenuID.downloadImage:
-                item.title = "Unduh Gambar"
+                item.title = tr("Unduh Gambar", "Download Image")
                 item.representedObject = openImage
                 item.target = self
                 item.action = #selector(downloadImage(_:))
             case MenuID.openLink:
-                item.title = "Buka Link di Tab Baru"
+                item.title = tr("Buka Link di Tab Baru", "Open Link in New Tab")
             case MenuID.openImage:
-                item.title = "Buka Gambar di Tab Baru"
+                item.title = tr("Buka Gambar di Tab Baru", "Open Image in New Tab")
             case MenuID.openFrame:
-                item.title = "Buka Frame di Tab Baru"
+                item.title = tr("Buka Frame di Tab Baru", "Open Frame in New Tab")
             default:
                 break
             }
@@ -130,7 +130,9 @@ final class BrowserWebView: WKWebView {
     /// Jalur cadangan: aksi bawaan WebKit "buka di jendela baru", dicegat BrowserTab.
     private func useFallback(_ openItem: NSMenuItem?, target: Target) {
         guard let openItem, let action = openItem.action, let tab else {
-            reportFailure(target, "Alamat \(target == .image ? "gambar" : "link") di titik ini tidak ditemukan.")
+            reportFailure(target, target == .image
+                ? tr("Alamat gambar di titik ini tidak ditemukan.", "No image address was found at this spot.")
+                : tr("Alamat link di titik ini tidak ditemukan.", "No link address was found at this spot."))
             return
         }
         tab.downloadNextNewWindowRequest()
@@ -140,24 +142,28 @@ final class BrowserWebView: WKWebView {
     // MARK: - Mengunduh
 
     private func download(_ url: URL) {
-        guard let downloads = tab?.manager?.services.downloads else { return }
+        guard let manager = tab?.manager else { return }
+        let downloads = manager.services.downloads
+        let isPrivate = manager.isPrivate
 
         switch url.scheme?.lowercased() {
         case "http", "https":
             startDownload(using: URLRequest(url: url)) { download in
-                downloads.track(download)
+                downloads.track(download, isPrivate: isPrivate)
             }
         case "data":
-            downloads.save(dataURL: url)
+            downloads.save(dataURL: url, isPrivate: isPrivate)
         default:
-            reportFailure(.image, "Alamat jenis \"\(url.scheme ?? "?")\" tidak bisa diunduh.")
+            let scheme = url.scheme ?? "?"
+            reportFailure(.image, tr("Alamat jenis \"\(scheme)\" tidak bisa diunduh.", "\"\(scheme)\" addresses can't be downloaded."))
         }
     }
 
     private func reportFailure(_ target: Target, _ message: String) {
         tab?.manager?.services.downloads.reportFailure(
-            filename: target == .image ? "Gambar" : "File dari link",
-            message: message
+            filename: target == .image ? tr("Gambar", "Image") : tr("File dari link", "Linked file"),
+            message: message,
+            isPrivate: tab?.manager?.isPrivate ?? false
         )
     }
 }

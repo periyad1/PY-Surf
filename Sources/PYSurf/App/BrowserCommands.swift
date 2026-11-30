@@ -3,7 +3,7 @@
 //  PY-Surf
 //
 //  Menu dan shortcut keyboard. Perintah berlaku untuk jendela yang sedang aktif
-//  (utama atau private).
+//  (utama atau private). Semua teks mengikuti pilihan bahasa (ID/EN).
 //
 
 import AppKit
@@ -31,23 +31,32 @@ struct BrowserCommands: Commands {
     var body: some Commands {
         // MARK: Menu aplikasi
         CommandGroup(after: .appInfo) {
-            Button("Periksa Pembaruan…") {
+            Button(tr("Periksa Pembaruan…", "Check for Updates…")) {
                 Task { await Updater.shared.checkFromMenu() }
             }
 
-            Toggle("Periksa Pembaruan Otomatis", isOn: Binding(
+            Toggle(tr("Periksa Pembaruan Otomatis", "Check for Updates Automatically"), isOn: Binding(
                 get: { Updater.shared.autoCheck },
                 set: { Updater.shared.autoCheck = $0 }
             ))
         }
 
         CommandGroup(after: .appSettings) {
-            Toggle("Blokir Pelacak & Iklan", isOn: Binding(
+            Picker("Bahasa / Language", selection: Binding(
+                get: { Language.shared.choice },
+                set: { Language.shared.choice = $0 }
+            )) {
+                ForEach(Language.Choice.allCases) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+
+            Toggle(tr("Blokir Pelacak & Iklan", "Block Trackers & Ads"), isOn: Binding(
                 get: { services.contentBlocker.isEnabled },
                 set: { services.contentBlocker.isEnabled = $0 }
             ))
 
-            Button("Jadikan Browser Default…") {
+            Button(tr("Jadikan Browser Default…", "Set as Default Browser…")) {
                 // macOS menampilkan dialog konfirmasi; http & https ikut berubah.
                 NSWorkspace.shared.setDefaultApplication(
                     at: Bundle.main.bundleURL,
@@ -58,21 +67,21 @@ struct BrowserCommands: Commands {
 
         // MARK: Menu File
         CommandGroup(replacing: .newItem) {
-            Button("Tab Baru") { manager.newTab() }
+            Button(tr("Tab Baru", "New Tab")) { manager.newTab() }
                 .keyboardShortcut("t", modifiers: .command)
 
-            Button("Jendela Utama") { openWindow(id: WindowID.main) }
+            Button(tr("Jendela Utama", "Main Window")) { openWindow(id: WindowID.main) }
                 .keyboardShortcut("n", modifiers: .command)
 
-            Button("Jendela Private Baru") { openWindow(id: WindowID.privateBrowsing) }
+            Button(tr("Jendela Private Baru", "New Private Window")) { openWindow(id: WindowID.privateBrowsing) }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
 
             Divider()
 
-            Button("Tutup Tab") { manager.closeSelectedTab() }
+            Button(tr("Tutup Tab", "Close Tab")) { manager.closeSelectedTab() }
                 .keyboardShortcut("w", modifiers: .command)
 
-            Button("Buka Kembali Tab yang Ditutup") { manager.reopenClosedTab() }
+            Button(tr("Buka Kembali Tab yang Ditutup", "Reopen Closed Tab")) { manager.reopenClosedTab() }
                 .keyboardShortcut("t", modifiers: [.command, .shift])
         }
 
@@ -80,50 +89,56 @@ struct BrowserCommands: Commands {
         CommandGroup(after: .pasteboard) {
             Divider()
 
-            Button("Cari di Halaman…") { manager.showFindBar() }
+            Button(tr("Cari di Halaman…", "Find on Page…")) { manager.showFindBar() }
                 .keyboardShortcut("f", modifiers: .command)
 
-            Button("Cari Berikutnya") { manager.find(backwards: false) }
+            Button(tr("Cari Berikutnya", "Find Next")) { manager.find(backwards: false) }
                 .keyboardShortcut("g", modifiers: .command)
 
-            Button("Cari Sebelumnya") { manager.find(backwards: true) }
+            Button(tr("Cari Sebelumnya", "Find Previous")) { manager.find(backwards: true) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
         }
 
         // MARK: Menu Navigasi
-        CommandMenu("Navigasi") {
-            Button("Buka Lokasi…") { manager.focusAddressBar() }
+        CommandMenu(tr("Navigasi", "Navigate")) {
+            Button(tr("Buka Lokasi…", "Open Location…")) { manager.focusAddressBar() }
                 .keyboardShortcut("l", modifiers: .command)
 
             Divider()
 
-            Button("Kembali") { manager.goBack() }
+            Button(tr("Kembali", "Back")) { manager.goBack() }
                 .keyboardShortcut("[", modifiers: .command)
 
-            Button("Maju") { manager.goForward() }
+            Button(tr("Maju", "Forward")) { manager.goForward() }
                 .keyboardShortcut("]", modifiers: .command)
 
-            Button("Muat Ulang") { manager.reload() }
+            Button(tr("Muat Ulang", "Reload")) { manager.reload() }
                 .keyboardShortcut("r", modifiers: .command)
 
             Divider()
 
-            Button("Tab Berikutnya") { manager.selectNextTab() }
+            Button(tr("Tab Berikutnya", "Next Tab")) { manager.selectNextTab() }
                 .keyboardShortcut(.tab, modifiers: .control)
 
-            Button("Tab Sebelumnya") { manager.selectPreviousTab() }
+            Button(tr("Tab Sebelumnya", "Previous Tab")) { manager.selectPreviousTab() }
                 .keyboardShortcut(.tab, modifiers: [.control, .shift])
         }
 
+        // MARK: Menu Riwayat
+        CommandMenu(tr("Riwayat", "History")) {
+            Button(tr("Riwayat Unduhan…", "Download History…")) { openWindow(id: WindowID.downloads) }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+        }
+
         // MARK: Menu Bookmark
-        CommandMenu("Bookmark") {
-            Button("Tambah / Hapus Bookmark") { manager.toggleBookmark() }
+        CommandMenu(tr("Bookmark", "Bookmarks")) {
+            Button(tr("Tambah / Hapus Bookmark", "Add / Remove Bookmark")) { manager.toggleBookmark() }
                 .keyboardShortcut("d", modifiers: .command)
 
             Divider()
 
             if services.bookmarks.items.isEmpty {
-                Text("Belum ada bookmark")
+                Text(tr("Belum ada bookmark", "No bookmarks yet"))
             } else {
                 ForEach(services.bookmarks.items) { bookmark in
                     Button(bookmark.displayTitle) { manager.newTab(url: bookmark.url) }

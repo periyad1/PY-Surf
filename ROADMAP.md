@@ -23,7 +23,7 @@ PY-Surf adalah browser yang **terasa benar-benar Mac**: hemat baterai dan RAM, m
 | Distribusi | GitHub Releases, ditandatangani + notarisasi |
 | Auto-update | Dari GitHub Releases (seperti PY-Sys) |
 | Bundle ID | `id.pysurf.app` |
-| Bahasa aplikasi | Bahasa Indonesia & Inggris |
+| Bahasa aplikasi | Bahasa Indonesia & English (bisa dipilih di menu) |
 
 ## ❓ Keputusan yang Masih Terbuka
 
@@ -79,6 +79,8 @@ Tujuan: browser yang bisa dipakai sehari-hari untuk kebutuhan dasar.
 - [x] Cari di halaman, upload file, dialog `alert`/`confirm`, halaman error
 - [x] Pemberitahuan & unduhan pembaruan dari GitHub Releases
 - [x] Menu klik kanan: unduh gambar / file dari link
+- [x] Dua bahasa: Indonesia & English
+- [x] Riwayat Unduhan (⌥⌘L)
 - [ ] 🏁 **Rilis v0.2 (beta publik pertama)**
 
 ## 🌊 Fase 2 — v1.0 (Bulan 3–5)

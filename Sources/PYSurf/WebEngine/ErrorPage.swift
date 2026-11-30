@@ -8,17 +8,18 @@
 
 import Foundation
 
+@MainActor
 enum ErrorPage {
     static func html(for error: NSError, url: URL?) -> String {
         let (heading, detail) = message(for: error)
         let address = escape(url?.absoluteString ?? "")
         let retry = isCertificateError(error) || url == nil
             ? ""
-            : #"<a class="button" href="\#(address)">Coba lagi</a>"#
+            : #"<a class="button" href="\#(address)">"# + tr("Coba lagi", "Try again") + "</a>"
 
         return """
         <!doctype html>
-        <html lang="id">
+        <html lang="\(Language.shared.code)">
         <head>
         <meta charset="utf-8">
         <meta name="color-scheme" content="light dark">
@@ -62,23 +63,28 @@ enum ErrorPage {
 
     private static func message(for error: NSError) -> (String, String) {
         if isCertificateError(error) {
-            return ("Koneksi tidak aman",
-                    "Sertifikat keamanan situs ini tidak valid, jadi PY-Surf menghentikan pemuatan untuk melindungi data Anda.")
+            return (tr("Koneksi tidak aman", "This connection isn't secure"),
+                    tr("Sertifikat keamanan situs ini tidak valid, jadi PY-Surf menghentikan pemuatan untuk melindungi data Anda.",
+                       "This site's security certificate isn't valid, so PY-Surf stopped loading it to protect your data."))
         }
         guard error.domain == NSURLErrorDomain else {
-            return ("Halaman tidak dapat dimuat", error.localizedDescription)
+            return (tr("Halaman tidak dapat dimuat", "This page can't be loaded"), error.localizedDescription)
         }
         switch error.code {
         case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost:
-            return ("Tidak ada koneksi internet", "Periksa Wi-Fi atau kabel jaringan, lalu coba lagi.")
+            return (tr("Tidak ada koneksi internet", "You're not connected to the internet"),
+                    tr("Periksa Wi-Fi atau kabel jaringan, lalu coba lagi.", "Check your Wi-Fi or network cable, then try again."))
         case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
-            return ("Situs tidak ditemukan", "Periksa kembali penulisan alamatnya.")
+            return (tr("Situs tidak ditemukan", "Site not found"),
+                    tr("Periksa kembali penulisan alamatnya.", "Check that the address is spelled correctly."))
         case NSURLErrorTimedOut:
-            return ("Waktu habis", "Situs terlalu lama merespons. Coba lagi beberapa saat lagi.")
+            return (tr("Waktu habis", "The request timed out"),
+                    tr("Situs terlalu lama merespons. Coba lagi beberapa saat lagi.", "The site took too long to respond. Try again in a moment."))
         case NSURLErrorCannotConnectToHost:
-            return ("Tidak dapat terhubung", "Server situs menolak atau tidak menjawab koneksi.")
+            return (tr("Tidak dapat terhubung", "Can't connect"),
+                    tr("Server situs menolak atau tidak menjawab koneksi.", "The site's server refused or didn't answer the connection."))
         default:
-            return ("Halaman tidak dapat dimuat", error.localizedDescription)
+            return (tr("Halaman tidak dapat dimuat", "This page can't be loaded"), error.localizedDescription)
         }
     }
 

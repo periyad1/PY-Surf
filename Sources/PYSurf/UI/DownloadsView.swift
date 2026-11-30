@@ -2,7 +2,7 @@
 //  DownloadsView.swift
 //  PY-Surf
 //
-//  Daftar unduhan di popover toolbar.
+//  Daftar unduhan sesi ini di popover toolbar, dengan tautan ke Riwayat Unduhan.
 //
 
 import SwiftUI
@@ -10,14 +10,17 @@ import SwiftUI
 struct DownloadsView: View {
     var downloads: DownloadManager
 
+    @Environment(\.openWindow) private var openWindow
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Unduhan").font(.headline)
+                Text(tr("Unduhan", "Downloads")).font(.headline)
                 Spacer()
                 if downloads.items.contains(where: { $0.state != .downloading }) {
-                    Button("Bersihkan") { downloads.clearFinished() }
+                    Button(tr("Bersihkan", "Clear")) { downloads.clearFinished() }
                         .buttonStyle(.borderless)
+                        .help(tr("Bersihkan daftar ini (riwayat tetap tersimpan)", "Clear this list (history is kept)"))
                 }
             }
             .padding(12)
@@ -25,7 +28,7 @@ struct DownloadsView: View {
             Divider()
 
             if downloads.items.isEmpty {
-                Text("Belum ada unduhan.")
+                Text(tr("Belum ada unduhan di sesi ini.", "No downloads in this session yet."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(24)
@@ -40,6 +43,18 @@ struct DownloadsView: View {
                 }
                 .frame(maxHeight: 360)
             }
+
+            Divider()
+
+            Button {
+                openWindow(id: WindowID.downloads)
+            } label: {
+                Label(tr("Lihat Semua Riwayat Unduhan", "Show All Download History"), systemImage: "clock.arrow.circlepath")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.borderless)
+            .padding(12)
+            .help("⌥⌘L")
         }
         .frame(width: 360)
     }
@@ -66,11 +81,14 @@ private struct DownloadRow: View {
                     ProgressView(value: item.progress)
                         .progressViewStyle(.linear)
                 case .finished:
-                    Text("Selesai").font(.caption).foregroundStyle(.secondary)
+                    Text(tr("Selesai", "Done")).font(.caption).foregroundStyle(.secondary)
                 case .cancelled:
-                    Text("Dibatalkan").font(.caption).foregroundStyle(.secondary)
+                    Text(tr("Dibatalkan", "Cancelled")).font(.caption).foregroundStyle(.secondary)
                 case .failed(let message):
-                    Text("Gagal: \(message)").font(.caption).foregroundStyle(.red).lineLimit(2)
+                    Text(tr("Gagal: ", "Failed: ") + message)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .lineLimit(2)
                 }
             }
 
@@ -83,8 +101,8 @@ private struct DownloadRow: View {
                     Image(systemName: "xmark.circle.fill")
                 }
                 .buttonStyle(.borderless)
-                .help("Batalkan")
-                .accessibilityLabel("Batalkan unduhan \(item.filename)")
+                .help(tr("Batalkan", "Cancel"))
+                .accessibilityLabel(tr("Batalkan unduhan ", "Cancel download ") + item.filename)
             } else if item.state == .finished {
                 Button {
                     downloads.showInFinder(item)
@@ -92,8 +110,8 @@ private struct DownloadRow: View {
                     Image(systemName: "magnifyingglass.circle.fill")
                 }
                 .buttonStyle(.borderless)
-                .help("Tampilkan di Finder")
-                .accessibilityLabel("Tampilkan \(item.filename) di Finder")
+                .help(tr("Tampilkan di Finder", "Show in Finder"))
+                .accessibilityLabel(tr("Tampilkan di Finder: ", "Show in Finder: ") + item.filename)
             }
         }
         .padding(.horizontal, 12)

@@ -27,9 +27,9 @@
     <key>NSHumanReadableCopyright</key>
     <string>© 2026 Periyadi</string>
     <key>NSCameraUsageDescription</key>
-    <string>Situs web yang Anda buka di PY-Surf meminta akses kamera, misalnya untuk panggilan video.</string>
+    <string>Situs web yang Anda buka di PY-Surf meminta akses kamera, misalnya untuk panggilan video. / A website you opened in PY-Surf is asking to use the camera, for example for a video call.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Situs web yang Anda buka di PY-Surf meminta akses mikrofon, misalnya untuk panggilan video atau rekaman suara.</string>
+    <string>Situs web yang Anda buka di PY-Surf meminta akses mikrofon, misalnya untuk panggilan video atau rekaman suara. / A website you opened in PY-Surf is asking to use the microphone, for example for a call or voice recording.</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>

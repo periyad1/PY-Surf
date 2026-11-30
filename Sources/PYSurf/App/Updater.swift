@@ -125,8 +125,8 @@ final class Updater {
         await check(userInitiated: true)
         guard !isUpdateAvailable else { return }
         let alert = NSAlert()
-        alert.messageText = "Pembaruan PY-Surf"
-        alert.informativeText = status ?? "Tidak ada informasi."
+        alert.messageText = tr("Pembaruan PY-Surf", "PY-Surf Updates")
+        alert.informativeText = status ?? tr("Tidak ada informasi.", "No information.")
         alert.runModal()
     }
 
@@ -142,7 +142,7 @@ final class Updater {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             if let http = response as? HTTPURLResponse, http.statusCode == 404 {
-                status = "Belum ada rilis PY-Surf di GitHub."
+                status = tr("Belum ada rilis PY-Surf di GitHub.", "There are no PY-Surf releases on GitHub yet.")
                 return
             }
             let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
@@ -157,13 +157,13 @@ final class Updater {
                 .flatMap { URL(string: $0.browserDownloadURL) }
 
             if isUpdateAvailable {
-                status = "Versi \(version) tersedia (Anda memakai \(Self.currentVersion))."
+                status = tr("Versi \(version) tersedia (Anda memakai \(Self.currentVersion)).", "Version \(version) is available (you have \(Self.currentVersion)).")
                 if userInitiated { dismissedVersion = nil }
             } else {
-                status = "PY-Surf sudah versi terbaru (\(Self.currentVersion))."
+                status = tr("PY-Surf sudah versi terbaru (\(Self.currentVersion)).", "PY-Surf is up to date (\(Self.currentVersion)).")
             }
         } catch {
-            status = "Gagal memeriksa pembaruan: \(error.localizedDescription)"
+            status = tr("Gagal memeriksa pembaruan: ", "Couldn't check for updates: ") + error.localizedDescription
         }
     }
 
@@ -182,7 +182,7 @@ final class Updater {
         }
         isDownloading = true
         defer { isDownloading = false }
-        status = "Mengunduh pembaruan…"
+        status = tr("Mengunduh pembaruan…", "Downloading the update…")
 
         do {
             let (temporaryURL, _) = try await URLSession.shared.download(from: dmgURL)
@@ -190,10 +190,10 @@ final class Updater {
             try FileManager.default.moveItem(at: temporaryURL, to: destination)
             DownloadManager.applyQuarantine(to: destination, source: dmgURL)
             downloadedDMG = destination
-            status = "Pembaruan sudah diunduh ke folder Downloads."
+            status = tr("Pembaruan sudah diunduh ke folder Downloads.", "The update was downloaded to your Downloads folder.")
             openDownloadedDMG()
         } catch {
-            status = "Unduhan gagal: \(error.localizedDescription)"
+            status = tr("Unduhan gagal: ", "Download failed: ") + error.localizedDescription
         }
     }
 

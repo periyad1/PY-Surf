@@ -49,27 +49,27 @@ struct BrowserWindowView: View {
                 Button {
                     manager.goBack()
                 } label: {
-                    Label("Kembali", systemImage: "chevron.left")
+                    Label(tr("Kembali", "Back"), systemImage: "chevron.left")
                 }
                 .disabled(!(manager.selectedTab?.canGoBack ?? false))
-                .help("Kembali (⌘[)")
+                .help(tr("Kembali (⌘[)", "Back (⌘[)"))
 
                 Button {
                     manager.goForward()
                 } label: {
-                    Label("Maju", systemImage: "chevron.right")
+                    Label(tr("Maju", "Forward"), systemImage: "chevron.right")
                 }
                 .disabled(!(manager.selectedTab?.canGoForward ?? false))
-                .help("Maju (⌘])")
+                .help(tr("Maju (⌘])", "Forward (⌘])"))
 
                 let isLoading = manager.selectedTab?.isLoading ?? false
                 Button {
                     manager.reloadOrStop()
                 } label: {
-                    Label(isLoading ? "Hentikan" : "Muat Ulang",
+                    Label(isLoading ? tr("Hentikan", "Stop") : tr("Muat Ulang", "Reload"),
                           systemImage: isLoading ? "xmark" : "arrow.clockwise")
                 }
-                .help(isLoading ? "Hentikan" : "Muat Ulang (⌘R)")
+                .help(isLoading ? tr("Hentikan", "Stop") : tr("Muat Ulang (⌘R)", "Reload (⌘R)"))
             }
 
             ToolbarItem(placement: .principal) {
@@ -81,10 +81,10 @@ struct BrowserWindowView: View {
                 Button {
                     showDownloads.toggle()
                 } label: {
-                    Label("Unduhan",
+                    Label(tr("Unduhan", "Downloads"),
                           systemImage: downloads.activeCount > 0 ? "arrow.down.circle.fill" : "arrow.down.circle")
                 }
-                .help("Unduhan")
+                .help(tr("Unduhan", "Downloads"))
                 .popover(isPresented: $showDownloads, arrowEdge: .bottom) {
                     DownloadsView(downloads: downloads)
                 }

@@ -3,8 +3,9 @@
 //  PY-Surf
 //
 //  Mengelola unduhan WKWebView: menyimpan ke folder Downloads dengan nama unik,
-//  memantau progres, dan menandai file dengan atribut karantina
-//  (com.apple.quarantine) agar Gatekeeper memeriksanya sebelum dibuka.
+//  memantau progres, menandai file dengan atribut karantina
+//  (com.apple.quarantine) agar Gatekeeper memeriksanya sebelum dibuka,
+//  dan mencatatnya di riwayat unduhan (kecuali dari jendela private).
 //
 
 import AppKit
@@ -25,6 +26,7 @@ final class DownloadItem: Identifiable {
 
     let id = UUID()
     let sourceURL: URL?
+    let isPrivate: Bool
     var filename: String
     var destination: URL?
     var progress: Double = 0
@@ -36,9 +38,10 @@ final class DownloadItem: Identifiable {
     @ObservationIgnored weak var download: WKDownload?
     @ObservationIgnored var progressObservation: NSKeyValueObservation?
 
-    init(sourceURL: URL?) {
+    init(sourceURL: URL?, isPrivate: Bool, filename: String? = nil) {
         self.sourceURL = sourceURL
-        self.filename = sourceURL?.lastPathComponent ?? "Unduhan"
+        self.isPrivate = isPrivate
+        self.filename = filename ?? sourceURL?.lastPathComponent ?? "download"
     }
 }
 
@@ -47,15 +50,18 @@ final class DownloadItem: Identifiable {
 final class DownloadManager: NSObject {
     private(set) var items: [DownloadItem] = []
 
+    /// Riwayat permanen (jendela "Riwayat Unduhan").
+    @ObservationIgnored let history = DownloadHistoryStore()
+
     var activeCount: Int {
         items.filter { $0.state == .downloading }.count
     }
 
     @ObservationIgnored private var itemsByDownload: [ObjectIdentifier: DownloadItem] = [:]
 
-    func track(_ download: WKDownload) {
+    func track(_ download: WKDownload, isPrivate: Bool) {
         Log.download.info("track \(download.originalRequest?.url?.absoluteString ?? "-", privacy: .public)")
-        let item = DownloadItem(sourceURL: download.originalRequest?.url)
+        let item = DownloadItem(sourceURL: download.originalRequest?.url, isPrivate: isPrivate)
         item.download = download
         item.progressObservation = download.progress.observe(\.fractionCompleted) { [weak item] progress, _ in
             let value = progress.fractionCompleted
@@ -83,19 +89,20 @@ final class DownloadManager: NSObject {
     }
 
     /// Tampilkan kegagalan di daftar unduhan (agar pengguna tahu apa yang terjadi).
-    func reportFailure(filename: String, message: String) {
+    func reportFailure(filename: String, message: String, isPrivate: Bool) {
         Log.download.error("\(filename, privacy: .public): \(message, privacy: .public)")
-        let item = DownloadItem(sourceURL: nil)
-        item.filename = filename
+        let item = DownloadItem(sourceURL: nil, isPrivate: isPrivate, filename: filename)
         item.state = .failed(message)
         items.insert(item, at: 0)
+        record(item)
     }
 
     /// Simpan gambar/file yang tertanam di halaman (data:…;base64,…) langsung ke Downloads.
-    func save(dataURL: URL) {
+    func save(dataURL: URL, isPrivate: Bool) {
+        let imageName = tr("Gambar", "Image")
         let text = dataURL.absoluteString
         guard text.lowercased().hasPrefix("data:"), let comma = text.firstIndex(of: ",") else {
-            reportFailure(filename: "Gambar", message: "Data gambar tidak valid.")
+            reportFailure(filename: imageName, message: tr("Data gambar tidak valid.", "Invalid image data."), isPrivate: isPrivate)
             return
         }
         let header = text[text.index(text.startIndex, offsetBy: 5)..<comma].lowercased()
@@ -109,7 +116,7 @@ final class DownloadManager: NSObject {
             data = payload.removingPercentEncoding?.data(using: .utf8)
         }
         guard let data, !data.isEmpty else {
-            reportFailure(filename: "Gambar", message: "Data gambar tidak bisa dibaca.")
+            reportFailure(filename: imageName, message: tr("Data gambar tidak bisa dibaca.", "The image data can't be read."), isPrivate: isPrivate)
             return
         }
 
@@ -117,9 +124,9 @@ final class DownloadManager: NSObject {
             "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp",
             "image/svg+xml": "svg", "image/avif": "avif", "image/heic": "heic", "application/pdf": "pdf",
         ]
-        let destination = Self.uniqueDestination(for: "gambar.\(extensions[mime] ?? "bin")")
-        let item = DownloadItem(sourceURL: nil)
-        item.filename = destination.lastPathComponent
+        let baseName = tr("gambar", "image")
+        let destination = Self.uniqueDestination(for: "\(baseName).\(extensions[mime] ?? "bin")")
+        let item = DownloadItem(sourceURL: nil, isPrivate: isPrivate, filename: destination.lastPathComponent)
         items.insert(item, at: 0)
         do {
             try data.write(to: destination, options: .atomic)
@@ -128,8 +135,9 @@ final class DownloadManager: NSObject {
             item.progress = 1
             item.state = .finished
         } catch {
-            item.state = .failed("Tidak bisa menyimpan ke Downloads: \(error.localizedDescription)")
+            item.state = .failed(Self.saveFailedMessage(error))
         }
+        record(item)
     }
 
     func clearFinished() {
@@ -138,6 +146,19 @@ final class DownloadManager: NSObject {
 
     // MARK: - Helpers
 
+    /// Catat ke riwayat permanen (bukan untuk jendela private, bukan yang dibatalkan).
+    private func record(_ item: DownloadItem) {
+        guard !item.isPrivate else { return }
+        switch item.state {
+        case .finished:
+            history.add(filename: item.filename, fileURL: item.destination, sourceURL: item.sourceURL)
+        case .failed(let message):
+            history.add(filename: item.filename, fileURL: nil, sourceURL: item.sourceURL, failure: message)
+        case .downloading, .cancelled:
+            break
+        }
+    }
+
     private func trackedItem(for download: WKDownload) -> DownloadItem? {
         itemsByDownload[ObjectIdentifier(download)]
     }
@@ -145,6 +166,10 @@ final class DownloadManager: NSObject {
     private func finish(_ download: WKDownload) {
         itemsByDownload[ObjectIdentifier(download)]?.progressObservation = nil
         itemsByDownload[ObjectIdentifier(download)] = nil
+    }
+
+    private static func saveFailedMessage(_ error: Error) -> String {
+        tr("Tidak bisa menyimpan ke Downloads: ", "Can't save to Downloads: ") + error.localizedDescription
     }
 
     /// Folder Downloads pengguna yang asli (/Users/<nama>/Downloads), bukan jalur
@@ -208,10 +233,13 @@ extension DownloadManager: WKDownloadDelegate {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         } catch {
-            trackedItem(for: download)?.state = .failed("Folder sementara tidak bisa dibuat: \(error.localizedDescription)")
+            if let item = trackedItem(for: download) {
+                item.state = .failed(tr("Folder sementara tidak bisa dibuat: ", "Can't create a temporary folder: ") + error.localizedDescription)
+                record(item)
+            }
             return nil
         }
-        let temporary = folder.appendingPathComponent(safeName.isEmpty ? "unduhan" : safeName)
+        let temporary = folder.appendingPathComponent(safeName.isEmpty ? "download" : safeName)
         Log.download.info("tujuan sementara \(temporary.path, privacy: .public) (item ada: \(self.trackedItem(for: download) != nil))")
         if let item = trackedItem(for: download) {
             item.filename = temporary.lastPathComponent
@@ -234,8 +262,9 @@ extension DownloadManager: WKDownloadDelegate {
                 Self.applyQuarantine(to: destination, source: item.sourceURL)
             } catch {
                 Log.download.error("pindah gagal: \(error.localizedDescription, privacy: .public)")
-                item.state = .failed("Tidak bisa menyimpan ke Downloads: \(error.localizedDescription)")
+                item.state = .failed(Self.saveFailedMessage(error))
             }
+            record(item)
         }
         finish(download)
     }
@@ -250,6 +279,7 @@ extension DownloadManager: WKDownloadDelegate {
             if let temporary = item.temporaryURL {
                 try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent())
             }
+            record(item)
         }
         finish(download)
     }

@@ -19,7 +19,7 @@ struct UpdateBanner: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("PY-Surf \(version) tersedia")
+                    Text(tr("PY-Surf \(version) tersedia", "PY-Surf \(version) is available"))
                         .font(.callout.bold())
                     Text(subtitle)
                         .font(.caption)
@@ -30,18 +30,18 @@ struct UpdateBanner: View {
 
                 if updater.isDownloading {
                     ProgressView().controlSize(.small)
-                    Text("Mengunduh…").font(.caption)
+                    Text(tr("Mengunduh…", "Downloading…")).font(.caption)
                 } else if updater.downloadedDMG != nil {
-                    Button("Buka DMG") { updater.openDownloadedDMG() }
-                    Button("Selesai") { updater.dismiss() }
+                    Button(tr("Buka DMG", "Open DMG")) { updater.openDownloadedDMG() }
+                    Button(tr("Selesai", "Done")) { updater.dismiss() }
                         .buttonStyle(.borderless)
                 } else {
                     if let page = updater.pageURL {
-                        Button("Lihat perubahan") { AppServices.shared.mainManager.newTab(url: page) }
+                        Button(tr("Lihat perubahan", "What's new")) { AppServices.shared.mainManager.newTab(url: page) }
                             .buttonStyle(.borderless)
                     }
-                    Button("Nanti") { updater.dismiss() }
-                    Button("Unduh pembaruan") {
+                    Button(tr("Nanti", "Later")) { updater.dismiss() }
+                    Button(tr("Unduh pembaruan", "Download update")) {
                         Task { await updater.downloadUpdate() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -56,8 +56,9 @@ struct UpdateBanner: View {
 
     private var subtitle: String {
         if updater.downloadedDMG != nil {
-            return "Di jendela DMG, seret PY-Surf ke Applications (ganti yang lama), lalu buka lagi."
+            return tr("Di jendela DMG, seret PY-Surf ke Applications (ganti yang lama), lalu buka lagi.",
+                      "In the DMG window, drag PY-Surf to Applications (replace the old one), then open it again.")
         }
-        return "Anda memakai \(Updater.currentVersion)"
+        return tr("Anda memakai ", "You have ") + Updater.currentVersion
     }
 }

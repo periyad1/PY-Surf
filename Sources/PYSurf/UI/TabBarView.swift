@@ -19,7 +19,7 @@ struct TabBarView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().fill(Color.purple.opacity(0.18)))
                     .padding(.leading, 8)
-                    .help("Jendela private: riwayat, cookie, dan data situs tidak disimpan")
+                    .help(tr("Jendela private: riwayat, cookie, dan data situs tidak disimpan", "Private window: history, cookies, and site data aren't saved"))
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -43,8 +43,8 @@ struct TabBarView: View {
                     .frame(width: 28, height: 28)
             }
             .buttonStyle(.borderless)
-            .help("Tab Baru (⌘T)")
-            .accessibilityLabel("Tab Baru")
+            .help(tr("Tab Baru (⌘T)", "New Tab (⌘T)"))
+            .accessibilityLabel(tr("Tab Baru", "New Tab"))
             .padding(.trailing, 8)
         }
         .frame(height: 36)
@@ -86,8 +86,8 @@ private struct TabItemView: View {
             }
             .buttonStyle(.borderless)
             .opacity(isHovering || isSelected ? 1 : 0)
-            .help("Tutup Tab (⌘W)")
-            .accessibilityLabel("Tutup tab \(tab.title)")
+            .help(tr("Tutup Tab (⌘W)", "Close Tab (⌘W)"))
+            .accessibilityLabel(tr("Tutup tab ", "Close tab ") + tab.title)
         }
         .padding(.horizontal, 10)
         .frame(width: 200, height: 28)

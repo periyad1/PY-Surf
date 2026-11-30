@@ -7,55 +7,63 @@
 <p align="center">Browser web native untuk macOS — ringan, privat, dan cepat.<br>
 Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
+<p align="center"><a href="#bahasa-indonesia">Bahasa Indonesia</a> · <a href="#english">English</a></p>
+
 ---
 
-> **Status:** 🚧 Fase 1 (MVP). Belum ada rilis.
+## Bahasa Indonesia
 
-## Tentang
+> **Status:** 🚧 Fase 1 (MVP), versi 0.2.0.
 
 PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
-## Fitur Saat Ini (v0.2, pengembangan)
+### Fitur
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading
 - Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
-- Bisa dijadikan browser default macOS
 - Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
+- **Riwayat Unduhan** (⌥⌘L): cari, buka, tampilkan di Finder, hapus dari riwayat
+- Dua bahasa: **Indonesia & English** (menu PY-Surf → Bahasa / Language)
+- Bisa dijadikan browser default macOS
 - Pemberitahuan versi baru dari GitHub Releases
 
 **Privasi & keamanan**
 - Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
-- Jendela private (⇧⌘N): riwayat, cookie, dan data situs tidak disimpan
+- Jendela private (⇧⌘N): riwayat, cookie, data situs, dan riwayat unduhan tidak disimpan
 - Unduhan ditandai karantina agar diperiksa Gatekeeper sebelum dibuka
 - Halaman peringatan untuk sertifikat tidak valid, tanpa opsi melewati
 - Berjalan di App Sandbox; tab yang crash dimuat ulang tanpa menutup aplikasi
 
-Rencana lengkap ada di [ROADMAP.md](ROADMAP.md).
+Rencana lengkap ada di [ROADMAP.md](ROADMAP.md), perubahan tiap versi di [CATATAN-RILIS.md](CATATAN-RILIS.md).
 
-## Kebutuhan Sistem
+### Kebutuhan Sistem
 
 - macOS 14 Sonoma atau lebih baru
 - Apple Silicon atau Intel
 
-## Build dari Kode
+### Pasang
+
+Unduh DMG terbaru di [Releases](../../releases/latest), buka, lalu seret PY-Surf ke Applications. Saat pertama dibuka: klik kanan PY-Surf → **Open**.
+
+### Build dari Kode
 
 Tidak perlu Xcode, cukup **macOS Command Line Tools**:
 
 ```bash
-xcode-select --install          # sekali saja
-./build.sh --install            # build universal + pasang di /Applications + jalankan
+xcode-select --install              # sekali saja
+./build.sh --install                # build universal + pasang di /Applications + jalankan
 ./build.sh --install --arm64-only   # build cepat khusus Apple Silicon
-./build.sh --dmg                # buat installer build/PY-Surf-<versi>.dmg
-./release.sh --simpan "catatan"  # simpan perubahan ke GitHub tanpa rilis
-./release.sh                    # rilis: DMG + GitHub Release (butuh gh)
+./build.sh --dmg                    # buat installer build/PY-Surf-<versi>.dmg
+./release.sh --simpan "catatan"     # simpan perubahan ke GitHub tanpa rilis
+./release.sh                        # rilis: DMG + GitHub Release (butuh gh)
 ```
 
 Jika sertifikat lokal **"PY-Sys Local"** (dari `./make-cert.sh` di repo PY-Sys) sudah ada, PY-Surf otomatis ditandatangani dengannya.
 
-## Struktur
+### Struktur
 
 ```
 Package.swift            Swift Package (tanpa Xcode)
@@ -63,23 +71,64 @@ build.sh                 Build, pasang, dan buat DMG
 release.sh               Simpan ke GitHub / rilis ke GitHub Releases
 CATATAN-RILIS.md         Catatan perubahan tiap versi
 Sources/PYSurf/
-  App/                   Titik masuk, menu/shortcut, pembaruan
-  UI/                    Jendela, address bar, baris tab
+  App/                   Titik masuk, menu, bahasa, pembaruan
+  UI/                    Jendela, address bar, tab, unduhan, riwayat unduhan
   TabManager/            Pengelolaan tab
   WebEngine/             WKWebView, unduhan, pemblokir pelacak
-  Storage/               Riwayat, bookmark, sesi
+  Storage/               Riwayat, bookmark, sesi, riwayat unduhan
 Support/                 Info.plist, entitlements, ikon
 ```
 
-## Teknologi
+---
 
-| Komponen | Pilihan |
-|---|---|
-| Engine | WebKit (`WKWebView`) |
-| Bahasa | Swift |
-| UI | SwiftUI + AppKit |
-| Build | Swift Package Manager + `build.sh` |
+## English
 
-## Penulis
+> **Status:** 🚧 Phase 1 (MVP), version 0.2.0.
 
-**Periyadi** — bagian dari keluarga aplikasi **PY**.
+PY-Surf is a macOS browser built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
+
+### Features
+
+**Browsing**
+- Tabs, automatic session restore (also after a crash), reopen closed tabs
+- Address bar for URLs and search, HTTPS indicator, loading progress
+- Bookmarks (⌘D), find on page (⌘F), trackpad swipe, pinch to zoom
+- `target="_blank"` links open in a new tab; file uploads and web page dialogs
+- Context menu: download image, download linked file, open in new tab
+- **Download History** (⌥⌘L): search, open, show in Finder, remove from history
+- Two languages: **Indonesian & English** (PY-Surf menu → Bahasa / Language)
+- Can be set as the default macOS browser
+- New version notices from GitHub Releases
+
+**Privacy & security**
+- Built-in tracker & ad blocker (can be turned off in the PY-Surf menu)
+- Private windows (⇧⌘N): history, cookies, site data, and download history aren't saved
+- Downloads are quarantined so Gatekeeper checks them before they open
+- Warning page for invalid certificates, with no way to bypass it
+- Runs in the App Sandbox; a crashed tab reloads without closing the app
+
+See [ROADMAP.md](ROADMAP.md) for the plan and [CATATAN-RILIS.md](CATATAN-RILIS.md) for release notes (in Indonesian).
+
+### Requirements
+
+- macOS 14 Sonoma or later
+- Apple Silicon or Intel
+
+### Install
+
+Download the latest DMG from [Releases](../../releases/latest), open it, and drag PY-Surf to Applications. The first time you open it: right-click PY-Surf → **Open**.
+
+### Build from source
+
+No Xcode needed, just the **macOS Command Line Tools**:
+
+```bash
+xcode-select --install              # once
+./build.sh --install                # universal build + install to /Applications + launch
+./build.sh --install --arm64-only   # quick Apple Silicon-only build
+./build.sh --dmg                    # create build/PY-Surf-<version>.dmg
+```
+
+---
+
+**Periyadi** — part of the **PY** app family.

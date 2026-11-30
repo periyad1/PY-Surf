@@ -18,7 +18,7 @@ final class BrowserTab: NSObject, Identifiable {
     let id = UUID()
     let webView: BrowserWebView
 
-    private(set) var title: String = "Tab Baru"
+    private(set) var title: String = ""
     private(set) var url: URL?
     private(set) var isLoading = false
     private(set) var progress: Double = 0
@@ -42,6 +42,7 @@ final class BrowserTab: NSObject, Identifiable {
         self.manager = manager
         super.init()
 
+        title = tr("Tab Baru", "New Tab")
         webView.tab = self
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -65,8 +66,10 @@ final class BrowserTab: NSObject, Identifiable {
             guard let self, self.downloadsNextNewWindow else { return }
             self.downloadsNextNewWindow = false
             self.manager?.services.downloads.reportFailure(
-                filename: "Unduhan",
-                message: "Unduhan tidak dimulai: WebKit tidak mengirim alamatnya."
+                filename: tr("Unduhan", "Download"),
+                message: tr("Unduhan tidak dimulai: WebKit tidak mengirim alamatnya.",
+                            "The download didn't start: WebKit didn't provide the address."),
+                isPrivate: self.manager?.isPrivate ?? false
             )
         }
     }
@@ -109,7 +112,7 @@ final class BrowserTab: NSObject, Identifiable {
         if let pageTitle = webView.title, !pageTitle.isEmpty {
             title = pageTitle
         } else {
-            title = webView.url?.host() ?? "Tab Baru"
+            title = webView.url?.host() ?? tr("Tab Baru", "New Tab")
         }
         url = webView.url
         isLoading = webView.isLoading
@@ -156,12 +159,12 @@ extension BrowserTab: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
         Log.download.info("didBecome (action) manager=\(self.manager != nil)")
-        manager?.services.downloads.track(download)
+        manager?.services.downloads.track(download, isPrivate: manager?.isPrivate ?? false)
     }
 
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
         Log.download.info("didBecome (response) manager=\(self.manager != nil)")
-        manager?.services.downloads.track(download)
+        manager?.services.downloads.track(download, isPrivate: manager?.isPrivate ?? false)
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -202,8 +205,9 @@ extension BrowserTab: WKUIDelegate {
             Log.download.info("menu klik kanan → unduh \(navigationAction.request.url?.absoluteString ?? "-", privacy: .public)")
             downloadsNextNewWindow = false
             let downloads = manager.services.downloads
+            let isPrivate = manager.isPrivate
             webView.startDownload(using: navigationAction.request) { download in
-                downloads.track(download)
+                downloads.track(download, isPrivate: isPrivate)
             }
             return nil
         }
@@ -256,10 +260,10 @@ extension BrowserTab: WKUIDelegate {
 
     private func showDialog(message: String, host: String, withCancel: Bool) async -> Bool {
         let alert = NSAlert()
-        alert.messageText = host.isEmpty ? "Pesan dari halaman" : "Pesan dari \(host)"
+        alert.messageText = host.isEmpty ? tr("Pesan dari halaman", "Message from the page") : tr("Pesan dari \(host)", "Message from \(host)")
         alert.informativeText = message
         alert.addButton(withTitle: "OK")
-        if withCancel { alert.addButton(withTitle: "Batal") }
+        if withCancel { alert.addButton(withTitle: tr("Batal", "Cancel")) }
 
         let response: NSApplication.ModalResponse
         if let window = webView.window {

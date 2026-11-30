@@ -19,7 +19,7 @@ struct FindBarView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            TextField("Cari di halaman", text: $manager.findQuery)
+            TextField(tr("Cari di halaman", "Find on page"), text: $manager.findQuery)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 320)
                 .focused($isFocused)
@@ -27,7 +27,7 @@ struct FindBarView: View {
                 .onExitCommand { manager.hideFindBar() }
 
             if manager.lastFindMatched == false {
-                Text("Tidak ditemukan")
+                Text(tr("Tidak ditemukan", "Not found"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -38,8 +38,8 @@ struct FindBarView: View {
                 Image(systemName: "chevron.up")
             }
             .buttonStyle(.borderless)
-            .help("Sebelumnya (⇧⌘G)")
-            .accessibilityLabel("Hasil sebelumnya")
+            .help(tr("Sebelumnya (⇧⌘G)", "Previous (⇧⌘G)"))
+            .accessibilityLabel(tr("Hasil sebelumnya", "Previous match"))
 
             Button {
                 manager.find(backwards: false)
@@ -47,12 +47,12 @@ struct FindBarView: View {
                 Image(systemName: "chevron.down")
             }
             .buttonStyle(.borderless)
-            .help("Berikutnya (⌘G)")
-            .accessibilityLabel("Hasil berikutnya")
+            .help(tr("Berikutnya (⌘G)", "Next (⌘G)"))
+            .accessibilityLabel(tr("Hasil berikutnya", "Next match"))
 
             Spacer()
 
-            Button("Selesai") { manager.hideFindBar() }
+            Button(tr("Selesai", "Done")) { manager.hideFindBar() }
                 .buttonStyle(.borderless)
         }
         .padding(.horizontal, 12)
