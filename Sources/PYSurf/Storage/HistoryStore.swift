@@ -2,10 +2,9 @@
 //  HistoryStore.swift
 //  PY-Surf
 //
-//  Riwayat penjelajahan sederhana, disimpan sebagai JSON di
-//  Application Support (di dalam container sandbox aplikasi).
-//  Fase berikutnya: pindah ke SwiftData/SQLite dan dipakai
-//  untuk saran address bar.
+//  Riwayat penjelajahan, disimpan sebagai JSON di Application Support
+//  (di dalam container sandbox aplikasi). Dipakai oleh jendela Riwayat (⌘Y)
+//  dan saran address bar. Jendela private tidak pernah dicatat.
 //
 
 import Foundation
@@ -14,8 +13,8 @@ import Observation
 struct HistoryEntry: Codable, Identifiable, Hashable {
     var id = UUID()
     let url: URL
-    let title: String
-    let visitedAt: Date
+    var title: String
+    var visitedAt: Date
 }
 
 @MainActor
@@ -25,30 +24,49 @@ final class HistoryStore {
 
     private(set) var entries: [HistoryEntry] = []
 
-    @ObservationIgnored private let fileURL: URL
-    @ObservationIgnored private let maxEntries = 5_000
+    @ObservationIgnored private let fileURL = StorageLocation.file("history.json")
+    @ObservationIgnored private let maxEntries = 10_000
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     private init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let folder = support.appendingPathComponent("PY-Surf", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        fileURL = folder.appendingPathComponent("history.json")
         load()
     }
 
     func record(url: URL, title: String) {
         guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return }
 
-        entries.insert(HistoryEntry(url: url, title: title, visitedAt: .now), at: 0)
-        if entries.count > maxEntries {
-            entries.removeLast(entries.count - maxEntries)
+        // Muat ulang halaman yang sama dalam 1 menit: perbarui saja, jangan dobel.
+        if let first = entries.first, first.url == url, Date().timeIntervalSince(first.visitedAt) < 60 {
+            entries[0].title = title.isEmpty ? first.title : title
+            entries[0].visitedAt = .now
+        } else {
+            entries.insert(HistoryEntry(url: url, title: title, visitedAt: .now), at: 0)
+            if entries.count > maxEntries {
+                entries.removeLast(entries.count - maxEntries)
+            }
         }
-        save()
+        scheduleSave()
     }
 
-    func clear() {
-        entries.removeAll()
-        save()
+    func remove(_ entry: HistoryEntry) {
+        entries.removeAll { $0.id == entry.id }
+        scheduleSave()
+    }
+
+    /// Hapus semua kunjungan ke alamat ini.
+    func removeAll(url: URL) {
+        entries.removeAll { $0.url == url }
+        scheduleSave()
+    }
+
+    /// Hapus riwayat sejak tanggal tertentu (nil = semua).
+    func clear(since date: Date? = nil) {
+        if let date {
+            entries.removeAll { $0.visitedAt >= date }
+        } else {
+            entries.removeAll()
+        }
+        scheduleSave()
     }
 
     private func load() {
@@ -56,7 +74,17 @@ final class HistoryStore {
         entries = (try? JSONDecoder().decode([HistoryEntry].self, from: data)) ?? []
     }
 
-    private func save() {
+    /// Simpan sesaat setelah perubahan terakhir, supaya tidak menulis file di setiap halaman.
+    private func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    func saveNow() {
         guard let data = try? JSONEncoder().encode(entries) else { return }
         try? data.write(to: fileURL, options: .atomic)
     }

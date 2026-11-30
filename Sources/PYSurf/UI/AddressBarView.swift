@@ -3,7 +3,8 @@
 //  PY-Surf
 //
 //  Address bar: menampilkan URL tab aktif, menerima URL atau kata kunci,
-//  indikator HTTPS, progres loading, dan tombol bookmark.
+//  saran saat mengetik (↑/↓ untuk memilih, Enter untuk membuka),
+//  indikator HTTPS, progres loading, zoom, dan tombol bookmark.
 //
 
 import SwiftUI
@@ -25,16 +26,41 @@ struct AddressBarView: View {
             TextField(manager.isPrivate ? tr("Cari atau ketik alamat (private)", "Search or enter address (private)") : tr("Cari atau ketik alamat", "Search or enter address"), text: $text)
                 .textFieldStyle(.plain)
                 .focused($isFocused)
-                .onSubmit {
-                    manager.open(input: text)
-                    isFocused = false
+                .onSubmit(submit)
+                .onExitCommand {   // Esc: tutup saran, lalu batalkan pengetikan
+                    if manager.suggestions.isEmpty {
+                        syncText()
+                        isFocused = false
+                    } else {
+                        manager.clearSuggestions()
+                    }
                 }
-                .onExitCommand {   // Esc: batalkan pengetikan
-                    syncText()
-                    isFocused = false
+                .onKeyPress(.downArrow) {
+                    guard !manager.suggestions.isEmpty else { return .ignored }
+                    manager.moveSuggestionSelection(by: 1)
+                    return .handled
+                }
+                .onKeyPress(.upArrow) {
+                    guard !manager.suggestions.isEmpty else { return .ignored }
+                    manager.moveSuggestionSelection(by: -1)
+                    return .handled
                 }
 
-            if tab?.url != nil {
+            if let tab, abs(tab.zoom - 1.0) > 0.001 {
+                Button {
+                    manager.resetZoom()
+                } label: {
+                    Text("\(Int((tab.zoom * 100).rounded()))%")
+                        .font(.caption.monospacedDigit())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(.quaternary))
+                }
+                .buttonStyle(.borderless)
+                .help(tr("Zoom situs ini. Klik untuk kembali ke 100% (⌘0)", "Zoom for this site. Click to reset to 100% (⌘0)"))
+            }
+
+            if tab?.displayURL != nil {
                 Button {
                     manager.toggleBookmark()
                 } label: {
@@ -61,16 +87,44 @@ struct AddressBarView: View {
             }
         }
         .onAppear(perform: syncText)
-        .onChange(of: manager.selectedID) { syncText() }
-        .onChange(of: tab?.url) {
+        .onChange(of: manager.selectedID) {
+            manager.clearSuggestions()
+            syncText()
+        }
+        .onChange(of: tab?.displayURL) {
             if !isFocused { syncText() }
+        }
+        .onChange(of: text) {
+            // Saran hanya saat pengguna sedang mengetik di address bar.
+            if isFocused, text != tab?.displayURL?.absoluteString {
+                manager.updateSuggestions(for: text)
+            }
+        }
+        .onChange(of: isFocused) {
+            if !isFocused {
+                // Beri waktu agar klik pada saran sempat diproses.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    if !isFocused { manager.clearSuggestions() }
+                }
+            }
         }
         .onChange(of: manager.addressBarFocusRequest) {
             isFocused = true
         }
     }
 
+    private func submit() {
+        if let index = manager.selectedSuggestionIndex, manager.suggestions.indices.contains(index) {
+            manager.choose(manager.suggestions[index])
+        } else {
+            manager.clearSuggestions()
+            manager.open(input: text)
+        }
+        isFocused = false
+    }
+
     private func syncText() {
-        text = tab?.url?.absoluteString ?? ""
+        text = tab?.displayURL?.absoluteString ?? ""
     }
 }

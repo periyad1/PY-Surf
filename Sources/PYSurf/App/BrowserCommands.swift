@@ -51,6 +51,15 @@ struct BrowserCommands: Commands {
                 }
             }
 
+            Picker(tr("Tidurkan Tab Tidak Aktif", "Put Inactive Tabs to Sleep"), selection: Binding(
+                get: { services.settings.suspendAfterMinutes },
+                set: { services.settings.suspendAfterMinutes = $0 }
+            )) {
+                ForEach(BrowserSettings.suspendChoices, id: \.self) { minutes in
+                    Text(BrowserSettings.suspendTitle(minutes)).tag(minutes)
+                }
+            }
+
             Toggle(tr("Blokir Pelacak & Iklan", "Block Trackers & Ads"), isOn: Binding(
                 get: { services.contentBlocker.isEnabled },
                 set: { services.contentBlocker.isEnabled = $0 }
@@ -83,6 +92,35 @@ struct BrowserCommands: Commands {
 
             Button(tr("Buka Kembali Tab yang Ditutup", "Reopen Closed Tab")) { manager.reopenClosedTab() }
                 .keyboardShortcut("t", modifiers: [.command, .shift])
+        }
+
+        CommandGroup(replacing: .printItem) {
+            Button(tr("Cetak…", "Print…")) { manager.printPage() }
+                .keyboardShortcut("p", modifiers: .command)
+        }
+
+        // MARK: Menu View — zoom
+        CommandGroup(after: .toolbar) {
+            Button(tr("Ukuran Asli", "Actual Size")) { manager.resetZoom() }
+                .keyboardShortcut("0", modifiers: .command)
+
+            Button(tr("Perbesar", "Zoom In")) { manager.zoomIn() }
+                .keyboardShortcut("+", modifiers: .command)
+
+            Button(tr("Perkecil", "Zoom Out")) { manager.zoomOut() }
+                .keyboardShortcut("-", modifiers: .command)
+
+            Divider()
+
+            let counts = services.memoryGuard.tabCounts
+            Text(tr("Tab: \(counts.awake) aktif · \(counts.asleep) tidur", "Tabs: \(counts.awake) awake · \(counts.asleep) asleep"))
+
+            Button(tr("Tidurkan Semua Tab Latar", "Put All Background Tabs to Sleep")) {
+                services.memoryGuard.sleepAllBackgroundTabs()
+            }
+            .keyboardShortcut("s", modifiers: [.command, .option])
+
+            Divider()
         }
 
         // MARK: Menu Edit — cari di halaman
@@ -126,8 +164,24 @@ struct BrowserCommands: Commands {
 
         // MARK: Menu Riwayat
         CommandMenu(tr("Riwayat", "History")) {
+            Button(tr("Tampilkan Semua Riwayat", "Show All History")) { openWindow(id: WindowID.history) }
+                .keyboardShortcut("y", modifiers: .command)
+
             Button(tr("Riwayat Unduhan…", "Download History…")) { openWindow(id: WindowID.downloads) }
                 .keyboardShortcut("l", modifiers: [.command, .option])
+
+            Divider()
+
+            let recent = Array(HistoryStore.shared.entries.prefix(12))
+            if recent.isEmpty {
+                Text(tr("Belum ada riwayat", "No history yet"))
+            } else {
+                ForEach(recent) { entry in
+                    Button(entry.title.isEmpty ? SuggestionEngine.displayAddress(entry.url) : entry.title) {
+                        manager.newTab(url: entry.url)
+                    }
+                }
+            }
         }
 
         // MARK: Menu Bookmark

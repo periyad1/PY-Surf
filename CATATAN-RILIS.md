@@ -2,6 +2,20 @@
 
 ## Belum dirilis
 
+## 0.3.1 — 2026-11-30
+
+- Riwayat Penjelajahan (⌘Y): dikelompokkan per hari, bisa dicari, dibuka, dan dihapus (satu jam terakhir, hari ini, atau semua); 12 situs terakhir di menu Riwayat
+- Saran di address bar saat mengetik: tab yang terbuka, bookmark, dan riwayat (↑/↓ lalu Enter)
+- Zoom per situs (⌘+ / ⌘− / ⌘0) yang diingat untuk tiap situs, dengan penanda persen di address bar
+- Cetak halaman (⌘P)
+- Tab hemat RAM: tab yang tidak dibuka selama 30 menit "ditidurkan" (bisa diatur atau dimatikan di menu PY-Surf); tab yang memutar media atau memakai kamera/mikrofon tidak ditidurkan
+- Membuka PY-Surf lebih cepat: dari sesi sebelumnya, hanya tab aktif yang langsung dimuat
+- Tanggap tekanan memori: saat RAM Mac menipis, semua tab latar langsung ditidurkan dan cache memori WebKit dibersihkan
+- Menu View: jumlah tab aktif & tidur, dan "Tidurkan Semua Tab Latar" (⌥⌘S)
+- Bekerja sama dengan PY-Sys: tombol "Bebaskan RAM" di PY-Sys ikut menidurkan tab latar PY-Surf
+
+## 0.2.0 — 2026-11-30
+
 - Restore sesi otomatis, termasuk setelah crash
 - Download manager dengan atribut karantina (Gatekeeper)
 - Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)

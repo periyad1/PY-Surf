@@ -15,6 +15,8 @@ final class AppServices {
     let downloads = DownloadManager()
     let bookmarks = BookmarkStore()
     let contentBlocker = ContentBlocker()
+    let settings = BrowserSettings()
+    let memoryGuard = MemoryGuard()
 
     /// Tab manager jendela utama (sesi disimpan & dipulihkan).
     private(set) var mainManager: TabManager!

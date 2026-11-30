@@ -66,6 +66,11 @@ private struct TabItemView: View {
                 HStack(spacing: 6) {
                     if tab.isLoading {
                         ProgressView().controlSize(.mini)
+                    } else if tab.isSuspended {
+                        Image(systemName: "moon.zzz")
+                            .foregroundStyle(.secondary)
+                            .help(tr("Tab sedang tidur untuk menghemat RAM; dimuat lagi saat dibuka",
+                                     "This tab is asleep to save RAM; it reloads when you open it"))
                     } else {
                         Image(systemName: "globe")
                             .foregroundStyle(.secondary)
@@ -73,6 +78,7 @@ private struct TabItemView: View {
                     Text(tab.title)
                         .lineLimit(1)
                         .truncationMode(.tail)
+                        .foregroundStyle(tab.isSuspended ? .secondary : .primary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())

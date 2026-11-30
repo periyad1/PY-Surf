@@ -28,6 +28,14 @@ struct PYSurfApp: App {
         }
         .defaultSize(width: 1180, height: 780)
 
+        Window(tr("Riwayat", "History"), id: WindowID.history) {
+            HistoryView(history: HistoryStore.shared) { url in
+                services.openMainWindow?()
+                services.mainManager.newTab(url: url)
+            }
+        }
+        .defaultSize(width: 760, height: 560)
+
         Window(tr("Riwayat Unduhan", "Download History"), id: WindowID.downloads) {
             DownloadHistoryView(history: services.downloads.history)
         }
@@ -39,4 +47,5 @@ enum WindowID {
     static let main = "main"
     static let privateBrowsing = "private"
     static let downloads = "downloads"
+    static let history = "history"
 }

@@ -11,6 +11,8 @@ import Foundation
 struct Session: Codable {
     var urls: [URL]
     var selectedIndex: Int
+    /// Judul tab (sejak 0.3.0), agar tab yang belum dimuat tetap berjudul.
+    var titles: [String]?
 }
 
 enum SessionStore {

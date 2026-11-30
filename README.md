@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Fase 1 (MVP), versi 0.2.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.3.1.
 
 PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -25,7 +25,10 @@ PY-Surf adalah browser untuk macOS yang dibangun di atas **WebKit** dengan **Swi
 - Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
-- **Riwayat Unduhan** (⌥⌘L): cari, buka, tampilkan di Finder, hapus dari riwayat
+- **Riwayat** (⌘Y) dan **Riwayat Unduhan** (⌥⌘L): cari, buka, hapus
+- **Saran di address bar** dari tab terbuka, bookmark, dan riwayat (↑/↓ lalu Enter)
+- **Zoom per situs** (⌘+ / ⌘− / ⌘0) yang diingat, dan cetak halaman (⌘P)
+- **Tab hemat RAM**: tab yang lama tidak dibuka "ditidurkan" dan dimuat lagi saat dibuka; saat RAM Mac menipis semua tab latar langsung ditidurkan; tombol **Bebaskan RAM** di [PY-Sys](https://github.com/periyad1/PY-Sys) ikut menidurkan tab latar PY-Surf
 - Dua bahasa: **Indonesia & English** (menu PY-Surf → Bahasa / Language)
 - Bisa dijadikan browser default macOS
 - Pemberitahuan versi baru dari GitHub Releases
@@ -83,7 +86,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Phase 1 (MVP), version 0.2.0.
+> **Status:** 🚧 Heading to v1.0, version 0.3.1.
 
 PY-Surf is a macOS browser built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -95,7 +98,10 @@ PY-Surf is a macOS browser built on **WebKit** with **Swift** and **SwiftUI**. I
 - Bookmarks (⌘D), find on page (⌘F), trackpad swipe, pinch to zoom
 - `target="_blank"` links open in a new tab; file uploads and web page dialogs
 - Context menu: download image, download linked file, open in new tab
-- **Download History** (⌥⌘L): search, open, show in Finder, remove from history
+- **History** (⌘Y) and **Download History** (⌥⌘L): search, open, remove
+- **Address bar suggestions** from open tabs, bookmarks, and history (↑/↓ then Enter)
+- **Per-site zoom** (⌘+ / ⌘− / ⌘0) that's remembered, and printing (⌘P)
+- **RAM-saving tabs**: tabs you haven't opened in a while go to sleep and reload when you open them; when your Mac runs low on memory, all background tabs sleep right away; **Free up RAM** in [PY-Sys](https://github.com/periyad1/PY-Sys) also puts PY-Surf's background tabs to sleep
 - Two languages: **Indonesian & English** (PY-Surf menu → Bahasa / Language)
 - Can be set as the default macOS browser
 - New version notices from GitHub Releases

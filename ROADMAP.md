@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 1 (MVP) · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.3.1 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -89,12 +89,16 @@ Tujuan: siap menggantikan browser utama pengguna.
 
 - [ ] Import bookmark, riwayat, dan password dari Safari & Chrome
 - [ ] Integrasi Keychain, passkey, dan autofill
-- [ ] Saran address bar dari riwayat, bookmark, dan tab terbuka
+- [x] Saran address bar dari riwayat, bookmark, dan tab terbuka
+- [x] Riwayat penjelajahan (⌘Y)
 - [ ] **Fitur pembeda utama** (sesuai keputusan terbuka di atas)
 - [ ] Profil terpisah (mis. Kerja / Pribadi)
-- [ ] Zoom per situs, Reader mode, Picture-in-Picture
-- [ ] Penampil PDF dan print
-- [ ] Throttling tab background + tab suspension (hemat RAM & baterai)
+- [x] Zoom per situs
+- [ ] Reader mode, Picture-in-Picture
+- [x] Penampil PDF (bawaan WebKit) dan print
+- [x] Tab suspension: tab tidak aktif ditidurkan, restore sesi hanya memuat tab aktif
+- [x] Tanggap tekanan memori macOS + integrasi "Bebaskan RAM" PY-Sys
+- [ ] Throttling tab background (hemat baterai)
 - [ ] Proteksi phishing/malware
 - [ ] Daftar blokir besar (EasyList) untuk content blocker
 - [ ] Onboarding: import data → set browser default → mulai

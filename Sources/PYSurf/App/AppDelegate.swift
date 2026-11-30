@@ -12,6 +12,7 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updater.shared.startAutomaticChecks()
+        AppServices.shared.memoryGuard.start()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -25,5 +26,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         AppServices.shared.mainManager.saveSession()
+        HistoryStore.shared.saveNow()
     }
 }

@@ -36,6 +36,12 @@ struct BrowserWindowView: View {
                 Color(nsColor: .windowBackgroundColor)
             }
         }
+        .overlay(alignment: .top) {
+            if !manager.suggestions.isEmpty {
+                SuggestionsView(manager: manager)
+                    .padding(.top, 4)
+            }
+        }
         .frame(minWidth: 800, minHeight: 500)
         .navigationTitle(windowTitle)
         .focusedSceneValue(\.tabManager, manager)

@@ -3,7 +3,8 @@
 //  PY-Surf
 //
 //  Mengelola tab satu jendela: membuat, memilih, menutup, navigasi,
-//  cari di halaman, dan (untuk jendela utama) menyimpan sesi.
+//  cari di halaman, saran address bar, zoom, print, menidurkan tab
+//  tidak aktif, dan (untuk jendela utama) menyimpan sesi.
 //
 
 import Foundation
@@ -22,7 +23,17 @@ final class TabManager {
     var isPrivate: Bool { mode == .privateBrowsing }
 
     private(set) var tabs: [BrowserTab] = []
-    var selectedID: UUID?
+
+    var selectedID: UUID? {
+        didSet {
+            guard oldValue != selectedID else { return }
+            tabs.first { $0.id == oldValue }?.lastActive = Date()
+            if let tab = selectedTab {
+                tab.lastActive = Date()
+                tab.resumeIfSuspended()
+            }
+        }
+    }
 
     /// Dinaikkan setiap kali address bar perlu difokuskan (⌘L, tab baru).
     private(set) var addressBarFocusRequest = 0
@@ -33,10 +44,15 @@ final class TabManager {
     private(set) var lastFindMatched: Bool?
     private(set) var findFocusRequest = 0
 
+    // Saran address bar
+    private(set) var suggestions: [Suggestion] = []
+    var selectedSuggestionIndex: Int?
+
     @ObservationIgnored let services: AppServices
     @ObservationIgnored private let configuration: WKWebViewConfiguration
     @ObservationIgnored private var recentlyClosed: [URL] = []
     @ObservationIgnored private var blockerObserver: NSObjectProtocol?
+    @ObservationIgnored private var suspendTimer: Timer?
 
     var selectedTab: BrowserTab? {
         tabs.first { $0.id == selectedID }
@@ -62,19 +78,27 @@ final class TabManager {
             }
         }
 
+        services.memoryGuard.register(self)
         restoreOrOpenHome()
+        startSuspendTimer()
     }
 
     // MARK: - Sesi
 
+    /// Hanya tab yang aktif yang langsung dimuat; tab lain menunggu sampai dibuka
+    /// (membuka PY-Surf dengan banyak tab tetap cepat dan hemat RAM).
     private func restoreOrOpenHome() {
         if mode == .standard, let session = SessionStore.load(), !session.urls.isEmpty {
-            for url in session.urls {
+            let selectedIndex = min(max(session.selectedIndex, 0), session.urls.count - 1)
+            for (index, url) in session.urls.enumerated() {
                 let tab = makeTab()
-                tab.load(url)
+                if index == selectedIndex {
+                    tab.load(url)
+                } else {
+                    tab.prepareSuspended(url: url, title: session.titles?[safe: index])
+                }
             }
-            let index = min(max(session.selectedIndex, 0), tabs.count - 1)
-            selectedID = tabs[index].id
+            selectedID = tabs[selectedIndex].id
         } else {
             newTab(url: URLResolver.homeURL)
         }
@@ -82,9 +106,13 @@ final class TabManager {
 
     func saveSession() {
         guard mode == .standard else { return }
-        let urls = tabs.compactMap(\.url).filter { $0.scheme == "http" || $0.scheme == "https" }
-        let selected = tabs.firstIndex { $0.id == selectedID } ?? 0
-        SessionStore.save(Session(urls: urls, selectedIndex: selected))
+        let saved = tabs.compactMap { tab -> (URL, String)? in
+            guard let url = tab.displayURL, url.scheme == "http" || url.scheme == "https" else { return nil }
+            return (url, tab.title)
+        }
+        let selectedURL = selectedTab?.displayURL
+        let selected = saved.firstIndex { $0.0 == selectedURL } ?? 0
+        SessionStore.save(Session(urls: saved.map(\.0), selectedIndex: selected, titles: saved.map(\.1)))
     }
 
     // MARK: - Tab
@@ -118,7 +146,7 @@ final class TabManager {
     func close(_ tab: BrowserTab) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
 
-        if let url = tab.url { recentlyClosed.append(url) }
+        if let url = tab.displayURL { recentlyClosed.append(url) }
         tab.webView.stopLoading()
         tabs.remove(at: index)
 
@@ -156,11 +184,42 @@ final class TabManager {
         saveSession()
     }
 
+    // MARK: - Tidurkan tab tidak aktif (hemat RAM)
+
+    private func startSuspendTimer() {
+        let timer = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.suspendInactiveTabs() }
+        }
+        timer.tolerance = 15
+        RunLoop.main.add(timer, forMode: .common)
+        suspendTimer = timer
+    }
+
+    /// Tidurkan semua tab latar sekarang juga (menu, tekanan memori, atau permintaan PY-Sys).
+    func suspendAllBackgroundTabs() {
+        for tab in tabs where tab.id != selectedID && !tab.isSuspended {
+            Task { await tab.suspendIfIdle() }
+        }
+    }
+
+    private func suspendInactiveTabs() {
+        let minutes = services.settings.suspendAfterMinutes
+        guard minutes > 0 else { return }
+        let limit = Date().addingTimeInterval(-Double(minutes) * 60)
+        for tab in tabs where tab.id != selectedID && !tab.isSuspended && tab.lastActive < limit {
+            Task { await tab.suspendIfIdle() }
+        }
+    }
+
     // MARK: - Navigasi
 
     /// Membuka teks dari address bar: URL langsung atau kata kunci pencarian.
     func open(input: String) {
         guard let url = URLResolver.url(from: input) else { return }
+        open(url)
+    }
+
+    func open(_ url: URL) {
         if let tab = selectedTab {
             tab.load(url)
         } else {
@@ -185,16 +244,69 @@ final class TabManager {
         addressBarFocusRequest += 1
     }
 
+    // MARK: - Saran address bar
+
+    func updateSuggestions(for query: String) {
+        suggestions = SuggestionEngine.suggestions(
+            for: query,
+            tabs: tabs,
+            currentTabID: selectedID,
+            bookmarks: services.bookmarks.items,
+            history: isPrivate ? [] : Array(HistoryStore.shared.entries.prefix(4_000))
+        )
+        selectedSuggestionIndex = nil
+    }
+
+    func clearSuggestions() {
+        suggestions = []
+        selectedSuggestionIndex = nil
+    }
+
+    func moveSuggestionSelection(by offset: Int) {
+        guard !suggestions.isEmpty else { return }
+        if let current = selectedSuggestionIndex {
+            let next = current + offset
+            selectedSuggestionIndex = next < 0 ? nil : min(next, suggestions.count - 1)
+        } else if offset > 0 {
+            selectedSuggestionIndex = 0
+        }
+    }
+
+    func choose(_ suggestion: Suggestion) {
+        clearSuggestions()
+        switch suggestion.kind {
+        case .openTab:
+            if let id = suggestion.tabID, tabs.contains(where: { $0.id == id }) {
+                selectedID = id
+                saveSession()
+            }
+        case .search, .bookmark, .history:
+            if let url = suggestion.url { open(url) }
+        }
+    }
+
     // MARK: - Bookmark
 
     var isSelectedBookmarked: Bool {
-        guard let url = selectedTab?.url else { return false }
+        guard let url = selectedTab?.displayURL else { return false }
         return services.bookmarks.contains(url)
     }
 
     func toggleBookmark() {
-        guard let tab = selectedTab, let url = tab.url else { return }
+        guard let tab = selectedTab, let url = tab.displayURL else { return }
         services.bookmarks.toggle(url: url, title: tab.title)
+    }
+
+    // MARK: - Zoom & print
+
+    func zoomIn() { selectedTab?.changeZoom(larger: true) }
+    func zoomOut() { selectedTab?.changeZoom(larger: false) }
+    func resetZoom() { selectedTab?.changeZoom(larger: nil) }
+    func printPage() { selectedTab?.printPage() }
+
+    /// Zoom situs berubah: terapkan ke semua tab yang membuka situs yang sama.
+    func siteZoomDidChange() {
+        tabs.filter { !$0.isSuspended }.forEach { $0.applySiteZoom() }
     }
 
     // MARK: - Cari di halaman
@@ -222,5 +334,11 @@ final class TabManager {
         webView.find(findQuery, configuration: config) { [weak self] result in
             self?.lastFindMatched = result.matchFound
         }
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }

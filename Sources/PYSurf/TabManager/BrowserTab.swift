@@ -4,7 +4,8 @@
 //
 //  Satu tab = satu WKWebView beserta status yang ditampilkan di UI.
 //  Juga menangani unduhan, popup, upload file, dialog JavaScript,
-//  halaman error, dan pemulihan saat proses web crash.
+//  halaman error, pemulihan saat proses web crash, zoom per situs,
+//  print, dan "tidur" (tab tidak aktif dilepas dari memori).
 //
 
 import AppKit
@@ -26,8 +27,20 @@ final class BrowserTab: NSObject, Identifiable {
     private(set) var canGoForward = false
     private(set) var isShowingErrorPage = false
 
+    /// Tab sedang "tidur": halamannya dilepas dari memori dan dimuat lagi saat dibuka.
+    private(set) var isSuspended = false
+    /// Zoom halaman saat ini (1.0 = 100%).
+    private(set) var zoom: Double = 1.0
+
+    /// Alamat yang ditampilkan: alamat asli juga saat tab sedang tidur.
+    var displayURL: URL? { isSuspended ? suspendedURL : url }
+
     /// True jika halaman dimuat lewat HTTPS (dan bukan halaman error).
-    var isSecure: Bool { url?.scheme?.lowercased() == "https" && !isShowingErrorPage }
+    var isSecure: Bool { displayURL?.scheme?.lowercased() == "https" && !isShowingErrorPage }
+
+    /// Kapan tab terakhir dilihat (untuk menidurkan tab tidak aktif).
+    @ObservationIgnored var lastActive = Date()
+    @ObservationIgnored private var suspendedURL: URL?
 
     @ObservationIgnored weak var manager: TabManager?
 
@@ -56,6 +69,90 @@ final class BrowserTab: NSObject, Identifiable {
     func load(_ url: URL) {
         webView.load(URLRequest(url: url))
     }
+
+    // MARK: - Tidur (hemat RAM)
+
+    /// Untuk restore sesi: tab dibuat tanpa memuat halaman; dimuat saat pertama dibuka.
+    func prepareSuspended(url: URL, title: String?) {
+        suspendedURL = url
+        isSuspended = true
+        if let title, !title.isEmpty {
+            self.title = title
+        } else {
+            self.title = url.host() ?? url.absoluteString
+        }
+    }
+
+    /// Lepaskan halaman dari memori jika aman: tidak memutar media, tidak memakai
+    /// kamera/mikrofon, dan bukan sedang memuat.
+    func suspendIfIdle() async {
+        guard !isSuspended, !isLoading, !isShowingErrorPage,
+              let current = webView.url,
+              let scheme = current.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return }
+        let media = await webView.requestMediaPlaybackState()
+        guard media != .playing,
+              webView.cameraCaptureState == .none,
+              webView.microphoneCaptureState == .none,
+              !isSuspended, manager?.selectedID != id else { return }
+
+        suspendedURL = current
+        isSuspended = true
+        isLoading = false
+        progress = 0
+        Log.navigation.info("tab ditidurkan: \(current.host() ?? "-", privacy: .public)")
+        if let blank = URL(string: "about:blank") {
+            webView.load(URLRequest(url: blank))
+        }
+    }
+
+    /// Bangunkan tab: kembali ke halaman semula (riwayat back/forward tetap ada).
+    func resumeIfSuspended() {
+        guard isSuspended, let target = suspendedURL else { return }
+        isSuspended = false
+        suspendedURL = nil
+        if webView.url?.absoluteString == "about:blank",
+           let back = webView.backForwardList.backItem, back.url == target {
+            webView.go(to: back)
+        } else {
+            load(target)
+        }
+    }
+
+    // MARK: - Zoom & print
+
+    /// Terapkan zoom yang diingat untuk situs ini.
+    func applySiteZoom() {
+        guard let settings = manager?.services.settings else { return }
+        let value = settings.zoom(for: webView.url)
+        if abs(webView.pageZoom - value) > 0.001 {
+            webView.pageZoom = value
+        }
+        zoom = value
+    }
+
+    /// larger: true = perbesar, false = perkecil, nil = kembali ke 100%.
+    func changeZoom(larger: Bool?) {
+        guard let settings = manager?.services.settings, !isSuspended else { return }
+        let value = larger.map { BrowserSettings.nextZoom(after: zoom, larger: $0) } ?? 1.0
+        settings.setZoom(value, for: webView.url)
+        manager?.siteZoomDidChange()
+    }
+
+    func printPage() {
+        guard let window = webView.window, !isSuspended else { return }
+        let info = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo.shared
+        info.horizontalPagination = .fit
+        info.verticalPagination = .automatic
+        info.isHorizontallyCentered = true
+        info.isVerticallyCentered = false
+        let operation = webView.printOperation(with: info)
+        operation.showsPrintPanel = true
+        operation.showsProgressPanel = true
+        operation.view?.frame = webView.bounds
+        operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+    }
+
+    // MARK: - Unduhan dari menu klik kanan
 
     /// Dipanggil menu klik kanan "Unduh …" sebelum menjalankan aksi "buka di jendela baru".
     func downloadNextNewWindowRequest() {
@@ -109,6 +206,12 @@ final class BrowserTab: NSObject, Identifiable {
     }
 
     private func syncState() {
+        // Saat tidur, halaman about:blank tidak boleh menimpa judul & alamat asli.
+        if isSuspended {
+            isLoading = false
+            progress = 0
+            return
+        }
         if let pageTitle = webView.title, !pageTitle.isEmpty {
             title = pageTitle
         } else {
@@ -173,8 +276,12 @@ extension BrowserTab: WKNavigationDelegate {
         isLoadingErrorPage = false
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        applySiteZoom()
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard !isShowingErrorPage else { return }
+        guard !isShowingErrorPage, !isSuspended else { return }
         manager?.tabDidFinishLoading(self)
     }
 

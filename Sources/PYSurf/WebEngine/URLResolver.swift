@@ -38,6 +38,13 @@ enum URLResolver {
         }
 
         // 4. Selain itu: pencarian.
+        return searchURL(for: text)
+    }
+
+    /// Alamat pencarian untuk teks apa pun.
+    static func searchURL(for query: String) -> URL? {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
         var components = URLComponents(string: searchBase)
         components?.queryItems = [URLQueryItem(name: "q", value: text)]
         return components?.url

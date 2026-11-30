@@ -19,5 +19,8 @@
     <true/>
     <key>com.apple.security.device.audio-input</key>
     <true/>
+    <!-- Mencetak halaman (⌘P) -->
+    <key>com.apple.security.print</key>
+    <true/>
 </dict>
 </plist>
