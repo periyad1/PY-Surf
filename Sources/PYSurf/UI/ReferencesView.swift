@@ -118,6 +118,19 @@ struct ReferencesView: View {
             }
 
             ToolbarItem(placement: .primaryAction) {
+                Button {
+                    let library = AppServices.shared.pdfLibrary
+                    if library.rootURL != nil || library.chooseRoot(),
+                       let workspace = workspaces.workspaces.first(where: { $0.id == workspaceID }) {
+                        library.openFolder(for: workspace)
+                    }
+                } label: {
+                    Label(tr("Folder PDF", "PDF Folder"), systemImage: "folder")
+                }
+                .help(tr("Buka folder PDF workspace ini di Finder", "Open this workspace's PDF folder in Finder"))
+            }
+
+            ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button(tr("BibTeX (.bib)…", "BibTeX (.bib)…")) {
                         ReferenceStore.export(allReferences, style: .bibtex, suggestedName: fileName, from: NSApp.keyWindow)
@@ -160,6 +173,14 @@ private struct ReferenceRow: View {
         URL(string: reference.doi.isEmpty ? reference.url : reference.doiURL)
     }
 
+    private var library: PDFLibrary { AppServices.shared.pdfLibrary }
+
+    /// PDF tersimpan yang masih ada di disk.
+    private var pdf: String? {
+        guard let file = reference.pdfFile, library.fileExists(file) else { return nil }
+        return file
+    }
+
     var body: some View {
         let formatted = CitationFormatter.format(reference, style: style)
         HStack(alignment: .top, spacing: 10) {
@@ -167,6 +188,18 @@ private struct ReferenceRow: View {
                 .font(style.isFormatted ? .callout : .system(.caption, design: .monospaced))
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let pdf {
+                Button {
+                    library.open(pdf)
+                } label: {
+                    Image(systemName: "doc.richtext")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.borderless)
+                .help(tr("Buka PDF", "Open PDF"))
+                .accessibilityLabel(tr("Buka PDF: ", "Open PDF: ") + reference.title)
+            }
 
             Button {
                 ReferenceStore.copy(formatted, formatted: style.isFormatted)
@@ -198,6 +231,10 @@ private struct ReferenceRow: View {
             if let link {
                 Divider()
                 Button(tr("Buka Artikel", "Open Article")) { openURL(link) }
+            }
+            if let pdf {
+                Button(tr("Buka PDF", "Open PDF")) { library.open(pdf) }
+                Button(tr("Tampilkan PDF di Finder", "Show PDF in Finder")) { library.reveal(pdf) }
             }
             Divider()
             Button(tr("Hapus dari Referensi", "Remove from References"), role: .destructive) {

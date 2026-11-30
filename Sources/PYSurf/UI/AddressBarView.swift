@@ -61,7 +61,7 @@ struct AddressBarView: View {
                 .help(tr("Zoom situs ini. Klik untuk kembali ke 100% (⌘0)", "Zoom for this site. Click to reset to 100% (⌘0)"))
             }
 
-            if let tab, tab.article != nil || showCitation {
+            if let tab, tab.article != nil || tab.isPDF || showCitation {
                 Button {
                     showCitation.toggle()
                 } label: {
@@ -69,7 +69,9 @@ struct AddressBarView: View {
                         .foregroundStyle(Color.accentColor)
                 }
                 .buttonStyle(.borderless)
-                .help(tr("Artikel ilmiah terdeteksi: buat sitasi (⇧⌘C)", "Scholarly article detected: create a citation (⇧⌘C)"))
+                .help(tab.isPDF
+                    ? tr("PDF: simpan ke proyek & buat sitasi (⇧⌘C)", "PDF: save to project & cite (⇧⌘C)")
+                    : tr("Artikel ilmiah terdeteksi: buat sitasi (⇧⌘C)", "Scholarly article detected: create a citation (⇧⌘C)"))
                 .accessibilityLabel(tr("Buat sitasi", "Create citation"))
                 .popover(isPresented: $showCitation, arrowEdge: .bottom) {
                     CitationPopover(tab: tab, manager: manager)

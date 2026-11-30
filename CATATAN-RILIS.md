@@ -2,6 +2,14 @@
 
 ## Belum dirilis
 
+## 0.6.0 — 2026-11-30
+
+- Pustaka PDF per proyek: "Simpan PDF ke Proyek" dari halaman artikel (tombol ❝) atau dari PDF yang sedang terbuka
+- PDF disimpan ke folder pilihan Anda (sekali pilih, mis. Documents/PY-Surf), satu subfolder per workspace, dengan nama rapi "Penulis Tahun - Judul.pdf"
+- PDF diunduh lewat tab itu sendiri, jadi login institusi (IEEE, ScienceDirect, Scopus, dll.) tetap berlaku
+- PDF yang dibuka langsung: DOI dicari di dalam PDF lalu referensinya dibuat otomatis
+- Jendela Referensi: ikon PDF untuk membuka PDF tiap referensi, tombol Folder PDF; menu Riset: pilih/ganti folder pustaka
+
 ## 0.5.0 — 2026-11-30
 
 - Sitasi satu klik: artikel jurnal terdeteksi otomatis (tombol ❝ di address bar atau ⇧⌘C), data lengkap diambil dari DOI (doi.org/Crossref)

@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.5.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.6.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -124,9 +124,9 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Daftar referensi per workspace, ekspor ke **BibTeX** dan **RIS** (untuk Zotero/Mendeley/LaTeX)
 
 **0.6 — Pustaka PDF per proyek**
-- [ ] "Simpan PDF ke proyek": PDF jurnal disimpan ke folder workspace dengan nama rapi (Penulis-Tahun-Judul.pdf)
-- [ ] PDF tersimpan otomatis terhubung ke referensinya (DOI)
-- [ ] Buka cepat PDF proyek dari PY-Surf
+- [x] "Simpan PDF ke proyek": PDF jurnal disimpan ke folder workspace dengan nama rapi (Penulis Tahun - Judul.pdf)
+- [x] PDF tersimpan otomatis terhubung ke referensinya (DOI), juga DOI dibaca dari isi PDF
+- [x] Buka cepat PDF proyek dari PY-Surf (jendela Referensi, folder PDF per workspace)
 
 **0.7 — Catatan & highlight**
 - [ ] Highlight teks di halaman/PDF dan catatan per halaman, tersimpan per workspace

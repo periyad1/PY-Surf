@@ -33,6 +33,10 @@ final class BrowserTab: NSObject, Identifiable {
     private(set) var zoom: Double = 1.0
     /// Data artikel ilmiah di halaman ini (nil jika bukan artikel / belum dibaca).
     private(set) var article: ArticleInfo?
+    /// Jenis isi halaman utama (mis. "text/html", "application/pdf").
+    private(set) var mainMIMEType: String?
+    /// True jika tab sedang menampilkan dokumen PDF.
+    var isPDF: Bool { !isSuspended && mainMIMEType == "application/pdf" }
 
     /// Alamat yang ditampilkan: alamat asli juga saat tab sedang tidur.
     var displayURL: URL? { isSuspended ? suspendedURL : url }
@@ -252,6 +256,9 @@ extension BrowserTab: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         let response = navigationResponse.response
+        if navigationResponse.isForMainFrame, navigationResponse.canShowMIMEType {
+            mainMIMEType = response.mimeType
+        }
         var policy: WKNavigationResponsePolicy = navigationResponse.canShowMIMEType ? .allow : .download
         if let http = response as? HTTPURLResponse,
            let disposition = http.value(forHTTPHeaderField: "Content-Disposition"),

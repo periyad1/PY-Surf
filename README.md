@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.5.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.6.0.
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -23,7 +23,8 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Workspace per proyek** (mis. Disertasi, Manuskrip Jurnal, Mengajar, Pribadi): tab dan sesi terpisah, pindah cepat ⌃1…⌃9, tab bisa dipindah antar-workspace
 - **Sitasi satu klik** (❝ di address bar atau ⇧⌘C): APA 7, IEEE, BibTeX, RIS dari DOI; huruf miring ikut saat ditempel ke Word
 - **Referensi per workspace** (⇧⌘R): salin daftar pustaka, ekspor BibTeX/RIS untuk Zotero, Mendeley, LaTeX
-- Segera: pustaka PDF per proyek, catatan & highlight
+- **Pustaka PDF per proyek**: simpan PDF jurnal ke folder workspace dengan nama "Penulis Tahun - Judul.pdf", terhubung ke referensinya (login institusi tetap berlaku)
+- Segera: catatan & highlight
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
@@ -93,7 +94,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.5.0.
+> **Status:** 🚧 Heading to v1.0, version 0.6.0.
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -103,7 +104,8 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **Per-project workspaces** (e.g. Dissertation, Journal Manuscript, Teaching, Personal): separate tabs and sessions, quick switching with ⌃1…⌃9, move tabs between workspaces
 - **One-click citations** (❝ in the address bar or ⇧⌘C): APA 7, IEEE, BibTeX, RIS from DOIs; italics carry over when pasted into Word
 - **References per workspace** (⇧⌘R): copy a bibliography, export BibTeX/RIS for Zotero, Mendeley, LaTeX
-- Coming soon: a PDF library per project, notes & highlights
+- **PDF library per project**: save journal PDFs to the workspace folder as "Author Year - Title.pdf", linked to their references (institutional logins still apply)
+- Coming soon: notes & highlights
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs

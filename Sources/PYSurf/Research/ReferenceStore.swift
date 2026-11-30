@@ -45,6 +45,7 @@ final class ReferenceStore {
             var updated = ref
             updated.id = list[index].id
             updated.addedAt = list[index].addedAt
+            if updated.pdfFile == nil { updated.pdfFile = list[index].pdfFile }
             list[index] = updated
         } else {
             list.append(ref)

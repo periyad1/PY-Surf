@@ -25,6 +25,8 @@ struct ArticleInfo: Sendable, Equatable {
     var lastPage: String
     var publisher: String
     var isConference: Bool
+    /// Alamat PDF dari tag citation_pdf_url (jika ada).
+    var pdfURL: URL?
     var pageURL: String
     var pageTitle: String
     var host: String
@@ -46,6 +48,8 @@ struct ArticleInfo: Sendable, Equatable {
         lastPage = s("lastPage")
         publisher = s("publisher")
         isConference = (dict["conference"] as? Bool) ?? false
+        let pdf = s("pdf")
+        pdfURL = pdf.isEmpty ? nil : URL(string: pdf, relativeTo: pageURL)?.absoluteURL
         self.pageURL = pageURL?.absoluteString ?? ""
         self.pageTitle = pageTitle
         host = pageURL?.host() ?? ""
@@ -135,7 +139,8 @@ enum ArticleDetector {
         issue: first(['citation_issue', 'prism.number']),
         firstPage: first(['citation_firstpage', 'prism.startingPage']),
         lastPage: first(['citation_lastpage', 'prism.endingPage']),
-        publisher: first(['citation_publisher', 'dc.publisher', 'DC.publisher', 'og:site_name'])
+        publisher: first(['citation_publisher', 'dc.publisher', 'DC.publisher', 'og:site_name']),
+        pdf: first(['citation_pdf_url', 'eprints.document_url'])
       };
     })();
     """

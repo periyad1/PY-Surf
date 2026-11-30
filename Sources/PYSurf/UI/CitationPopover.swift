@@ -2,9 +2,10 @@
 //  CitationPopover.swift
 //  PY-Surf
 //
-//  Popover "Sitasi" dari address bar (atau ⇧⌘C): baca artikel di halaman,
-//  ambil data lengkap dari DOI, tampilkan APA/IEEE/BibTeX/RIS, salin,
-//  atau tambahkan ke referensi workspace.
+//  Popover "Sitasi" dari address bar (atau ⇧⌘C): baca artikel di halaman
+//  (atau PDF yang sedang terbuka), ambil data lengkap dari DOI, tampilkan
+//  APA/IEEE/BibTeX/RIS, salin, tambahkan ke referensi workspace, dan
+//  simpan PDF-nya ke pustaka proyek.
 //
 
 import SwiftUI
@@ -18,12 +19,21 @@ struct CitationPopover: View {
     @State private var isLoading = true
     @State private var reference: Reference?
     @State private var source: Source = .page
+    @State private var pdfURL: URL?
+    @State private var isSavingPDF = false
     @State private var feedback: String?
 
     @Environment(\.openWindow) private var openWindow
 
-    private var store: ReferenceStore { manager.services.references }
+    private var services: AppServices { manager.services }
+    private var store: ReferenceStore { services.references }
     private var workspaceID: UUID? { manager.isPrivate ? nil : manager.workspaceID }
+
+    /// Referensi versi tersimpan (punya info PDF jika sudah disimpan).
+    private var savedReference: Reference? {
+        guard let reference, let workspaceID else { return nil }
+        return store.references(for: workspaceID).first { $0.dedupeKey == reference.dedupeKey }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -39,14 +49,28 @@ struct CitationPopover: View {
                 .frame(maxWidth: .infinity, minHeight: 80)
             } else if let reference {
                 details(reference)
+            } else if pdfURL != nil {
+                Text(tr("Dokumen PDF. Simpan ke proyek: PY-Surf akan mencari DOI di dalam PDF dan membuat referensinya.",
+                        "PDF document. Save it to the project: PY-Surf will look for the DOI inside the PDF and create its reference."))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                pdfButtonRow
             } else {
                 Text(tr("Halaman ini tidak bisa disitasi.", "This page can't be cited."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 80)
             }
+
+            if let feedback {
+                Text(feedback)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(16)
-        .frame(width: 480)
+        .frame(width: 500)
         .task { await load() }
     }
 
@@ -104,7 +128,7 @@ struct CitationPopover: View {
                     store.add(ref, to: workspaceID)
                     feedback = tr("Ditambahkan ke referensi ✓", "Added to references ✓")
                 } label: {
-                    Label(added ? tr("Perbarui di Referensi", "Update in References") : tr("Tambah ke Referensi", "Add to References"),
+                    Label(added ? tr("Perbarui", "Update") : tr("Tambah ke Referensi", "Add to References"),
                           systemImage: added ? "checkmark.circle" : "plus.circle")
                 }
                 .help(tr("Simpan ke referensi workspace ini", "Save to this workspace's references"))
@@ -116,11 +140,52 @@ struct CitationPopover: View {
                 .buttonStyle(.borderless)
         }
 
-        if let feedback {
-            Text(feedback)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        pdfButtonRow
+    }
+
+    /// Baris "Simpan PDF ke Proyek" / "Buka PDF".
+    @ViewBuilder
+    private var pdfButtonRow: some View {
+        if workspaceID != nil {
+            if let saved = savedReference?.pdfFile, services.pdfLibrary.fileExists(saved) {
+                HStack(spacing: 8) {
+                    Label(tr("PDF tersimpan di proyek", "PDF saved in the project"), systemImage: "checkmark.seal")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(tr("Buka PDF", "Open PDF")) { services.pdfLibrary.open(saved) }
+                    Button(tr("Tampilkan di Finder", "Show in Finder")) { services.pdfLibrary.reveal(saved) }
+                        .buttonStyle(.borderless)
+                }
+            } else if let pdfURL {
+                HStack(spacing: 8) {
+                    Button {
+                        Task { await savePDF(pdfURL) }
+                    } label: {
+                        Label(tr("Simpan PDF ke Proyek", "Save PDF to Project"), systemImage: "arrow.down.doc")
+                    }
+                    .disabled(isSavingPDF)
+                    .help(tr("Unduh PDF ke folder workspace ini dan hubungkan ke referensinya",
+                             "Download the PDF into this workspace's folder and link it to its reference"))
+
+                    if isSavingPDF {
+                        ProgressView().controlSize(.small)
+                    }
+                }
+            }
         }
+    }
+
+    private func savePDF(_ url: URL) async {
+        isSavingPDF = true
+        feedback = tr("Mengunduh PDF…", "Downloading the PDF…")
+        let result = await ResearchActions.savePDF(from: url, tab: tab, knownReference: reference)
+        if let saved = result.reference {
+            reference = saved
+            if source != .doi, !saved.doi.isEmpty { source = .doi }
+        }
+        feedback = result.message
+        isSavingPDF = false
     }
 
     private func summary(_ ref: Reference) -> String {
@@ -153,10 +218,23 @@ struct CitationPopover: View {
     private func load() async {
         isLoading = true
         defer { isLoading = false }
+
+        // Tab yang sedang menampilkan PDF.
+        if tab.isPDF, let url = tab.displayURL {
+            pdfURL = url
+            let doi = ArticleDetector.normalizeDOI(url.absoluteString)
+            if !doi.isEmpty, let ref = await ArticleDetector.fetchReference(doi: doi, fallbackURL: url.absoluteString) {
+                reference = ref
+                source = .doi
+            }
+            return
+        }
+
         guard let info = await tab.detectArticle() else {
             reference = nil
             return
         }
+        pdfURL = info.pdfURL
         if !info.doi.isEmpty {
             if let ref = await ArticleDetector.fetchReference(doi: info.doi, fallbackURL: info.pageURL) {
                 reference = ref

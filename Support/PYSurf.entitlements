@@ -22,5 +22,8 @@
     <!-- Mencetak halaman (⌘P) -->
     <key>com.apple.security.print</key>
     <true/>
+    <!-- Mengingat izin folder pustaka PDF yang dipilih pengguna -->
+    <key>com.apple.security.files.bookmarks.app-scope</key>
+    <true/>
 </dict>
 </plist>

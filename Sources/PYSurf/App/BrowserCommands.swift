@@ -197,8 +197,28 @@ struct BrowserCommands: Commands {
             Button(tr("Buat Sitasi Halaman Ini…", "Cite This Page…")) { manager.requestCitation() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
 
+            Button(tr("Simpan PDF ke Proyek…", "Save PDF to Project…")) { manager.requestCitation() }
+                .disabled(manager.isPrivate)
+
             Button(tr("Referensi Workspace…", "Workspace References…")) { openWindow(id: WindowID.references) }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
+
+            Divider()
+
+            let library = services.pdfLibrary
+            Text(library.rootURL == nil
+                 ? tr("Folder pustaka PDF: belum dipilih", "PDF library folder: not chosen")
+                 : tr("Folder pustaka PDF: ", "PDF library folder: ") + library.rootPath)
+
+            Button(library.rootURL == nil ? tr("Pilih Folder Pustaka PDF…", "Choose PDF Library Folder…") : tr("Ganti Folder Pustaka PDF…", "Change PDF Library Folder…")) {
+                library.chooseRoot()
+            }
+
+            Button(tr("Buka Folder PDF Workspace Ini", "Open This Workspace's PDF Folder")) {
+                if library.rootURL != nil || library.chooseRoot() {
+                    library.openFolder(for: services.workspaces.active)
+                }
+            }
 
             Divider()
 
