@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+## 0.2.0 — 2026-11-30
+
 - Restore sesi otomatis, termasuk setelah crash
 - Download manager dengan atribut karantina (Gatekeeper)
 - Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
