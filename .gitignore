@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Swift Package Manager & hasil build
+.build/
+.swiftpm/
+build/
+
+# Xcode (tidak dipakai, berjaga-jaga)
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+
+# Arsip & sertifikat
+*.zip
+*.dmg
+*.p12
