@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.4.0.
+> **Status:** 🚧 Menuju v1.0, versi 0.5.0.
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -21,7 +21,9 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 
 **Riset & workspace**
 - **Workspace per proyek** (mis. Disertasi, Manuskrip Jurnal, Mengajar, Pribadi): tab dan sesi terpisah, pindah cepat ⌃1…⌃9, tab bisa dipindah antar-workspace
-- Segera: sitasi APA/IEEE/BibTeX satu klik dari DOI, pustaka PDF per proyek, catatan & highlight
+- **Sitasi satu klik** (❝ di address bar atau ⇧⌘C): APA 7, IEEE, BibTeX, RIS dari DOI; huruf miring ikut saat ditempel ke Word
+- **Referensi per workspace** (⇧⌘R): salin daftar pustaka, ekspor BibTeX/RIS untuk Zotero, Mendeley, LaTeX
+- Segera: pustaka PDF per proyek, catatan & highlight
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
@@ -43,6 +45,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Unduhan ditandai karantina agar diperiksa Gatekeeper sebelum dibuka
 - Halaman peringatan untuk sertifikat tidak valid, tanpa opsi melewati
 - Berjalan di App Sandbox; tab yang crash dimuat ulang tanpa menutup aplikasi
+- Data riset tersimpan di Mac; untuk sitasi, hanya nomor DOI yang dikirim ke doi.org
 
 Rencana lengkap ada di [ROADMAP.md](ROADMAP.md), perubahan tiap versi di [CATATAN-RILIS.md](CATATAN-RILIS.md).
 
@@ -90,7 +93,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.4.0.
+> **Status:** 🚧 Heading to v1.0, version 0.5.0.
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -98,7 +101,9 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 
 **Research & workspaces**
 - **Per-project workspaces** (e.g. Dissertation, Journal Manuscript, Teaching, Personal): separate tabs and sessions, quick switching with ⌃1…⌃9, move tabs between workspaces
-- Coming soon: one-click APA/IEEE/BibTeX citations from DOIs, a PDF library per project, notes & highlights
+- **One-click citations** (❝ in the address bar or ⇧⌘C): APA 7, IEEE, BibTeX, RIS from DOIs; italics carry over when pasted into Word
+- **References per workspace** (⇧⌘R): copy a bibliography, export BibTeX/RIS for Zotero, Mendeley, LaTeX
+- Coming soon: a PDF library per project, notes & highlights
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
@@ -120,6 +125,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - Downloads are quarantined so Gatekeeper checks them before they open
 - Warning page for invalid certificates, with no way to bypass it
 - Runs in the App Sandbox; a crashed tab reloads without closing the app
+- Research data stays on your Mac; for citations, only the DOI is sent to doi.org
 
 See [ROADMAP.md](ROADMAP.md) for the plan and [CATATAN-RILIS.md](CATATAN-RILIS.md) for release notes (in Indonesian).
 

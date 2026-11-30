@@ -11,8 +11,8 @@
     <!-- Menyimpan unduhan ke folder Downloads -->
     <key>com.apple.security.files.downloads.read-write</key>
     <true/>
-    <!-- Upload file yang dipilih pengguna (input type="file") -->
-    <key>com.apple.security.files.user-selected.read-only</key>
+    <!-- Upload file (input type="file") dan ekspor referensi .bib/.ris ke lokasi pilihan pengguna -->
+    <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
     <!-- Kamera & mikrofon untuk situs (macOS tetap meminta izin pengguna) -->
     <key>com.apple.security.device.camera</key>

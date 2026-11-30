@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.4.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** Fase 2 (menuju v1.0), versi 0.5.0 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -119,9 +119,9 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [ ] Bookmark per workspace
 
 **0.5 — Sitasi satu klik**
-- [ ] Deteksi DOI & metadata artikel otomatis (meta tag `citation_*`, DOI di halaman/URL)
-- [ ] Buat sitasi **APA 7** dan **IEEE** (serta BibTeX) lewat DOI → Crossref; salin dengan satu klik
-- [ ] Daftar referensi per workspace, ekspor ke **BibTeX** dan **RIS** (untuk Zotero/Mendeley/LaTeX)
+- [x] Deteksi DOI & metadata artikel otomatis (meta tag `citation_*`, DOI di halaman/URL)
+- [x] Buat sitasi **APA 7** dan **IEEE** (serta BibTeX) lewat DOI → Crossref; salin dengan satu klik
+- [x] Daftar referensi per workspace, ekspor ke **BibTeX** dan **RIS** (untuk Zotero/Mendeley/LaTeX)
 
 **0.6 — Pustaka PDF per proyek**
 - [ ] "Simpan PDF ke proyek": PDF jurnal disimpan ke folder workspace dengan nama rapi (Penulis-Tahun-Judul.pdf)

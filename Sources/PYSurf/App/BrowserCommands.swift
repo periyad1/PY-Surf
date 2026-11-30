@@ -192,6 +192,26 @@ struct BrowserCommands: Commands {
             }
         }
 
+        // MARK: Menu Riset
+        CommandMenu(tr("Riset", "Research")) {
+            Button(tr("Buat Sitasi Halaman Ini…", "Cite This Page…")) { manager.requestCitation() }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+
+            Button(tr("Referensi Workspace…", "Workspace References…")) { openWindow(id: WindowID.references) }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+
+            Divider()
+
+            Picker(tr("Gaya Sitasi", "Citation Style"), selection: Binding(
+                get: { services.references.preferredStyle },
+                set: { services.references.preferredStyle = $0 }
+            )) {
+                ForEach(CitationStyle.allCases) { style in
+                    Text(style.title).tag(style)
+                }
+            }
+        }
+
         // MARK: Menu Riwayat
         CommandMenu(tr("Riwayat", "History")) {
             Button(tr("Tampilkan Semua Riwayat", "Show All History")) { openWindow(id: WindowID.history) }

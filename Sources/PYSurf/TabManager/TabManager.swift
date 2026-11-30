@@ -47,6 +47,9 @@ final class TabManager {
     private(set) var lastFindMatched: Bool?
     private(set) var findFocusRequest = 0
 
+    /// Dinaikkan oleh menu "Buat Sitasi" (⇧⌘C) untuk membuka popover sitasi.
+    private(set) var citationRequest = 0
+
     // Saran address bar
     private(set) var suggestions: [Suggestion] = []
     var selectedSuggestionIndex: Int?
@@ -268,6 +271,10 @@ final class TabManager {
 
     func focusAddressBar() {
         addressBarFocusRequest += 1
+    }
+
+    func requestCitation() {
+        citationRequest += 1
     }
 
     // MARK: - Saran address bar

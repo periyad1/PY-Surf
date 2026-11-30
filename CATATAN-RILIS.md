@@ -2,6 +2,15 @@
 
 ## Belum dirilis
 
+## 0.5.0 — 2026-11-30
+
+- Sitasi satu klik: artikel jurnal terdeteksi otomatis (tombol ❝ di address bar atau ⇧⌘C), data lengkap diambil dari DOI (doi.org/Crossref)
+- Gaya APA 7, IEEE, BibTeX, dan RIS; saat disalin ke Word, huruf miring (nama jurnal, volume) ikut terbawa
+- DOI juga dikenali dari teks berlabel "DOI" dan tautan doi.org, jadi bekerja di Scopus, Semantic Scholar, dan ResearchGate; situs yang memuat isi belakangan dibaca ulang otomatis
+- Halaman tanpa DOI disitasi dari metadata halaman, atau sebagai halaman web
+- Referensi per workspace (⇧⌘R): cari, salin daftar pustaka (APA urut abjad, IEEE bernomor), ekspor BibTeX/RIS untuk Zotero, Mendeley, dan LaTeX
+- Menu Riset: Buat Sitasi, Referensi Workspace, pilihan gaya sitasi
+
 ## 0.4.0 — 2026-11-30
 
 - Workspace per proyek: setiap workspace (mis. Disertasi, Manuskrip Jurnal, Mengajar, Pribadi) punya tab dan sesinya sendiri; login dan cookie tetap dipakai bersama

@@ -36,6 +36,14 @@ struct PYSurfApp: App {
         }
         .defaultSize(width: 760, height: 560)
 
+        Window(tr("Referensi", "References"), id: WindowID.references) {
+            ReferencesView(store: services.references, workspaces: services.workspaces) { url in
+                services.openMainWindow?()
+                services.mainManager.newTab(url: url)
+            }
+        }
+        .defaultSize(width: 820, height: 600)
+
         Window(tr("Riwayat Unduhan", "Download History"), id: WindowID.downloads) {
             DownloadHistoryView(history: services.downloads.history)
         }
@@ -48,4 +56,5 @@ enum WindowID {
     static let privateBrowsing = "private"
     static let downloads = "downloads"
     static let history = "history"
+    static let references = "references"
 }

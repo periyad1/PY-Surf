@@ -18,6 +18,7 @@ final class AppServices {
     let contentBlocker = ContentBlocker()
     let settings = BrowserSettings()
     let memoryGuard = MemoryGuard()
+    let references = ReferenceStore()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

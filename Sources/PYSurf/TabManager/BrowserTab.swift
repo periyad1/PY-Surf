@@ -31,6 +31,8 @@ final class BrowserTab: NSObject, Identifiable {
     private(set) var isSuspended = false
     /// Zoom halaman saat ini (1.0 = 100%).
     private(set) var zoom: Double = 1.0
+    /// Data artikel ilmiah di halaman ini (nil jika bukan artikel / belum dibaca).
+    private(set) var article: ArticleInfo?
 
     /// Alamat yang ditampilkan: alamat asli juga saat tab sedang tidur.
     var displayURL: URL? { isSuspended ? suspendedURL : url }
@@ -278,11 +280,25 @@ extension BrowserTab: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         applySiteZoom()
+        article = nil
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard !isShowingErrorPage, !isSuspended else { return }
         manager?.tabDidFinishLoading(self)
+        // Baca data artikel; situs yang memuat isi belakangan (mis. Scopus) dicoba lagi.
+        let loadedURL = webView.url
+        Task { [weak self] in
+            for delay in [0.0, 2.5, 6.0] {
+                if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+                guard let self, self.webView.url == loadedURL, !self.isSuspended else { return }
+                let info = await self.detectArticle()
+                if let info, info.isArticle {
+                    self.article = info
+                    return
+                }
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
