@@ -79,6 +79,32 @@ struct BrowserCommands: Commands {
             }
         }
 
+        // MARK: Menu Bantuan
+        CommandGroup(replacing: .help) {
+            Button(tr("Panduan PY-Surf", "PY-Surf Guide")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.openOrSelect(WelcomeGuide.guideURL)
+            }
+            .keyboardShortcut("?", modifiers: .command)
+
+            Button(tr("Tampilkan Sambutan", "Show Welcome")) {
+                WelcomeGuide.shared.show()
+                openWindow(id: WindowID.welcome)
+            }
+
+            Divider()
+
+            Button(tr("Laporkan Masalah / Usulan…", "Report a Problem / Suggestion…")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.openOrSelect(WelcomeGuide.issuesURL)
+            }
+
+            Button(tr("PY-Surf di GitHub", "PY-Surf on GitHub")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.openOrSelect(WelcomeGuide.projectURL)
+            }
+        }
+
         // MARK: Menu File
         CommandGroup(replacing: .newItem) {
             Button(tr("Tab Baru", "New Tab")) { manager.newTab() }
@@ -258,6 +284,10 @@ struct BrowserCommands: Commands {
 
             Divider()
 
+            Button(tr("Buka Lewat Perpustakaan Kampus", "Open via University Library")) { manager.openSelectedViaLibrary() }
+                .keyboardShortcut("p", modifiers: [.command, .option])
+                .disabled(manager.selectedTab?.displayURL == nil)
+
             Button(tr("Salin Teks Terpilih dengan Sitasi", "Copy Selection with Citation")) {
                 if let tab = manager.selectedTab {
                     Task { await tab.copySelectionWithCitation(includeReference: false) }
@@ -338,12 +368,34 @@ struct BrowserCommands: Commands {
             Button(tr("Tambah / Hapus Bookmark", "Add / Remove Bookmark")) { manager.toggleBookmark() }
                 .keyboardShortcut("d", modifiers: .command)
 
+            Button(tr("Kelola Bookmark & Kategori…", "Manage Bookmarks & Categories…")) { openWindow(id: WindowID.bookmarks) }
+                .keyboardShortcut("b", modifiers: [.command, .option])
+
             Divider()
 
-            if services.bookmarks.items.isEmpty {
+            let bookmarks = services.bookmarks
+            if bookmarks.items.isEmpty {
                 Text(tr("Belum ada bookmark", "No bookmarks yet"))
             } else {
-                ForEach(services.bookmarks.items) { bookmark in
+                // Satu submenu per kategori, lalu bookmark tanpa kategori.
+                ForEach(bookmarks.folders, id: \.self) { folder in
+                    let inFolder = bookmarks.items(in: folder)
+                    if !inFolder.isEmpty {
+                        Menu(folder) {
+                            ForEach(inFolder) { bookmark in
+                                Button(bookmark.displayTitle) { manager.newTab(url: bookmark.url) }
+                            }
+                            Divider()
+                            Button(tr("Buka Semua di Tab Baru", "Open All in New Tabs")) {
+                                inFolder.forEach { manager.newTab(url: $0.url) }
+                            }
+                        }
+                    }
+                }
+                if bookmarks.hasUncategorized, !bookmarks.folders.isEmpty {
+                    Divider()
+                }
+                ForEach(bookmarks.items(in: nil)) { bookmark in
                     Button(bookmark.displayTitle) { manager.newTab(url: bookmark.url) }
                 }
             }

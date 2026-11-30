@@ -9,11 +9,8 @@
 import Foundation
 
 enum URLResolver {
-    /// Halaman awal. Mesin pencari default masih keputusan terbuka (lihat ROADMAP).
-    static let homeURL = URL(string: "https://duckduckgo.com")!
-
-    /// Template pencarian; `q` diisi kata kunci pengguna.
-    static let searchBase = "https://duckduckgo.com/"
+    /// Halaman awal: beranda mesin pencari pilihan pengguna.
+    static var homeURL: URL { SearchEngine.current.homeURL }
 
     static func url(from input: String) -> URL? {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -62,8 +59,49 @@ enum URLResolver {
     static func searchURL(for query: String) -> URL? {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
-        var components = URLComponents(string: searchBase)
+        var components = URLComponents(string: SearchEngine.current.searchBase)
         components?.queryItems = [URLQueryItem(name: "q", value: text)]
         return components?.url
+    }
+}
+
+/// Mesin pencari untuk address bar (Pengaturan → Umum).
+enum SearchEngine: String, CaseIterable, Identifiable, Sendable {
+    case duckduckgo, google, bing, scholar
+
+    static let defaultsKey = "searchEngine"
+
+    var id: String { rawValue }
+
+    /// Dibaca langsung dari UserDefaults (aman dari thread mana pun).
+    static var current: SearchEngine {
+        SearchEngine(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .duckduckgo
+    }
+
+    var name: String {
+        switch self {
+        case .duckduckgo: return "DuckDuckGo"
+        case .google: return "Google"
+        case .bing: return "Bing"
+        case .scholar: return "Google Scholar"
+        }
+    }
+
+    var searchBase: String {
+        switch self {
+        case .duckduckgo: return "https://duckduckgo.com/"
+        case .google: return "https://www.google.com/search"
+        case .bing: return "https://www.bing.com/search"
+        case .scholar: return "https://scholar.google.com/scholar"
+        }
+    }
+
+    var homeURL: URL {
+        switch self {
+        case .duckduckgo: return URL(string: "https://duckduckgo.com")!
+        case .google: return URL(string: "https://www.google.com")!
+        case .bing: return URL(string: "https://www.bing.com")!
+        case .scholar: return URL(string: "https://scholar.google.com")!
+        }
     }
 }

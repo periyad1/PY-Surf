@@ -106,9 +106,11 @@ enum WorkspaceSearch {
         }
 
         // Bookmark & riwayat berlaku untuk semua workspace.
-        for bookmark in services.bookmarks.items where matches(terms, in: bookmark.title, bookmark.url.absoluteString) {
+        for bookmark in services.bookmarks.items
+        where matches(terms, in: bookmark.title, bookmark.url.absoluteString, bookmark.folder ?? "") {
+            let address = SuggestionEngine.displayAddress(bookmark.url)
             hits.append(SearchHit(kind: .bookmark, workspaceID: nil, title: bookmark.displayTitle,
-                                  snippet: SuggestionEngine.displayAddress(bookmark.url), url: bookmark.url))
+                                  snippet: bookmark.folder.map { "\($0) · \(address)" } ?? address, url: bookmark.url))
         }
 
         var seen = Set<String>()

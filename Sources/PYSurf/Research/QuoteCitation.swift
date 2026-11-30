@@ -19,8 +19,14 @@ extension CitationFormatter {
         switch families.count {
         case 0:
             // Tanpa penulis: beberapa kata pertama judul dalam tanda kutip.
-            let words = ref.title.split(separator: " ").prefix(4).joined(separator: " ")
-            who = words.isEmpty ? (ref.container.isEmpty ? "Anonim" : ref.container) : "“\(words)\(ref.title.split(separator: " ").count > 4 ? "…" : "")”"
+            let allWords = ref.title.split(separator: " ")
+            let words = allWords.prefix(4).joined(separator: " ")
+            let more = allWords.count > 4 ? "…" : ""
+            if words.isEmpty {
+                who = ref.container.isEmpty ? "Anonim" : ref.container
+            } else {
+                who = "“" + words + more + "”"
+            }
         case 1: who = families[0]
         case 2: who = "\(families[0]) & \(families[1])"
         default: who = "\(families[0]) et al."

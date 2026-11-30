@@ -33,6 +33,9 @@ final class AppServices {
     /// Diisi oleh jendela utama agar AppDelegate bisa memunculkannya kembali.
     var openMainWindow: (() -> Void)?
 
+    /// Diisi oleh jendela utama: membuka jendela Kelola Bookmark.
+    var openBookmarksWindow: (() -> Void)?
+
     private init() {
         workspaces = WorkspaceStore(services: self)
         _ = workspaces.activeManager

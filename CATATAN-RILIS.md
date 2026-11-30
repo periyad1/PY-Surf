@@ -2,14 +2,28 @@
 
 ## Belum dirilis
 
-## 0.9.0 — 2026-11-30
+## 1.0.0 — 2026-11-30
+
+**PY-Surf 1.0: siap dipakai dan dibagikan.** Panduan lengkap: [PANDUAN.md](PANDUAN.md) · [GUIDE.md](GUIDE.md)
+
+- Jendela Pengaturan (⌘,): Umum, Riset, Tampilan, Privasi & RAM, Data
+- Pilihan mesin pencari: DuckDuckGo, Google, Bing, atau Google Scholar
+- Proxy perpustakaan kampus (EZproxy): artikel berbayar dibuka lewat login kampus dari lencana "Berbayar" atau ⌥⌘P
+- Impor bookmark dari Safari, Chrome, Edge, dan Firefox (file HTML)
+- Impor referensi dari Zotero, Mendeley, EndNote, Scopus, dan Google Scholar (BibTeX/RIS) ke workspace aktif
+- Cadangkan & pulihkan semua data (workspace, tab, referensi, catatan, bookmark, riwayat) dalam satu file
+- Jendela sambutan saat pertama dibuka, termasuk pengaturan awal
+- Halaman Tab Baru: kotak pencarian bisa langsung diketik (alamat, kata kunci, atau DOI); tombol ✕ per situs dan Hapus Semua di Terakhir Dikunjungi (riwayat tetap utuh)
+- Kategori bookmark: pilih kategori saat menekan ☆, jendela Kelola Bookmark (⌥⌘B) untuk membuat, mengganti nama, mengurutkan, dan menghapus kategori serta memindahkan bookmark (bisa diseret); menu Bookmark per kategori; filter kategori di halaman Tab Baru; folder dari Safari/Chrome/Firefox ikut menjadi kategori saat impor
+- Menu Bantuan: Panduan (⌘?), Tampilkan Sambutan, Laporkan Masalah
+- README: cara membuka PY-Surf pertama kali di macOS 14 dan macOS 15+ tanpa Developer ID
 
 - Versi gratis (Open Access): di halaman artikel berbayar muncul lencana hijau "PDF Gratis"/"Versi Gratis" bila ada versi legal di repositori, arXiv, atau situs penerbit; klik untuk membukanya di tab baru
 - Lencana abu-abu "Berbayar" untuk artikel tertutup (perlu langganan/login institusi) tanpa versi gratis; klik untuk tips akses dan pencarian di Google Scholar
 - Peringatan retraksi: artikel yang ditarik, diragukan (expression of concern), atau dikoreksi diberi lencana merah/oranye di address bar beserta rincian dan tautan pemberitahuannya; juga diperingatkan saat membuat sitasi
 - Jendela Referensi: semua referensi ber-DOI diperiksa otomatis; tanda merah untuk yang ditarik, tombol hijau untuk membuka versi gratis
 - Salin dengan Sitasi: pilih teks → klik kanan → Salin dengan Sitasi (APA), menghasilkan “kutipan” (Penulis et al., 2023), bisa sekalian dengan entri daftar pustaka; juga ⌥⇧⌘C dan dari daftar highlight di panel Catatan
-- Pemeriksaan hanya mengirim DOI ke OpenAlex & Crossref, hasil disimpan 7 hari, tidak berjalan di jendela private, dan bisa dimatikan di menu PY-Surf
+- Pemeriksaan hanya mengirim DOI ke OpenAlex & Crossref, hasil disimpan 7 hari, tidak berjalan di jendela private, dan bisa dimatikan di Pengaturan → Riset
 
 ## 0.8.0 — 2026-11-30
 

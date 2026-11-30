@@ -13,7 +13,7 @@ Saudara dari <a href="https://github.com/periyad1/PY-Sys">PY-Sys</a>.</p>
 
 ## Bahasa Indonesia
 
-> **Status:** 🚧 Menuju v1.0, versi 0.9.0.
+> **Status:** ✅ Versi 1.0 — siap dipakai. 📖 **[Panduan lengkap](PANDUAN.md)**
 
 PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** dengan **Swift** dan **SwiftUI**. Fokusnya: terasa benar-benar Mac, hemat baterai dan RAM, serta menghormati privasi pengguna secara default.
 
@@ -27,12 +27,14 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Highlight & catatan**: highlight teks (4 warna, ⇧⌘H), panel Catatan per halaman (⌥⌘N), ekspor ke Markdown lengkap dengan sitasi
 - **Versi gratis & peringatan retraksi**: lencana hijau bila ada versi Open Access legal, lencana merah bila artikel ditarik atau diragukan (data OpenAlex, Crossref, Retraction Watch)
 - **Salin dengan Sitasi** (⌥⇧⌘C): “kutipan” (Penulis et al., 2023) siap tempel, bisa dengan entri daftar pustaka
+- **Proxy perpustakaan kampus** (EZproxy): artikel berbayar dibuka lewat login kampus (⌥⌘P)
+- **Impor** bookmark Safari/Chrome/Firefox dan referensi Zotero/Mendeley (BibTeX/RIS); **cadangkan & pulihkan** semua data
 - **Cari di Workspace** (⇧⌘F): tab, referensi, catatan, highlight, bookmark, dan riwayat dalam satu kotak, di satu atau semua workspace
 
 **Menjelajah**
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading; tombol **Salin** dan **Tempel & Buka**, DOI bisa langsung ditempel
-- Bookmark (⌘D), cari di halaman (⌘F), swipe trackpad, pinch zoom
+- **Bookmark berkategori** (☆ atau ⌘D, kelola di ⌥⌘B), cari di halaman (⌘F), swipe trackpad, pinch zoom
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
 - **Riwayat** (⌘Y) dan **Riwayat Unduhan** (⌥⌘L): cari, buka, hapus
@@ -45,7 +47,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Pemberitahuan versi baru dari GitHub Releases
 
 **Privasi & keamanan**
-- Pemblokir pelacak & iklan bawaan (bisa dimatikan di menu PY-Surf)
+- Pemblokir pelacak & iklan bawaan (bisa dimatikan di Pengaturan)
 - Jendela private (⇧⌘N): riwayat, cookie, data situs, dan riwayat unduhan tidak disimpan
 - Unduhan ditandai karantina agar diperiksa Gatekeeper sebelum dibuka
 - Halaman peringatan untuk sertifikat tidak valid, tanpa opsi melewati
@@ -61,7 +63,14 @@ Rencana lengkap ada di [ROADMAP.md](ROADMAP.md), perubahan tiap versi di [CATATA
 
 ### Pasang
 
-Unduh DMG terbaru di [Releases](../../releases/latest), buka, lalu seret PY-Surf ke Applications. Saat pertama dibuka: klik kanan PY-Surf → **Open**.
+1. Unduh **`PY-Surf-x.y.z.dmg`** terbaru di [Releases](../../releases/latest), buka, lalu seret PY-Surf ke **Applications**.
+2. **Saat pertama dibuka**, macOS menampilkan peringatan karena PY-Surf gratis dan tidak didaftarkan ke Apple. Lakukan sekali saja:
+   - **macOS 15 Sequoia atau lebih baru:** buka PY-Surf → klik **Selesai** → **Pengaturan Sistem → Privasi & Keamanan** → gulir ke bawah → **Tetap Buka** → masukkan kata sandi Mac.
+   - **macOS 14 Sonoma:** klik kanan PY-Surf di Applications → **Buka** → **Buka**.
+   - **Alternatif (Terminal):** `xattr -dr com.apple.quarantine /Applications/PY-Surf.app`
+3. Ikuti layar sambutan (pilih mesin pencari, folder PDF, dan proxy perpustakaan bila ada).
+
+Langkah bergambar, cara memakai setiap fitur, contoh alur kerja, dan daftar pintasan ada di **[PANDUAN.md](PANDUAN.md)**.
 
 ### Build dari Kode
 
@@ -85,12 +94,14 @@ Package.swift            Swift Package (tanpa Xcode)
 build.sh                 Build, pasang, dan buat DMG
 release.sh               Simpan ke GitHub / rilis ke GitHub Releases
 CATATAN-RILIS.md         Catatan perubahan tiap versi
+PANDUAN.md / GUIDE.md    Panduan pengguna lengkap (Indonesia / English)
 Sources/PYSurf/
   App/                   Titik masuk, menu, bahasa, pembaruan
   UI/                    Jendela, address bar, tab, unduhan, riwayat unduhan
   TabManager/            Pengelolaan tab
   WebEngine/             WKWebView, unduhan, pemblokir pelacak
-  Storage/               Riwayat, bookmark, sesi, riwayat unduhan
+  Research/              Sitasi, referensi, PDF, highlight, catatan, cek Open Access/retraksi, impor
+  Storage/               Riwayat, bookmark, sesi, workspace, cadangan
 Support/                 Info.plist, entitlements, ikon
 ```
 
@@ -98,7 +109,7 @@ Support/                 Info.plist, entitlements, ikon
 
 ## English
 
-> **Status:** 🚧 Heading to v1.0, version 0.9.0.
+> **Status:** ✅ Version 1.0, ready to use. 📖 **[Full guide](GUIDE.md)**
 
 PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Swift** and **SwiftUI**. It aims to feel truly Mac-native, go easy on battery and RAM, and respect your privacy by default.
 
@@ -112,12 +123,14 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **Highlights & notes**: highlight text (4 colors, ⇧⌘H), a per-page Notes panel (⌥⌘N), export to Markdown with citations
 - **Free versions & retraction warnings**: a green badge when a legal Open Access version exists, a red badge when an article was retracted or flagged (data from OpenAlex, Crossref, Retraction Watch)
 - **Copy with Citation** (⌥⇧⌘C): “quote” (Author et al., 2023) ready to paste, optionally with the reference entry
+- **University library proxy** (EZproxy): open paywalled articles with your campus login (⌥⌘P)
+- **Import** Safari/Chrome/Firefox bookmarks and Zotero/Mendeley references (BibTeX/RIS); **back up & restore** all data
 - **Search Workspace** (⇧⌘F): tabs, references, notes, highlights, bookmarks, and history in one box, in one or all workspaces
 
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
 - Address bar for URLs and search, HTTPS indicator, loading progress; **Copy** and **Paste & Go** buttons, paste a DOI directly
-- Bookmarks (⌘D), find on page (⌘F), trackpad swipe, pinch to zoom
+- **Bookmarks with categories** (☆ or ⌘D, manage with ⌥⌘B), find on page (⌘F), trackpad swipe, pinch to zoom
 - `target="_blank"` links open in a new tab; file uploads and web page dialogs
 - Context menu: download image, download linked file, open in new tab
 - **History** (⌘Y) and **Download History** (⌥⌘L): search, open, remove
@@ -130,7 +143,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - New version notices from GitHub Releases
 
 **Privacy & security**
-- Built-in tracker & ad blocker (can be turned off in the PY-Surf menu)
+- Built-in tracker & ad blocker (can be turned off in Settings)
 - Private windows (⇧⌘N): history, cookies, site data, and download history aren't saved
 - Downloads are quarantined so Gatekeeper checks them before they open
 - Warning page for invalid certificates, with no way to bypass it
@@ -146,7 +159,14 @@ See [ROADMAP.md](ROADMAP.md) for the plan and [CATATAN-RILIS.md](CATATAN-RILIS.m
 
 ### Install
 
-Download the latest DMG from [Releases](../../releases/latest), open it, and drag PY-Surf to Applications. The first time you open it: right-click PY-Surf → **Open**.
+1. Download the latest **`PY-Surf-x.y.z.dmg`** from [Releases](../../releases/latest), open it, and drag PY-Surf to **Applications**.
+2. **The first time you open it**, macOS shows a warning because PY-Surf is free and not registered with Apple. Do this once:
+   - **macOS 15 Sequoia or later:** open PY-Surf → click **Done** → **System Settings → Privacy & Security** → scroll down → **Open Anyway** → enter your Mac password.
+   - **macOS 14 Sonoma:** right-click PY-Surf in Applications → **Open** → **Open**.
+   - **Alternative (Terminal):** `xattr -dr com.apple.quarantine /Applications/PY-Surf.app`
+3. Follow the welcome screen (choose a search engine, PDF folder, and library proxy if you have one).
+
+How to use every feature, an example workflow, and all shortcuts are in **[GUIDE.md](GUIDE.md)**.
 
 ### Build from source
 

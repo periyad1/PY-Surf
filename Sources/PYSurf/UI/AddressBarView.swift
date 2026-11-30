@@ -16,6 +16,7 @@ struct AddressBarView: View {
     @State private var text = ""
     @State private var showCitation = false
     @State private var justCopied = false
+    @State private var showBookmarkEditor = false
     @FocusState private var isFocused: Bool
 
     private var tab: BrowserTab? { manager.selectedTab }
@@ -86,16 +87,28 @@ struct AddressBarView: View {
                 ScholarlyBadges(tab: tab, manager: manager)
             }
 
-            if tab?.displayURL != nil {
+            if let url = tab?.displayURL {
                 Button {
-                    manager.toggleBookmark()
+                    // Belum di-bookmark: tambahkan (ke kategori terakhir), lalu tampilkan pilihan judul & kategori.
+                    let store = manager.services.bookmarks
+                    if !store.contains(url) {
+                        store.add(url: url, title: tab?.title ?? "", folder: store.lastFolder)
+                    }
+                    showBookmarkEditor = true
                 } label: {
                     Image(systemName: manager.isSelectedBookmarked ? "star.fill" : "star")
                         .foregroundStyle(manager.isSelectedBookmarked ? Color.yellow : Color.secondary)
                 }
                 .buttonStyle(.borderless)
-                .help(manager.isSelectedBookmarked ? tr("Hapus bookmark (⌘D)", "Remove bookmark (⌘D)") : tr("Tambah bookmark (⌘D)", "Add bookmark (⌘D)"))
-                .accessibilityLabel(manager.isSelectedBookmarked ? tr("Hapus bookmark", "Remove bookmark") : tr("Tambah bookmark", "Add bookmark"))
+                .help(manager.isSelectedBookmarked ? tr("Ubah kategori atau hapus bookmark", "Change category or remove bookmark") : tr("Tambah bookmark dan pilih kategorinya (⌘D)", "Add a bookmark and choose its category (⌘D)"))
+                .accessibilityLabel(manager.isSelectedBookmarked ? tr("Ubah bookmark", "Edit bookmark") : tr("Tambah bookmark", "Add bookmark"))
+                .popover(isPresented: $showBookmarkEditor, arrowEdge: .bottom) {
+                    if let bookmark = manager.services.bookmarks.bookmark(for: url) {
+                        BookmarkEditor(store: manager.services.bookmarks, bookmark: bookmark) {
+                            showBookmarkEditor = false
+                        }
+                    }
+                }
             }
         }
         .padding(.horizontal, 10)

@@ -283,6 +283,16 @@ final class TabManager {
         addressBarFocusRequest += 1
     }
 
+    /// Buka halaman ini lewat proxy perpustakaan kampus (Pengaturan → Riset).
+    func openSelectedViaLibrary() {
+        guard let page = selectedTab?.displayURL else { return }
+        guard let url = services.settings.libraryURL(for: page) else {
+            SettingsWindow.open()
+            return
+        }
+        newTab(url: url)
+    }
+
     func requestCopyAddress() { copyAddressRequest += 1 }
     func requestPasteAndGo() { pasteAndGoRequest += 1 }
 

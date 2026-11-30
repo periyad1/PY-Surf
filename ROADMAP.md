@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** Fase 2 (menuju v1.0), versi 0.9.0 · **Pembaruan terakhir:** 30 November 2026
+**Status:** ✅ v1.0 dirilis, berikutnya 1.x · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -22,7 +22,7 @@ PY-Surf adalah **browser untuk peneliti** yang **terasa benar-benar Mac**: setia
 | macOS minimum | macOS 14 Sonoma (ekstensi butuh macOS 15.4+) |
 | Arsitektur CPU | Apple Silicon & Intel (Universal) |
 | Build | Swift Package + `build.sh` (tanpa Xcode, seperti PY-Sys) |
-| Distribusi | GitHub Releases, ditandatangani + notarisasi |
+| Distribusi | GitHub Releases, gratis tanpa notarisasi Apple (panduan membuka pertama kali di [PANDUAN.md](PANDUAN.md#32-membuka-pertama-kali-penting)) |
 | Auto-update | Dari GitHub Releases (seperti PY-Sys) |
 | Bundle ID | `id.pysurf.app` |
 | Bahasa aplikasi | Bahasa Indonesia & English (bisa dipilih di menu) |
@@ -30,7 +30,7 @@ PY-Surf adalah **browser untuk peneliti** yang **terasa benar-benar Mac**: setia
 ## ❓ Keputusan yang Masih Terbuka
 
 - [x] **Fitur pembeda utama**: mode riset/akademik + workspace per proyek
-- [ ] Mesin pencari default
+- [x] Mesin pencari default: DuckDuckGo; bisa diganti ke Google, Bing, atau Google Scholar
 - [ ] Penyedia proteksi phishing/malware (mis. Google Safe Browsing) dan implikasi privasinya
 - [ ] Lisensi proyek (MIT, GPL, atau closed source)
 
@@ -89,11 +89,12 @@ Tujuan: browser yang bisa dipakai sehari-hari untuk kebutuhan dasar.
 
 Tujuan: siap menggantikan browser utama pengguna.
 
-- [ ] Import bookmark, riwayat, dan password dari Safari & Chrome
+- [x] Impor bookmark dari Safari, Chrome, Edge, dan Firefox (file HTML)
+- [ ] Impor riwayat dan password
 - [ ] Integrasi Keychain, passkey, dan autofill
 - [x] Saran address bar dari riwayat, bookmark, dan tab terbuka
 - [x] Riwayat penjelajahan (⌘Y)
-- [ ] **Fitur pembeda: PY-Surf Riset** (lihat bagian di bawah)
+- [x] **Fitur pembeda: PY-Surf Riset** (lihat bagian di bawah)
 - [ ] Profil terpisah (mis. Kerja / Pribadi)
 - [x] Zoom per situs
 - [ ] Reader mode, Picture-in-Picture
@@ -103,10 +104,10 @@ Tujuan: siap menggantikan browser utama pengguna.
 - [ ] Throttling tab background (hemat baterai)
 - [ ] Proteksi phishing/malware
 - [ ] Daftar blokir besar (EasyList) untuk content blocker
-- [ ] Onboarding: import data → set browser default → mulai
+- [x] Sambutan pertama kali, jendela Pengaturan (⌘,), cadangkan & pulihkan data, menu Bantuan + panduan lengkap
 - [ ] Aksesibilitas: VoiceOver dan navigasi penuh dengan keyboard
 - [ ] Tes otomatis untuk alur inti (swift test di CI)
-- [ ] 🏁 **Rilis v1.0**
+- [x] 🏁 **Rilis v1.0**
 
 ## 🔬 PY-Surf Riset — fitur pembeda (0.4 → 1.0)
 
@@ -143,11 +144,18 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Peringatan retraksi/koreksi (Crossref + Retraction Watch, OpenAlex), di halaman dan di daftar referensi
 - [x] Salin kutipan dengan sitasi dalam teks APA (+ entri daftar pustaka)
 
-**1.0 — Matang**
+**1.0 — Siap dibagikan**
+- [x] Buka lewat proxy perpustakaan kampus (EZproxy)
+- [x] Impor referensi dari Zotero/Mendeley/EndNote/Scopus (BibTeX, RIS) dan bookmark Safari/Chrome/Firefox
+- [x] Pengaturan, sambutan, cadangan/pemulihan, panduan lengkap (ID & EN)
+
+**1.x — Berikutnya (tetap hemat RAM: data diambil hanya saat dibutuhkan)**
 - [ ] Jejak sitasi: jumlah "cited by", artikel yang mengutip, dan artikel terkait (OpenAlex)
-- [ ] Buka lewat proxy perpustakaan kampus (EZproxy)
-- [ ] Impor dari Zotero (BibTeX) dan bookmark Safari/Chrome
-- [ ] Tes dengan situs jurnal utama: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
+- [ ] Highlight di dalam PDF dan nomor halaman otomatis saat menyalin kutipan dari PDF
+- [ ] Split view: dua halaman berdampingan
+- [ ] Mode baca
+- [ ] Sinkronisasi antar-Mac lewat iCloud Drive
+- [ ] Uji dan perbaiki deteksi di situs jurnal utama berdasarkan laporan pengguna: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
 
 **Prinsip privasi riset:** semua data riset disimpan di Mac pengguna. Yang dikirim ke luar hanya DOI: ke Crossref saat membuat sitasi, dan ke OpenAlex & Crossref untuk memeriksa versi gratis dan retraksi (bisa dimatikan).
 

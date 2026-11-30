@@ -17,6 +17,7 @@ final class BrowserSettings {
         static let suspendMinutes = "suspendInactiveTabsMinutes"
         static let siteZoom = "siteZoom"
         static let scholarlyChecks = "scholarlyChecks"
+        static let libraryProxy = "libraryProxy"
     }
 
     /// Pilihan menu "Tidurkan Tab Tidak Aktif". 0 = mati.
@@ -32,6 +33,16 @@ final class BrowserSettings {
         didSet { UserDefaults.standard.set(scholarlyChecks, forKey: Keys.scholarlyChecks) }
     }
 
+    /// Mesin pencari address bar.
+    var searchEngine: SearchEngine {
+        didSet { UserDefaults.standard.set(searchEngine.rawValue, forKey: SearchEngine.defaultsKey) }
+    }
+
+    /// Alamat proxy perpustakaan kampus (EZproxy), mis. "https://ezproxy.kampus.ac.id/login?url=".
+    var libraryProxy: String {
+        didSet { UserDefaults.standard.set(libraryProxy, forKey: Keys.libraryProxy) }
+    }
+
     /// Zoom per domain, mis. ["kompas.com": 1.25]. Hanya nilai selain 100% yang disimpan.
     @ObservationIgnored private var siteZoom: [String: Double]
 
@@ -41,6 +52,8 @@ final class BrowserSettings {
         let defaults = UserDefaults.standard
         suspendAfterMinutes = defaults.object(forKey: Keys.suspendMinutes) as? Int ?? 30
         scholarlyChecks = defaults.object(forKey: Keys.scholarlyChecks) as? Bool ?? true
+        searchEngine = SearchEngine.current
+        libraryProxy = defaults.string(forKey: Keys.libraryProxy) ?? ""
         siteZoom = defaults.dictionary(forKey: Keys.siteZoom) as? [String: Double] ?? [:]
     }
 
@@ -76,5 +89,34 @@ final class BrowserSettings {
         } else {
             return zoomSteps.last { $0 < current - 0.001 } ?? zoomSteps.first ?? current
         }
+    }
+
+    // MARK: - Proxy perpustakaan
+
+    var hasLibraryProxy: Bool { Self.proxyPrefix(libraryProxy) != nil }
+
+    /// Alamat untuk membuka `url` lewat proxy perpustakaan.
+    /// Mendukung bentuk "…/login?url=" (alamat ditempel di belakang) dan "…{url}…".
+    func libraryURL(for url: URL) -> URL? {
+        guard let prefix = Self.proxyPrefix(libraryProxy) else { return nil }
+        let target = url.absoluteString
+        if prefix.contains("{url}") {
+            let encoded = target.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? target
+            return URL(string: prefix.replacingOccurrences(of: "{url}", with: encoded))
+        }
+        return URL(string: prefix + target)
+    }
+
+    /// Rapikan isian proxy; nil jika kosong atau bukan alamat web.
+    static func proxyPrefix(_ raw: String) -> String? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        if !text.lowercased().hasPrefix("http") { text = "https://" + text }
+        guard let host = URL(string: text.replacingOccurrences(of: "{url}", with: "x"))?.host(), host.contains(".") else { return nil }
+        // Hanya nama server ("ezproxy.kampus.ac.id"): pakai bentuk EZproxy standar.
+        if !text.contains("{url}"), !text.contains("?"), (URL(string: text)?.path().count ?? 0) <= 1 {
+            text = (text.hasSuffix("/") ? text : text + "/") + "login?url="
+        }
+        return text
     }
 }

@@ -12,6 +12,7 @@ struct BrowserWindowView: View {
     var manager: TabManager
 
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
     @State private var showDownloads = false
 
     private var downloads: DownloadManager { manager.services.downloads }
@@ -54,7 +55,11 @@ struct BrowserWindowView: View {
         .onAppear {
             if !manager.isPrivate {
                 manager.services.openMainWindow = { openWindow(id: WindowID.main) }
+                manager.services.openBookmarksWindow = { openWindow(id: WindowID.bookmarks) }
             }
+        }
+        .onChange(of: SettingsWindow.shared.requests) {
+            openSettings()
         }
         .sheet(isPresented: Bindable(manager).isWorkspaceSearchVisible) {
             WorkspaceSearchView(manager: manager)

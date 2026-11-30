@@ -1,0 +1,284 @@
+//
+//  SettingsView.swift
+//  PY-Surf
+//
+//  Jendela Pengaturan (⌘,): Umum, Riset, Tampilan, Privasi & RAM, Data.
+//
+
+import AppKit
+import Observation
+import SwiftUI
+
+/// Membuka jendela Pengaturan dari kode mana pun (didengarkan oleh jendela browser).
+@MainActor
+@Observable
+final class SettingsWindow {
+    static let shared = SettingsWindow()
+    private(set) var requests = 0
+
+    static func open() { shared.requests += 1 }
+}
+
+struct SettingsView: View {
+    private let services = AppServices.shared
+
+    var body: some View {
+        TabView {
+            GeneralSettings(services: services)
+                .tabItem { Label(tr("Umum", "General"), systemImage: "gearshape") }
+            ResearchSettings(services: services)
+                .tabItem { Label(tr("Riset", "Research"), systemImage: "graduationcap") }
+            AppearanceSettings(theme: services.theme)
+                .tabItem { Label(tr("Tampilan", "Appearance"), systemImage: "paintpalette") }
+            PrivacySettings(services: services)
+                .tabItem { Label(tr("Privasi & RAM", "Privacy & RAM"), systemImage: "hand.raised") }
+            DataSettings(services: services)
+                .tabItem { Label(tr("Data", "Data"), systemImage: "externaldrive") }
+        }
+        .frame(width: 560)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - Umum
+
+private struct GeneralSettings: View {
+    let services: AppServices
+    @Bindable private var language = Language.shared
+
+    init(services: AppServices) {
+        self.services = services
+    }
+
+    var body: some View {
+        @Bindable var settings = services.settings
+        Form {
+            Picker("Bahasa / Language", selection: $language.choice) {
+                ForEach(Language.Choice.allCases) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+
+            Picker(tr("Mesin pencari", "Search engine"), selection: $settings.searchEngine) {
+                ForEach(SearchEngine.allCases) { engine in
+                    Text(engine.name).tag(engine)
+                }
+            }
+            Text(tr("Dipakai saat mengetik kata kunci di address bar. Pilih Google Scholar jika sebagian besar pencarian Anda untuk literatur.",
+                    "Used when you type keywords in the address bar. Choose Google Scholar if most of your searches are for literature."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Toggle(tr("Periksa pembaruan otomatis", "Check for updates automatically"), isOn: Binding(
+                get: { Updater.shared.autoCheck },
+                set: { Updater.shared.autoCheck = $0 }
+            ))
+
+            LabeledContent(tr("Browser default", "Default browser")) {
+                Button(tr("Jadikan PY-Surf Browser Default…", "Make PY-Surf the Default Browser…")) {
+                    NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpenURLsWithScheme: "http") { _ in }
+                }
+            }
+
+            LabeledContent(tr("Versi", "Version")) {
+                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Riset
+
+private struct ResearchSettings: View {
+    let services: AppServices
+    @State private var proxyDraft = ""
+
+    var body: some View {
+        @Bindable var settings = services.settings
+        @Bindable var references = services.references
+        Form {
+            Section(tr("Sitasi", "Citations")) {
+                Picker(tr("Gaya sitasi", "Citation style"), selection: $references.preferredStyle) {
+                    ForEach(CitationStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                Toggle(tr("Periksa versi gratis & retraksi artikel", "Check articles for free versions & retractions"),
+                       isOn: $settings.scholarlyChecks)
+                Text(tr("Hanya nomor DOI yang dikirim ke OpenAlex dan Crossref. Tidak berjalan di jendela private.",
+                        "Only the DOI is sent to OpenAlex and Crossref. Never runs in private windows."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section(tr("Proxy perpustakaan kampus", "University library proxy")) {
+                TextField(tr("Alamat proxy", "Proxy address"), text: $proxyDraft,
+                          prompt: Text(verbatim: "https://ezproxy.kampus.ac.id/login?url="))
+                    .onSubmit { saveProxy() }
+                HStack {
+                    Button(tr("Simpan", "Save")) { saveProxy() }
+                    if !settings.libraryProxy.isEmpty {
+                        Button(tr("Hapus", "Clear")) {
+                            proxyDraft = ""
+                            saveProxy()
+                        }
+                    }
+                    Spacer()
+                    if settings.hasLibraryProxy {
+                        Label(tr("Aktif", "Active"), systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    } else if !proxyDraft.isEmpty {
+                        Label(tr("Alamat tidak valid", "Invalid address"), systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Text(tr("Tanyakan alamat ini ke perpustakaan kampus Anda (biasanya diawali \"ezproxy\" dan diakhiri \"login?url=\"). Setelah diisi, artikel berbayar bisa dibuka lewat login kampus: lencana \"Berbayar\" → Buka lewat Perpustakaan, atau ⌥⌘P.",
+                        "Ask your university library for this address (it usually starts with \"ezproxy\" and ends with \"login?url=\"). Once set, paywalled articles can be opened with your campus login: the \"Paywalled\" badge → Open via Library, or ⌥⌘P."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Section(tr("Pustaka PDF", "PDF library")) {
+                LabeledContent(tr("Folder", "Folder")) {
+                    Text(services.pdfLibrary.rootURL?.path ?? tr("Belum dipilih", "Not chosen"))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .foregroundStyle(.secondary)
+                }
+                Button(services.pdfLibrary.rootURL == nil ? tr("Pilih Folder…", "Choose Folder…") : tr("Ganti Folder…", "Change Folder…")) {
+                    _ = services.pdfLibrary.chooseRoot()
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear { proxyDraft = settings.libraryProxy }
+    }
+
+    private func saveProxy() {
+        let text = proxyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        services.settings.libraryProxy = BrowserSettings.proxyPrefix(text) ?? text
+        proxyDraft = services.settings.libraryProxy
+    }
+}
+
+// MARK: - Tampilan
+
+private struct AppearanceSettings: View {
+    @Bindable var theme: ThemeSettings
+
+    var body: some View {
+        Form {
+            Picker(tr("Mode tampilan", "Appearance"), selection: $theme.appearance) {
+                ForEach(ThemeSettings.Appearance.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            Picker(tr("Latar", "Background"), selection: $theme.background) {
+                ForEach(ThemeSettings.Background.allCases) { background in
+                    Text(background.title).tag(background)
+                }
+            }
+            HStack {
+                Button(tr("Pilih Gambar Tema…", "Choose Theme Image…")) { theme.chooseImage() }
+                if theme.image != nil {
+                    Button(tr("Hapus Gambar", "Remove Image")) { theme.removeImage() }
+                }
+            }
+            if theme.hasBackground {
+                ThemeBackdrop(theme: theme)
+                    .frame(height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Privasi & RAM
+
+private struct PrivacySettings: View {
+    let services: AppServices
+    @State private var confirmClear = false
+
+    var body: some View {
+        @Bindable var settings = services.settings
+        Form {
+            Section(tr("Privasi", "Privacy")) {
+                Toggle(tr("Blokir pelacak & iklan", "Block trackers & ads"), isOn: Binding(
+                    get: { services.contentBlocker.isEnabled },
+                    set: { services.contentBlocker.isEnabled = $0 }
+                ))
+                Button(tr("Hapus Semua Riwayat Penjelajahan…", "Clear All Browsing History…"), role: .destructive) {
+                    confirmClear = true
+                }
+                .confirmationDialog(tr("Hapus semua riwayat?", "Clear all history?"), isPresented: $confirmClear) {
+                    Button(tr("Hapus Riwayat", "Clear History"), role: .destructive) { HistoryStore.shared.clear() }
+                } message: {
+                    Text(tr("Referensi, catatan, dan bookmark tidak ikut terhapus.", "References, notes, and bookmarks are kept."))
+                }
+            }
+
+            Section(tr("Hemat RAM", "Save RAM")) {
+                Picker(tr("Tidurkan tab tidak aktif", "Put inactive tabs to sleep"), selection: $settings.suspendAfterMinutes) {
+                    ForEach(BrowserSettings.suspendChoices, id: \.self) { minutes in
+                        Text(BrowserSettings.suspendTitle(minutes)).tag(minutes)
+                    }
+                }
+                Text(tr("Tab yang tidur tidak memakai RAM dan dimuat lagi saat dibuka. Saat RAM Mac menipis, semua tab latar langsung ditidurkan.",
+                        "Sleeping tabs use no RAM and reload when you open them. When your Mac runs low on memory, all background tabs sleep right away."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Data
+
+private struct DataSettings: View {
+    let services: AppServices
+    @State private var message: String?
+
+    var body: some View {
+        Form {
+            Section(tr("Impor", "Import")) {
+                LabeledContent(tr("Bookmark dari Safari/Chrome/Firefox", "Bookmarks from Safari/Chrome/Firefox")) {
+                    Button(tr("Impor File HTML…", "Import HTML File…")) {
+                        message = DataTransfer.importBookmarks(into: services.bookmarks)
+                    }
+                }
+                LabeledContent(tr("Referensi dari Zotero/Mendeley", "References from Zotero/Mendeley")) {
+                    Button(tr("Impor BibTeX/RIS…", "Import BibTeX/RIS…")) {
+                        message = DataTransfer.importReferences(into: services.references, workspace: services.workspaces.active)
+                    }
+                }
+                Text(tr("Referensi masuk ke workspace aktif (\(services.workspaces.active.name)). Cara mengekspor dari aplikasi lain ada di Panduan (menu Bantuan).",
+                        "References go into the active workspace (\(services.workspaces.active.name)). How to export from other apps is in the Guide (Help menu)."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section(tr("Cadangan", "Backup")) {
+                LabeledContent(tr("Semua workspace, tab, referensi, catatan, bookmark, riwayat", "All workspaces, tabs, references, notes, bookmarks, history")) {
+                    Button(tr("Cadangkan…", "Back Up…")) { message = DataTransfer.backup() }
+                }
+                LabeledContent(tr("Pulihkan dari file cadangan (data sekarang diganti)", "Restore from a backup file (replaces current data)")) {
+                    Button(tr("Pulihkan…", "Restore…")) { message = DataTransfer.restore() }
+                }
+                Text(tr("File PDF tidak ikut dicadangkan; salin saja folder pustaka PDF Anda.",
+                        "PDF files aren't included; just copy your PDF library folder."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let message {
+                Label(message, systemImage: "info.circle")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}

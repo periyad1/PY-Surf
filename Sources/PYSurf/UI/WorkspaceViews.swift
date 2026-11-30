@@ -12,11 +12,19 @@ import SwiftUI
 struct MainWindowRoot: View {
     var workspaces: WorkspaceStore
 
+    @Environment(\.openWindow) private var openWindow
+
     var body: some View {
         BrowserWindowView(manager: workspaces.activeManager)
             .id(workspaces.activeID)
             .sheet(item: Bindable(workspaces).draft) { draft in
                 WorkspaceEditorSheet(workspaces: workspaces, draft: draft)
+            }
+            .task {
+                // Sambutan pertama kali: jendela terpisah, dibuka setelah jendela utama siap.
+                guard WelcomeGuide.shared.isPresented else { return }
+                try? await Task.sleep(for: .milliseconds(700))
+                openWindow(id: WindowID.welcome)
             }
     }
 }

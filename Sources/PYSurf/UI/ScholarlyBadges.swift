@@ -141,6 +141,22 @@ struct ScholarlyBadges: View {
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
+                if manager.services.settings.hasLibraryProxy {
+                    Button(tr("Buka lewat Perpustakaan", "Open via Library")) {
+                        showPaywall = false
+                        manager.openSelectedViaLibrary()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .help(tr("Membuka artikel ini lewat proxy perpustakaan kampus Anda (login kampus)",
+                             "Opens this article through your university library proxy (campus login)"))
+                } else {
+                    Button(tr("Atur Proxy Perpustakaan…", "Set Up Library Proxy…")) {
+                        showPaywall = false
+                        SettingsWindow.open()
+                    }
+                    .help(tr("Isi alamat proxy perpustakaan kampus (EZproxy) di Pengaturan → Riset",
+                             "Enter your university library proxy (EZproxy) in Settings → Research"))
+                }
                 if let scholar = scholarSearchURL {
                     Button(tr("Cari di Google Scholar", "Search Google Scholar")) {
                         showPaywall = false

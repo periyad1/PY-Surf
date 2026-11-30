@@ -11,7 +11,13 @@ import SwiftUI
 @main
 struct PYSurfApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    private let services = AppServices.shared
+    private let services: AppServices
+
+    init() {
+        // Pemulihan cadangan (jika ada) diterapkan sebelum data apa pun dimuat.
+        DataTransfer.applyPendingRestore()
+        services = AppServices.shared
+    }
 
     var body: some Scene {
         Window("PY-Surf", id: WindowID.main) {
@@ -48,6 +54,25 @@ struct PYSurfApp: App {
             DownloadHistoryView(history: services.downloads.history)
         }
         .defaultSize(width: 680, height: 500)
+
+        Window(tr("Bookmark", "Bookmarks"), id: WindowID.bookmarks) {
+            BookmarksWindow(store: services.bookmarks) { url in
+                services.openMainWindow?()
+                services.mainManager.newTab(url: url)
+            }
+        }
+        .defaultSize(width: 820, height: 540)
+
+        // Sambutan sebagai jendela tersendiri (bukan sheet), agar jendela browser tidak pernah terkunci.
+        Window(tr("Selamat Datang di PY-Surf", "Welcome to PY-Surf"), id: WindowID.welcome) {
+            WelcomeView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+
+        Settings {
+            SettingsView()
+        }
     }
 }
 
@@ -57,4 +82,6 @@ enum WindowID {
     static let downloads = "downloads"
     static let history = "history"
     static let references = "references"
+    static let bookmarks = "bookmarks"
+    static let welcome = "welcome"
 }
