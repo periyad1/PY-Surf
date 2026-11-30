@@ -34,6 +34,8 @@ final class DownloadItem: Identifiable {
 
     /// Lokasi sementara di container PY-Surf selama mengunduh.
     @ObservationIgnored var temporaryURL: URL?
+    /// Tujuan yang dipilih pengguna lewat "Simpan Sebagai…" (nil = ikuti pengaturan).
+    @ObservationIgnored var chosenDestination: URL?
 
     @ObservationIgnored weak var download: WKDownload?
     @ObservationIgnored var progressObservation: NSKeyValueObservation?
@@ -58,6 +60,152 @@ final class DownloadManager: NSObject {
     }
 
     @ObservationIgnored private var itemsByDownload: [ObjectIdentifier: DownloadItem] = [:]
+
+    // MARK: - Lokasi penyimpanan
+
+    enum SaveMode: String, CaseIterable, Identifiable {
+        /// Langsung ke folder Downloads.
+        case downloads
+        /// Tanyakan lokasi & nama setiap kali (dialog Simpan Sebagai…).
+        case ask
+        /// Langsung ke folder pilihan pengguna.
+        case folder
+
+        var id: String { rawValue }
+
+        @MainActor var title: String {
+            switch self {
+            case .downloads: return tr("Simpan langsung ke folder Downloads", "Save straight to Downloads")
+            case .ask: return tr("Tanyakan lokasi setiap kali", "Ask where to save each time")
+            case .folder: return tr("Simpan langsung ke folder pilihan", "Save straight to a chosen folder")
+            }
+        }
+    }
+
+    var saveMode: SaveMode {
+        didSet { UserDefaults.standard.set(saveMode.rawValue, forKey: "downloadSaveMode") }
+    }
+
+    /// Folder pilihan untuk mode .folder (diakses lewat security-scoped bookmark).
+    private(set) var customFolder: URL?
+
+    /// "Unduh … Sebagai…" dari menu klik kanan: tanyakan lokasi untuk unduhan berikutnya saja.
+    @ObservationIgnored private var askOnceUntil: Date?
+
+    override init() {
+        saveMode = SaveMode(rawValue: UserDefaults.standard.string(forKey: "downloadSaveMode") ?? "") ?? .downloads
+        super.init()
+        customFolder = Self.resolveFolderBookmark()
+    }
+
+    /// Nama folder tujuan saat ini, untuk ditampilkan.
+    var destinationDescription: String {
+        switch saveMode {
+        case .downloads: return "Downloads"
+        case .ask: return tr("Ditanyakan setiap kali", "Asked each time")
+        case .folder: return customFolder?.lastPathComponent ?? "Downloads"
+        }
+    }
+
+    func askForNextDownload() {
+        askOnceUntil = Date().addingTimeInterval(30)
+    }
+
+    private func consumeAskOnce() -> Bool {
+        defer { askOnceUntil = nil }
+        guard let until = askOnceUntil else { return false }
+        return until > Date()
+    }
+
+    /// Pilih folder tujuan unduhan (mode .folder). Mengembalikan true bila berhasil.
+    @discardableResult
+    func chooseCustomFolder() -> Bool {
+        let panel = NSOpenPanel()
+        panel.title = tr("Pilih Folder Unduhan", "Choose Download Folder")
+        panel.prompt = tr("Pilih", "Choose")
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = customFolder ?? Self.downloadsFolder
+        guard panel.runModal() == .OK, let url = panel.url,
+              let data = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        else { return false }
+        UserDefaults.standard.set(data, forKey: "downloadFolderBookmark")
+        customFolder = url
+        saveMode = .folder
+        return true
+    }
+
+    private static func resolveFolderBookmark() -> URL? {
+        guard let data = UserDefaults.standard.data(forKey: "downloadFolderBookmark") else { return nil }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale)
+        else { return nil }
+        if stale, let fresh = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            UserDefaults.standard.set(fresh, forKey: "downloadFolderBookmark")
+        }
+        return url
+    }
+
+    /// Dialog "Simpan Sebagai…". nil = dibatalkan.
+    private func askDestination(for filename: String) -> URL? {
+        let panel = NSSavePanel()
+        panel.title = tr("Simpan Unduhan", "Save Download")
+        panel.nameFieldStringValue = filename
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        if let last = UserDefaults.standard.string(forKey: "downloadLastAskFolder") {
+            panel.directoryURL = URL(fileURLWithPath: last, isDirectory: true)
+        } else {
+            panel.directoryURL = Self.downloadsFolder
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        UserDefaults.standard.set(url.deletingLastPathComponent().path, forKey: "downloadLastAskFolder")
+        return url
+    }
+
+    /// Perlu dialog untuk unduhan ini? (pengaturan "tanyakan", atau "…Sebagai…" dari menu)
+    private func shouldAsk() -> Bool {
+        let once = consumeAskOnce()
+        return once || saveMode == .ask
+    }
+
+    /// Pindahkan file sementara ke tujuan akhirnya. Mengembalikan lokasi akhir.
+    private func place(_ temporary: URL, filename: String, chosen: URL?) throws -> URL {
+        if let chosen {
+            // Pengguna sudah menyetujui "Ganti" di dialog bila file itu sudah ada.
+            if FileManager.default.fileExists(atPath: chosen.path) {
+                try FileManager.default.removeItem(at: chosen)
+            }
+            try FileManager.default.moveItem(at: temporary, to: chosen)
+            return chosen
+        }
+        if saveMode == .folder, let folder = customFolder {
+            let scoped = folder.startAccessingSecurityScopedResource()
+            defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+            if FileManager.default.fileExists(atPath: folder.path) {
+                let destination = Self.uniqueDestination(for: filename, in: folder)
+                try FileManager.default.moveItem(at: temporary, to: destination)
+                return destination
+            }
+            Log.download.error("folder unduhan pilihan tidak ada, pakai Downloads")
+        }
+        let destination = Self.uniqueDestination(for: filename)
+        try FileManager.default.moveItem(at: temporary, to: destination)
+        return destination
+    }
+
+    /// Tulis data (gambar tertanam) ke tujuan akhir.
+    private func place(data: Data, filename: String, chosen: URL?) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PYSurfDownloads", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let temporary = folder.appendingPathComponent(filename)
+        try data.write(to: temporary, options: .atomic)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        return try place(temporary, filename: filename, chosen: chosen)
+    }
 
     func track(_ download: WKDownload, isPrivate: Bool) {
         Log.download.info("track \(download.originalRequest?.url?.absoluteString ?? "-", privacy: .public)")
@@ -125,11 +273,17 @@ final class DownloadManager: NSObject {
             "image/svg+xml": "svg", "image/avif": "avif", "image/heic": "heic", "application/pdf": "pdf",
         ]
         let baseName = tr("gambar", "image")
-        let destination = Self.uniqueDestination(for: "\(baseName).\(extensions[mime] ?? "bin")")
-        let item = DownloadItem(sourceURL: nil, isPrivate: isPrivate, filename: destination.lastPathComponent)
+        let filename = "\(baseName).\(extensions[mime] ?? "bin")"
+        var chosen: URL?
+        if shouldAsk() {
+            guard let picked = askDestination(for: filename) else { return }   // dibatalkan
+            chosen = picked
+        }
+        let item = DownloadItem(sourceURL: nil, isPrivate: isPrivate, filename: chosen?.lastPathComponent ?? filename)
         items.insert(item, at: 0)
         do {
-            try data.write(to: destination, options: .atomic)
+            let destination = try place(data: data, filename: filename, chosen: chosen)
+            item.filename = destination.lastPathComponent
             Self.applyQuarantine(to: destination, source: nil)
             item.destination = destination
             item.progress = 1
@@ -169,12 +323,12 @@ final class DownloadManager: NSObject {
     }
 
     private static func saveFailedMessage(_ error: Error) -> String {
-        tr("Tidak bisa menyimpan ke Downloads: ", "Can't save to Downloads: ") + error.localizedDescription
+        tr("Tidak bisa menyimpan file: ", "Can't save the file: ") + error.localizedDescription
     }
 
     /// Folder Downloads pengguna yang asli (/Users/<nama>/Downloads), bukan jalur
     /// container sandbox, agar file langsung terlihat di Finder.
-    static var downloadsFolder: URL {
+    nonisolated static var downloadsFolder: URL {
         if let entry = getpwuid(getuid()), let home = entry.pointee.pw_dir {
             return URL(fileURLWithPath: String(cString: home), isDirectory: true)
                 .appendingPathComponent("Downloads", isDirectory: true)
@@ -183,8 +337,7 @@ final class DownloadManager: NSObject {
     }
 
     /// Folder Downloads + nama file unik: "laporan.pdf", "laporan (1).pdf", …
-    static func uniqueDestination(for suggestedFilename: String) -> URL {
-        let folder = downloadsFolder
+    static func uniqueDestination(for suggestedFilename: String, in folder: URL = downloadsFolder) -> URL {
         let safeName = suggestedFilename.replacingOccurrences(of: "/", with: "-")
         let base = (safeName as NSString).deletingPathExtension
         let ext = (safeName as NSString).pathExtension
@@ -241,9 +394,23 @@ extension DownloadManager: WKDownloadDelegate {
         }
         let temporary = folder.appendingPathComponent(safeName.isEmpty ? "download" : safeName)
         Log.download.info("tujuan sementara \(temporary.path, privacy: .public) (item ada: \(self.trackedItem(for: download) != nil))")
+        // Tanyakan lokasi dulu (pengaturan "tanyakan", atau "…Sebagai…" dari menu klik kanan).
+        var chosen: URL?
+        if shouldAsk() {
+            guard let picked = askDestination(for: temporary.lastPathComponent) else {
+                try? FileManager.default.removeItem(at: folder)
+                if let item = trackedItem(for: download) {
+                    item.state = .cancelled
+                    items.removeAll { $0.id == item.id }
+                }
+                return nil   // dibatalkan: unduhan tidak dimulai
+            }
+            chosen = picked
+        }
         if let item = trackedItem(for: download) {
-            item.filename = temporary.lastPathComponent
+            item.filename = chosen?.lastPathComponent ?? temporary.lastPathComponent
             item.temporaryURL = temporary
+            item.chosenDestination = chosen
         }
         return temporary
     }
@@ -251,10 +418,9 @@ extension DownloadManager: WKDownloadDelegate {
     func downloadDidFinish(_ download: WKDownload) {
         if let item = trackedItem(for: download), let temporary = item.temporaryURL {
             item.progress = 1
-            let destination = Self.uniqueDestination(for: item.filename)
-            Log.download.info("selesai, pindah ke \(destination.path, privacy: .public)")
             do {
-                try FileManager.default.moveItem(at: temporary, to: destination)
+                let destination = try place(temporary, filename: temporary.lastPathComponent, chosen: item.chosenDestination)
+                Log.download.info("selesai, disimpan di \(destination.path, privacy: .public)")
                 try? FileManager.default.removeItem(at: temporary.deletingLastPathComponent())
                 item.destination = destination
                 item.filename = destination.lastPathComponent

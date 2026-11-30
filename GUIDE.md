@@ -160,6 +160,18 @@ You can reopen the welcome screen anytime: **Help → Show Welcome**.
 
 Shows the workspace name, a **search box** (type an address, keywords, or a DOI, then press Return), **bookmarks** (filterable by category), and **recently visited sites**. Hover over a site and click **✕** to remove it from the list, or click **Clear All**. Your full history (⌘Y) is kept; a removed site comes back if you visit it again.
 
+### Download location
+
+By default, files go straight to your **Downloads** folder. Change this in **Settings (⌘,) → General → Download location**, or right from the Downloads panel (⬇︎ button → **Save to:**):
+
+- **Save straight to Downloads** (default).
+- **Ask where to save each time**: a *Save As…* dialog lets you pick the folder and file name before the download starts. Click **Cancel** to cancel the download.
+- **Save straight to a chosen folder**: pick any folder once (e.g. `Documents/Course Materials`), and every download goes there.
+
+To save somewhere else just once without changing the setting: right-click → **Download Linked File As…** or **Download Image As…**.
+
+> Journal PDFs saved with **Save PDF to Project** still go to your PDF library folder (section 9), not the download location.
+
 ### Bookmarks and categories
 
 **Why:** your bookmarks don't pile up in one long list. Group them, e.g. *Journals*, *Databases* (Scopus, Web of Science), *University* (student portal, library), *Writing Tools* (Overleaf, Grammarly).
@@ -182,7 +194,7 @@ Shows the workspace name, a **search box** (type an address, keywords, or a DOI,
 |---|---|
 | Bookmarks | ☆ in the address bar (choose a category) or **⌘D**; manage with **⌥⌘B** |
 | History | **⌘Y** (searchable, removable) |
-| Downloads | ⬇︎ button in the toolbar; download history **⌥⌘L** |
+| Downloads | ⬇︎ button in the toolbar; download history **⌥⌘L**; choose where files are saved (see below) |
 | Find on page | **⌘F**, then **⌘G** / **⇧⌘G** |
 | Zoom (remembered per site) | **⌘+**, **⌘−**, **⌘0** |
 | Print / save as PDF | **⌘P** |
@@ -401,12 +413,16 @@ Then in PY-Surf: **Import HTML File…** → choose the file. Existing bookmarks
 
 First export to **BibTeX (.bib)** or **RIS (.ris)**:
 - **Zotero:** right-click a collection → **Export Collection…** → **BibTeX** or **RIS**
-- **Mendeley:** select references → **File → Export** → BibTeX/RIS
+- **Mendeley Reference Manager:** select references (⌘A for all) → the **Export** button in the right-hand panel → **BibTeX** or **RIS**. Use the Mendeley desktop app to export your whole library at once; the web version only exports selected references or collections. PDFs aren't exported; save them again with **Save PDF to Project**.
 - **EndNote:** **File → Export** → output style **RefMan (RIS)**
 - **Scopus / Web of Science:** select articles → **Export** → RIS or BibTeX
 - **Google Scholar:** click **❞ Cite** under a result → **BibTeX** or **RefMan**, then save the page as a file
 
-Then in PY-Surf: **Import BibTeX/RIS…** References go into the **active workspace**. You can choose several files at once. References with the same DOI are updated, not duplicated.
+Then in PY-Surf: **Import BibTeX/RIS…** References go into the **active workspace**.
+
+**Back to Mendeley (or Zotero/EndNote):** References window (⇧⌘R) → export **BibTeX** or **RIS** → in Mendeley click **+Add references → Import**. There's no automatic sync yet, and the Mendeley Cite add-in for Word only reads your Mendeley library; if you write with Mendeley Cite, export your references from PY-Surf to Mendeley first.
+
+ You can choose several files at once. References with the same DOI are updated, not duplicated.
 
 ### Back up and restore
 
@@ -538,5 +554,11 @@ Your feedback helps a lot, especially reports of **journal sites that aren't det
 
 - **Help → Report a Problem / Suggestion…** opens GitHub Issues: **https://github.com/periyad1/PY-Surf/issues**
 - Include: your PY-Surf version (**Settings → General**), macOS version, the address of the problem page, what you expected, and what happened. A screenshot helps a lot (⇧⌘4).
+
+### Supporting development
+
+PY-Surf is free and ad-free. If it helps you, you can contribute via **QRIS** (Indonesian bank and e-wallet apps): open **PY-Surf → About PY-Surf** (or **Help → Support PY-Surf Development…**) and scan the QR code. Any amount.
+
+<p align="center"><img src="assets/donasi-qr.png" width="200" alt="PY-Surf contribution QRIS"></p>
 
 Thank you for using PY-Surf. Happy researching! 🎓

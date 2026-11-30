@@ -54,6 +54,12 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Berjalan di App Sandbox; tab yang crash dimuat ulang tanpa menutup aplikasi
 - Data riset tersimpan di Mac; yang dikirim hanya nomor DOI: ke doi.org untuk sitasi, ke OpenAlex & Crossref untuk cek versi gratis/retraksi (bisa dimatikan)
 
+### Dukung Pengembangan
+
+PY-Surf gratis dan tanpa iklan. Jika bermanfaat, Anda bisa berkontribusi lewat **QRIS** (DANA, GoPay, OVO, ShopeePay, m-banking), nominal bebas. QR yang sama ada di menu **PY-Surf → Tentang PY-Surf**.
+
+<p align="center"><img src="assets/donasi-qr.png" width="220" alt="QRIS kontribusi PY-Surf"></p>
+
 Rencana lengkap ada di [ROADMAP.md](ROADMAP.md), perubahan tiap versi di [CATATAN-RILIS.md](CATATAN-RILIS.md).
 
 ### Kebutuhan Sistem
@@ -149,6 +155,12 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - Warning page for invalid certificates, with no way to bypass it
 - Runs in the App Sandbox; a crashed tab reloads without closing the app
 - Research data stays on your Mac; only DOIs are sent: to doi.org for citations, to OpenAlex & Crossref for free-version/retraction checks (can be turned off)
+
+### Support development
+
+PY-Surf is free and ad-free. If it helps you, you can contribute via **QRIS** (Indonesian bank and e-wallet apps), any amount. The same QR is in **PY-Surf → About PY-Surf**.
+
+<p align="center"><img src="assets/donasi-qr.png" width="220" alt="PY-Surf contribution QRIS"></p>
 
 See [ROADMAP.md](ROADMAP.md) for the plan and [CATATAN-RILIS.md](CATATAN-RILIS.md) for release notes (in Indonesian).
 

@@ -3,6 +3,9 @@
 #   ./release.sh --simpan "catatan"   → catat di CATATAN-RILIS.md ("Belum dirilis"), commit & push kode saja
 #   ./release.sh ["catatan tambahan"] → build universal + DMG → commit & push → GitHub Release
 #                                       berisi semua catatan "Belum dirilis"
+#   ./release.sh --timpa              → TIMPA rilis versi yang sama (tanpa menaikkan versi):
+#                                       build ulang DMG, commit & push, tag dipindah ke commit terbaru,
+#                                       DMG di GitHub Release diganti, catatan rilis diperbarui
 # Pengguna PY-Surf (0.2.0+) akan melihat banner "PY-Surf <versi> tersedia" paling lambat dalam sehari.
 #
 # Sebelum rilis baru: naikkan versi di Support/Info.plist
@@ -34,6 +37,64 @@ if [[ "${1:-}" == "--simpan" ]]; then
     echo "✔ Disimpan ke GitHub (belum dirilis). Catatan yang menunggu rilis:"
     pending
     echo "  Rilis semuanya nanti dengan: ./release.sh"
+    exit 0
+fi
+
+# Catatan satu versi: baris "- …" di bawah judul "## <versi>".
+version_notes() { awk -v v="## $1" 'index($0, v)==1{f=1;next} /^## /{f=0} f' "$LOG" | sed -e '/./,$!d'; }
+
+# ---- Mode timpa: ganti rilis versi yang sama ----
+if [[ "${1:-}" == "--timpa" ]]; then
+    TAG="v$VERSION"
+    DMG="build/${APP_NAME}-${VERSION}.dmg"
+    command -v gh >/dev/null || { echo "✖ GitHub CLI belum terpasang: brew install gh"; exit 1; }
+    gh auth status >/dev/null 2>&1 || { echo "✖ Belum login GitHub: gh auth login"; exit 1; }
+    gh release view "$TAG" >/dev/null 2>&1 || { echo "✖ Rilis ${TAG} belum ada. Pakai ./release.sh biasa."; exit 1; }
+
+    # Catatan "Belum dirilis" (jika ada) dipindah ke bagian versi ini.
+    PEND="$(pending)"
+    if [[ -n "$PEND" ]]; then
+        awk -v v="## $VERSION" -v add="$PEND" '
+            /^## Belum dirilis/ {print; print ""; skip=1; next}
+            skip && /^- / {next}
+            skip && /^$/ {next}
+            {skip=0}
+            index($0, v)==1 {print; inv=1; next}
+            inv && /^## / {print add; print ""; inv=0}
+            {print}
+            END {if (inv) print add}' "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+    fi
+
+    echo "▶ Build ulang ${APP_NAME} ${VERSION}…"
+    ./build.sh --dmg
+    [[ -f "$DMG" ]] || { echo "✖ ${DMG} tidak ditemukan"; exit 1; }
+    SIG="$(codesign -dvv "build/${APP_NAME}.app" 2>&1 || true)"
+    if [[ "${SIG}" != *"Authority=PY-Sys Local"* ]]; then
+        echo "✖ build/${APP_NAME}.app tidak ditandatangani sertifikat \"PY-Sys Local\"."; exit 1
+    fi
+
+    git add -A
+    git commit -qm "${APP_NAME} $VERSION (diperbarui)" || echo "  (tidak ada perubahan kode untuk di-commit)"
+    git push -q
+    echo "▶ Memindahkan tag ${TAG} ke commit terbaru…"
+    git tag -f "$TAG" >/dev/null
+    git push -q -f origin "refs/tags/$TAG"
+
+    SHA="$(shasum -a 256 "$DMG" | awk '{print $1}')"
+    NOTES="$(version_notes "$VERSION")"
+    FULL_NOTES="${NOTES}
+
+---
+**Cara pasang:** buka DMG, seret PY-Surf ke Applications. Cara membuka pertama kali (macOS 14 dan 15+): lihat [Panduan bagian 3.2](https://github.com/periyad1/PY-Surf/blob/main/PANDUAN.md#32-membuka-pertama-kali-penting).
+
+**SHA-256** \`${APP_NAME}-${VERSION}.dmg\`: \`${SHA}\`
+Cek keaslian setelah mengunduh: \`shasum -a 256 ~/Downloads/${APP_NAME}-${VERSION}.dmg\` (hasilnya harus sama persis)."
+    echo "▶ Mengganti DMG dan catatan di GitHub Release ${TAG}…"
+    gh release upload "$TAG" "$DMG" --clobber
+    gh release edit "$TAG" --notes "$FULL_NOTES"
+    REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+    echo "✔ Rilis ${TAG} ditimpa: https://github.com/${REPO}/releases/tag/$TAG"
+    echo "  Catatan: pengguna yang sudah memasang ${VERSION} tidak mendapat notifikasi pembaruan (versinya sama)."
     exit 0
 fi
 
@@ -89,7 +150,7 @@ SHA="$(shasum -a 256 "$DMG" | awk '{print $1}')"
 FULL_NOTES="${NOTES}
 
 ---
-**Cara pasang:** buka DMG, seret PY-Surf ke Applications. Saat pertama dibuka, klik kanan PY-Surf → Open.
+**Cara pasang:** buka DMG, seret PY-Surf ke Applications. Cara membuka pertama kali (macOS 14 dan 15+): lihat [Panduan bagian 3.2](https://github.com/periyad1/PY-Surf/blob/main/PANDUAN.md#32-membuka-pertama-kali-penting).
 
 **SHA-256** \`${APP_NAME}-${VERSION}.dmg\`: \`${SHA}\`
 Cek keaslian setelah mengunduh: \`shasum -a 256 ~/Downloads/${APP_NAME}-${VERSION}.dmg\` (hasilnya harus sama persis)."

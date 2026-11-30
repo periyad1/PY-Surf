@@ -72,6 +72,19 @@ final class BrowserWebView: WKWebView {
             }
         }
 
+        // "… Sebagai…": selalu tanyakan lokasi untuk unduhan ini.
+        for (id, title, action) in [
+            (MenuID.downloadLink, tr("Unduh File Sebagai…", "Download Linked File As…"), #selector(downloadLinkedFileAs(_:))),
+            (MenuID.downloadImage, tr("Unduh Gambar Sebagai…", "Download Image As…"), #selector(downloadImageAs(_:))),
+        ] {
+            guard let index = menu.items.firstIndex(where: { $0.identifier?.rawValue == id }) else { continue }
+            let original = menu.items[index]
+            let asItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            asItem.target = self
+            asItem.representedObject = original.representedObject
+            menu.insertItem(asItem, at: index + 1)
+        }
+
         addHighlightMenu(to: menu)
     }
 
@@ -132,6 +145,16 @@ final class BrowserWebView: WKWebView {
     }
 
     @objc private func downloadImage(_ sender: NSMenuItem) {
+        resolveAndDownload(.image, fallback: sender.representedObject as? NSMenuItem)
+    }
+
+    @objc private func downloadLinkedFileAs(_ sender: NSMenuItem) {
+        tab?.manager?.services.downloads.askForNextDownload()
+        resolveAndDownload(.link, fallback: sender.representedObject as? NSMenuItem)
+    }
+
+    @objc private func downloadImageAs(_ sender: NSMenuItem) {
+        tab?.manager?.services.downloads.askForNextDownload()
         resolveAndDownload(.image, fallback: sender.representedObject as? NSMenuItem)
     }
 

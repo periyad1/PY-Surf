@@ -70,6 +70,12 @@ struct PYSurfApp: App {
         .windowResizability(.contentSize)
         .defaultPosition(.center)
 
+        Window(tr("Tentang PY-Surf", "About PY-Surf"), id: WindowID.about) {
+            AboutView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+
         Settings {
             SettingsView()
         }
@@ -84,4 +90,5 @@ enum WindowID {
     static let references = "references"
     static let bookmarks = "bookmarks"
     static let welcome = "welcome"
+    static let about = "about"
 }

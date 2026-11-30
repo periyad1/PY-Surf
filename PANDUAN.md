@@ -160,6 +160,18 @@ Layar sambutan bisa dibuka lagi kapan saja: menu **Bantuan → Tampilkan Sambuta
 
 Menampilkan nama workspace, **kotak pencarian** (ketik alamat, kata kunci, atau DOI lalu Enter), **bookmark** (bisa difilter per kategori), dan **situs yang terakhir dikunjungi**. Arahkan kursor ke sebuah situs lalu klik **✕** untuk menghapusnya dari daftar, atau klik **Hapus Semua**. Riwayat lengkap (⌘Y) tetap tersimpan; situs yang dihapus muncul lagi bila dikunjungi kembali.
 
+### Lokasi unduhan
+
+Secara bawaan, file langsung tersimpan di folder **Downloads**. Ubah di **Pengaturan (⌘,) → Umum → Lokasi unduhan**, atau langsung dari panel Unduhan (tombol ⬇︎ → **Simpan ke:**):
+
+- **Simpan langsung ke folder Downloads** (bawaan).
+- **Tanyakan lokasi setiap kali**: muncul dialog *Simpan Sebagai…* untuk memilih folder dan nama file sebelum unduhan dimulai. Klik **Batal** untuk membatalkan unduhan.
+- **Simpan langsung ke folder pilihan**: pilih sekali folder mana pun (misalnya `Dokumen/Bahan Kuliah`), lalu semua unduhan masuk ke sana.
+
+Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan → **Unduh File Sebagai…** atau **Unduh Gambar Sebagai…**.
+
+> PDF jurnal yang disimpan lewat **Simpan PDF ke Proyek** tetap masuk ke folder pustaka PDF (bagian 9), bukan ke lokasi unduhan.
+
 ### Bookmark dan kategori
 
 **Manfaat:** bookmark tidak menumpuk dalam satu daftar panjang. Kelompokkan, misalnya: *Jurnal*, *Basis Data* (Scopus, SINTA, Garuda), *Kampus* (SIAKAD, perpustakaan), *Alat Menulis* (Overleaf, Grammarly).
@@ -182,7 +194,7 @@ Menampilkan nama workspace, **kotak pencarian** (ketik alamat, kata kunci, atau 
 |---|---|
 | Bookmark | ☆ di address bar (pilih kategori) atau **⌘D**; kelola di **⌥⌘B** |
 | Riwayat | **⌘Y** (bisa dicari dan dihapus) |
-| Unduhan | Tombol ⬇︎ di toolbar; riwayat unduhan **⌥⌘L** |
+| Unduhan | Tombol ⬇︎ di toolbar; riwayat unduhan **⌥⌘L**; lokasi simpan bisa diatur (lihat di bawah) |
 | Cari di halaman | **⌘F**, lalu **⌘G** / **⇧⌘G** |
 | Zoom (diingat per situs) | **⌘+**, **⌘−**, **⌘0** |
 | Cetak / simpan sebagai PDF | **⌘P** |
@@ -401,12 +413,16 @@ Lalu di PY-Surf: **Impor File HTML…** → pilih file tersebut. Bookmark yang s
 
 Ekspor dulu ke **BibTeX (.bib)** atau **RIS (.ris)**:
 - **Zotero:** klik kanan koleksi → **Ekspor Koleksi…** → format **BibTeX** atau **RIS**
-- **Mendeley:** pilih referensi → menu **File → Export** → BibTeX/RIS
+- **Mendeley Reference Manager:** pilih referensi (⌘A untuk semua) → tombol **Export** di panel kanan → **BibTeX** atau **RIS**. Gunakan aplikasi desktop Mendeley untuk mengekspor seluruh pustaka sekaligus; versi web hanya bisa mengekspor referensi atau koleksi yang dipilih. PDF tidak ikut terekspor; simpan ulang lewat **Simpan PDF ke Proyek**.
 - **EndNote:** **File → Export** → gaya keluaran **RefMan (RIS)**
 - **Scopus / Web of Science:** pilih artikel → **Export** → RIS atau BibTeX
 - **Google Scholar:** klik **❞ Kutip** di bawah hasil → **BibTeX** atau **RefMan**, lalu simpan halamannya sebagai file
 
-Lalu di PY-Surf: **Impor BibTeX/RIS…** Referensi masuk ke **workspace yang sedang aktif**. Bisa memilih beberapa file sekaligus. Referensi dengan DOI yang sama diperbarui, tidak digandakan.
+Lalu di PY-Surf: **Impor BibTeX/RIS…** Referensi masuk ke **workspace yang sedang aktif**.
+
+**Kembali ke Mendeley (atau Zotero/EndNote):** jendela Referensi (⇧⌘R) → ekspor **BibTeX** atau **RIS** → di Mendeley klik **+Add references → Import**. Belum ada sinkronisasi otomatis, dan plugin Mendeley Cite di Word hanya membaca pustaka Mendeley; jadi bila menulis dengan Mendeley Cite, ekspor dulu referensi dari PY-Surf ke Mendeley.
+
+ Bisa memilih beberapa file sekaligus. Referensi dengan DOI yang sama diperbarui, tidak digandakan.
 
 ### Cadangkan dan pulihkan
 
@@ -538,5 +554,11 @@ Masukan Anda sangat membantu, terutama laporan **situs jurnal yang tidak terdete
 
 - Menu **Bantuan → Laporkan Masalah / Usulan…** membuka halaman GitHub Issues: **https://github.com/periyad1/PY-Surf/issues**
 - Sertakan: versi PY-Surf (**Pengaturan → Umum**), versi macOS, alamat halaman yang bermasalah, apa yang Anda harapkan, dan apa yang terjadi. Tangkapan layar sangat membantu (⇧⌘4).
+
+### Mendukung pengembangan
+
+PY-Surf gratis dan tanpa iklan. Jika bermanfaat, Anda bisa berkontribusi lewat **QRIS**: buka menu **PY-Surf → Tentang PY-Surf** (atau **Bantuan → Dukung Pengembangan PY-Surf…**), lalu pindai QR-nya dengan aplikasi bank atau e-wallet (DANA, GoPay, OVO, ShopeePay, m-banking). Nominal bebas.
+
+<p align="center"><img src="assets/donasi-qr.png" width="200" alt="QRIS kontribusi PY-Surf"></p>
 
 Terima kasih telah menggunakan PY-Surf. Selamat meneliti! 🎓

@@ -69,6 +69,8 @@ private struct GeneralSettings: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
+            DownloadLocationSettings(downloads: services.downloads)
+
             Toggle(tr("Periksa pembaruan otomatis", "Check for updates automatically"), isOn: Binding(
                 get: { Updater.shared.autoCheck },
                 set: { Updater.shared.autoCheck = $0 }
@@ -280,5 +282,43 @@ private struct DataSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+// MARK: - Lokasi unduhan (dipakai di Pengaturan dan panel Unduhan)
+
+struct DownloadLocationSettings: View {
+    @Bindable var downloads: DownloadManager
+
+    var body: some View {
+        Picker(tr("Lokasi unduhan", "Download location"), selection: Binding(
+            get: { downloads.saveMode },
+            set: { mode in
+                if mode == .folder, downloads.customFolder == nil {
+                    downloads.chooseCustomFolder()   // belum ada folder: pilih dulu
+                } else {
+                    downloads.saveMode = mode
+                }
+            }
+        )) {
+            ForEach(DownloadManager.SaveMode.allCases) { mode in
+                Text(mode.title).tag(mode)
+            }
+        }
+        if downloads.saveMode == .folder {
+            LabeledContent(tr("Folder", "Folder")) {
+                HStack {
+                    Text(downloads.customFolder?.path ?? "–")
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .foregroundStyle(.secondary)
+                    Button(tr("Ganti…", "Change…")) { downloads.chooseCustomFolder() }
+                }
+            }
+        }
+        Text(tr("Klik kanan → \"Unduh … Sebagai…\" selalu menanyakan lokasi, apa pun pilihan di atas.",
+                "Right-click → \"Download … As…\" always asks where to save, whatever you choose above."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }

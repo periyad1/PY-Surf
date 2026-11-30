@@ -16,6 +16,9 @@
 - Halaman Tab Baru: kotak pencarian bisa langsung diketik (alamat, kata kunci, atau DOI); tombol ✕ per situs dan Hapus Semua di Terakhir Dikunjungi (riwayat tetap utuh)
 - Kategori bookmark: pilih kategori saat menekan ☆, jendela Kelola Bookmark (⌥⌘B) untuk membuat, mengganti nama, mengurutkan, dan menghapus kategori serta memindahkan bookmark (bisa diseret); menu Bookmark per kategori; filter kategori di halaman Tab Baru; folder dari Safari/Chrome/Firefox ikut menjadi kategori saat impor
 - Menu Bantuan: Panduan (⌘?), Tampilkan Sambutan, Laporkan Masalah
+- Jendela Tentang PY-Surf: versi, tautan, dan QR kontribusi (QRIS) untuk mendukung pengembangan
+- Lokasi unduhan bisa dipilih: langsung ke Downloads, tanyakan setiap kali (Simpan Sebagai…), atau ke folder pilihan; atur di Pengaturan → Umum atau panel Unduhan; klik kanan → Unduh File/Gambar Sebagai… untuk sesekali
+- Panduan: langkah ekspor/impor Mendeley Reference Manager diperbarui
 - README: cara membuka PY-Surf pertama kali di macOS 14 dan macOS 15+ tanpa Developer ID
 
 - Versi gratis (Open Access): di halaman artikel berbayar muncul lencana hijau "PDF Gratis"/"Versi Gratis" bila ada versi legal di repositori, arXiv, atau situs penerbit; klik untuk membukanya di tab baru

@@ -30,6 +30,10 @@ struct BrowserCommands: Commands {
 
     var body: some Commands {
         // MARK: Menu aplikasi
+        CommandGroup(replacing: .appInfo) {
+            Button(tr("Tentang PY-Surf", "About PY-Surf")) { openWindow(id: WindowID.about) }
+        }
+
         CommandGroup(after: .appInfo) {
             Button(tr("Periksa Pembaruan…", "Check for Updates…")) {
                 Task { await Updater.shared.checkFromMenu() }
@@ -97,6 +101,10 @@ struct BrowserCommands: Commands {
             Button(tr("Laporkan Masalah / Usulan…", "Report a Problem / Suggestion…")) {
                 openWindow(id: WindowID.main)
                 services.mainManager.openOrSelect(WelcomeGuide.issuesURL)
+            }
+
+            Button(tr("Dukung Pengembangan PY-Surf…", "Support PY-Surf Development…")) {
+                openWindow(id: WindowID.about)
             }
 
             Button(tr("PY-Surf di GitHub", "PY-Surf on GitHub")) {

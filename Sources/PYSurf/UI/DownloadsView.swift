@@ -25,6 +25,38 @@ struct DownloadsView: View {
             }
             .padding(12)
 
+            // Lokasi penyimpanan, bisa diganti langsung dari sini.
+            HStack(spacing: 6) {
+                Image(systemName: "folder")
+                    .foregroundStyle(.secondary)
+                Text(tr("Simpan ke:", "Save to:"))
+                    .foregroundStyle(.secondary)
+                Menu(downloads.destinationDescription) {
+                    ForEach(DownloadManager.SaveMode.allCases) { mode in
+                        Button {
+                            if mode == .folder, downloads.customFolder == nil {
+                                downloads.chooseCustomFolder()
+                            } else {
+                                downloads.saveMode = mode
+                            }
+                        } label: {
+                            if downloads.saveMode == mode {
+                                Label(mode.title, systemImage: "checkmark")
+                            } else {
+                                Text(mode.title)
+                            }
+                        }
+                    }
+                    Divider()
+                    Button(tr("Pilih Folder Lain…", "Choose Another Folder…")) { downloads.chooseCustomFolder() }
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+            }
+            .font(.caption)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
+
             Divider()
 
             if downloads.items.isEmpty {
