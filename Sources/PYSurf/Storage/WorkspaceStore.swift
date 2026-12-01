@@ -215,9 +215,9 @@ final class WorkspaceStore {
     func move(_ tab: BrowserTab, from source: TabManager, to targetID: UUID) {
         guard let url = tab.displayURL, targetID != source.workspaceID else { return }
         let target = manager(for: targetID, loadSelected: targetID == activeID)
-        target.appendSuspendedTab(url: url, title: tab.title)
+        target.appendSuspendedTab(url: url, title: tab.title, pinned: tab.isPinned)
         target.saveSession()
-        source.close(tab)
+        source.close(tab, force: true)
     }
 
     // MARK: - Simpan

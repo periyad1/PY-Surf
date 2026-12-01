@@ -155,6 +155,14 @@ Layar sambutan bisa dibuka lagi kapan saja: menu **Bantuan → Tampilkan Sambuta
 - Tab aktif ditandai dengan **warna workspace** dan judul tebal.
 - Ikon 🌙 di tab artinya tab sedang **tidur** untuk menghemat RAM; dimuat lagi saat diklik.
 - Klik kanan tab: tutup, tidurkan, atau pindahkan ke workspace lain.
+- **Sematkan tab** (klik kanan tab → **Sematkan Tab**, atau menu **File → Sematkan Tab**) untuk situs yang selalu dipakai di workspace itu, misalnya Google Scholar, Overleaf, atau SIAKAD. Tab tersemat:
+  - tampil ringkas (ikon dengan tanda 📌) di paling kiri baris tab;
+  - **tidak bisa ditutup**, baik dengan ✕, ⌘W, maupun oleh situsnya sendiri;
+  - **tetap tersimpan di workspace**, juga setelah PY-Surf ditutup dan dibuka lagi;
+  - ikut pindah dengan status tersemat bila dipindahkan ke workspace lain;
+  - tetap boleh "tidur" untuk menghemat RAM, lalu dimuat lagi saat diklik.
+
+  Untuk menutupnya: klik kanan → **Lepas Sematan Tab**, lalu tutup seperti biasa.
 
 ### Halaman Tab Baru
 

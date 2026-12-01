@@ -13,6 +13,8 @@ struct Session: Codable {
     var selectedIndex: Int
     /// Judul tab (sejak 0.3.0), agar tab yang belum dimuat tetap berjudul.
     var titles: [String]?
+    /// Tab yang disematkan (sejak 1.0); tetap ada sampai sematannya dilepas.
+    var pinned: [Bool]?
 }
 
 enum SessionStore {

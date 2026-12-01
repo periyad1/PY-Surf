@@ -2,6 +2,10 @@
 
 ## Belum dirilis
 
+## 1.0.1 — 2026-12-01
+
+- Sematkan tab (klik kanan tab → Sematkan Tab, atau File → Sematkan Tab): tab tampil ringkas di paling kiri, tidak bisa ditutup (✕, ⌘W, atau oleh situsnya) sampai dilepas, dan tetap tersimpan di workspace setelah PY-Surf dibuka lagi
+
 ## 1.0.0 — 2026-11-30
 
 **PY-Surf 1.0: siap dipakai dan dibagikan.** Panduan lengkap: [PANDUAN.md](PANDUAN.md) · [GUIDE.md](GUIDE.md)

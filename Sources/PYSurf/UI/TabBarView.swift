@@ -20,6 +20,13 @@ struct TabBarView: View {
         return manager.services.workspaces.workspace(for: manager)?.color ?? .accentColor
     }
 
+    /// Jarak setelah tab tersemat terakhir, sebagai pemisah dari tab biasa.
+    private func gap(after tab: BrowserTab) -> CGFloat {
+        guard tab.isPinned, manager.tabs.count > manager.pinnedCount else { return 0 }
+        let lastPinned = manager.tabs.last { $0.isPinned }
+        return lastPinned?.id == tab.id ? 8 : 0
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             if manager.isPrivate {
@@ -44,8 +51,17 @@ struct TabBarView: View {
                             onSelect: { manager.select(tab) },
                             onClose: { manager.close(tab) }
                         )
+                        // Jarak kecil antara kelompok tab tersemat dan tab biasa.
+                        .padding(.trailing, gap(after: tab))
                         .contextMenu {
+                            if !manager.isPrivate {
+                                Button(tab.isPinned ? tr("Lepas Sematan Tab", "Unpin Tab") : tr("Sematkan Tab", "Pin Tab")) {
+                                    manager.togglePin(tab)
+                                }
+                                Divider()
+                            }
                             Button(tr("Tutup Tab", "Close Tab")) { manager.close(tab) }
+                                .disabled(tab.isPinned)
                             Button(tr("Tidurkan Tab", "Put Tab to Sleep")) {
                                 Task { await tab.suspendIfIdle() }
                             }
@@ -96,6 +112,55 @@ private struct TabItemView: View {
     @State private var isHovering = false
 
     var body: some View {
+        if tab.isPinned {
+            pinnedBody
+        } else {
+            regularBody
+        }
+    }
+
+    /// Tab tersemat: ringkas, hanya ikon + tanda pin, tanpa tombol tutup.
+    private var pinnedBody: some View {
+        Button(action: onSelect) {
+            ZStack(alignment: .topTrailing) {
+                Group {
+                    if tab.isLoading {
+                        ProgressView().controlSize(.mini)
+                    } else if tab.isSuspended {
+                        Image(systemName: "moon.zzz")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Image(systemName: tab.isPDF ? "doc.richtext" : "globe")
+                            .foregroundStyle(isSelected ? accent : .secondary)
+                    }
+                }
+                .frame(width: 44, height: 30)
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 8, weight: .bold))
+                    .rotationEffect(.degrees(45))
+                    .foregroundStyle(isSelected ? accent : .secondary)
+                    .padding(.top, 3)
+                    .padding(.trailing, 5)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .frame(width: 44, height: 30)
+        .background { background }
+        .overlay(alignment: .bottom) {
+            if isSelected {
+                Capsule().fill(accent).frame(height: 3).padding(.horizontal, 6)
+            }
+        }
+        .onHover { isHovering = $0 }
+        .help((tab.title.isEmpty ? tr("Tab tersemat", "Pinned tab") : tab.title)
+              + tr(" · Disematkan (klik kanan → Lepas Sematan untuk menutup)", " · Pinned (right-click → Unpin to close)"))
+        .accessibilityLabel(tr("Tab tersemat: ", "Pinned tab: ") + tab.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var regularBody: some View {
         HStack(spacing: 6) {
             Button(action: onSelect) {
                 HStack(spacing: 6) {

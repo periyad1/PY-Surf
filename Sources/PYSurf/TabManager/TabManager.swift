@@ -7,6 +7,7 @@
 //  tidak aktif, dan (untuk jendela utama) menyimpan sesi.
 //
 
+import AppKit
 import Foundation
 import Observation
 import WebKit
@@ -112,15 +113,20 @@ final class TabManager {
         defer { isRestoring = false }
         if mode == .standard, let session = SessionStore.load(workspace: workspaceID), !session.urls.isEmpty {
             let selectedIndex = min(max(session.selectedIndex, 0), session.urls.count - 1)
+            var selected: BrowserTab?
             for (index, url) in session.urls.enumerated() {
                 let tab = makeTab()
+                tab.isPinned = session.pinned?[safe: index] ?? false
+                if index == selectedIndex { selected = tab }
                 if index == selectedIndex && loadSelected {
                     tab.load(url)
                 } else {
                     tab.prepareSuspended(url: url, title: session.titles?[safe: index])
                 }
             }
-            selectedID = tabs[selectedIndex].id
+            // Tab yang disematkan selalu di depan.
+            tabs = tabs.filter(\.isPinned) + tabs.filter { !$0.isPinned }
+            selectedID = (selected ?? tabs[0]).id
         } else if loadSelected {
             newTab(url: URLResolver.homeURL)
         } else {
@@ -131,20 +137,44 @@ final class TabManager {
     }
 
     /// Tambah tab "tidur" (mis. dipindahkan dari workspace lain); dimuat saat dibuka.
-    func appendSuspendedTab(url: URL, title: String) {
+    func appendSuspendedTab(url: URL, title: String, pinned: Bool = false) {
         let tab = makeTab()
         tab.prepareSuspended(url: url, title: title)
+        if pinned {
+            tab.isPinned = true
+            tabs.removeAll { $0.id == tab.id }
+            tabs.insert(tab, at: pinnedCount)
+        }
     }
 
     func saveSession() {
         guard mode == .standard else { return }
-        let saved = tabs.compactMap { tab -> (URL, String)? in
+        let saved = tabs.compactMap { tab -> (url: URL, title: String, pinned: Bool, id: UUID)? in
             guard let url = tab.displayURL, url.scheme == "http" || url.scheme == "https" else { return nil }
-            return (url, tab.title)
+            return (url: url, title: tab.title, pinned: tab.isPinned, id: tab.id)
         }
-        let selectedURL = selectedTab?.displayURL
-        let selected = saved.firstIndex { $0.0 == selectedURL } ?? 0
-        SessionStore.save(Session(urls: saved.map(\.0), selectedIndex: selected, titles: saved.map(\.1)), workspace: workspaceID)
+        let selected = saved.firstIndex { $0.id == selectedID } ?? 0
+        SessionStore.save(Session(urls: saved.map { $0.url }, selectedIndex: selected,
+                                  titles: saved.map { $0.title }, pinned: saved.map { $0.pinned }),
+                          workspace: workspaceID)
+    }
+
+    // MARK: - Tab yang disematkan
+
+    var pinnedCount: Int { tabs.filter(\.isPinned).count }
+
+    /// Sematkan / lepas sematan. Tab yang disematkan dipindah ke kelompok paling kiri.
+    func togglePin(_ tab: BrowserTab) {
+        guard mode == .standard, let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        tabs.remove(at: index)
+        tab.isPinned.toggle()
+        // Disematkan: di akhir kelompok tersemat. Dilepas: tepat setelah kelompok tersemat.
+        tabs.insert(tab, at: pinnedCount)
+        saveSession()
+    }
+
+    func togglePinSelectedTab() {
+        if let tab = selectedTab { togglePin(tab) }
     }
 
     // MARK: - Tab
@@ -175,8 +205,13 @@ final class TabManager {
         saveSession()
     }
 
-    func close(_ tab: BrowserTab) {
+    /// Tutup tab. Tab yang disematkan hanya ditutup bila `force` (mis. dipindah ke workspace lain).
+    func close(_ tab: BrowserTab, force: Bool = false) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        if tab.isPinned && !force {
+            NSSound.beep()   // lepas sematan dulu untuk menutupnya
+            return
+        }
 
         if let url = tab.displayURL { recentlyClosed.append(url) }
         tab.webView.stopLoading()

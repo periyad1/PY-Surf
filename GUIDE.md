@@ -155,6 +155,14 @@ You can reopen the welcome screen anytime: **Help → Show Welcome**.
 - The active tab is marked with the **workspace color** and a bold title.
 - A 🌙 icon on a tab means it's **asleep** to save RAM; it reloads when you click it.
 - Right-click a tab to close it, put it to sleep, or move it to another workspace.
+- **Pin a tab** (right-click the tab → **Pin Tab**, or **File → Pin Tab**) for sites you always use in that workspace, like Google Scholar, Overleaf, or your student portal. Pinned tabs:
+  - show compactly (an icon with a 📌 mark) at the far left of the tab bar;
+  - **can't be closed**, whether with ✕, ⌘W, or by the site itself;
+  - **stay saved in the workspace**, even after you quit and reopen PY-Surf;
+  - stay pinned if you move them to another workspace;
+  - can still go to sleep to save RAM, and reload when clicked.
+
+  To close one: right-click → **Unpin Tab**, then close it as usual.
 
 ### New Tab page
 

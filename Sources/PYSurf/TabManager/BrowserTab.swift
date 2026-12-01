@@ -29,6 +29,8 @@ final class BrowserTab: NSObject, Identifiable {
 
     /// Tab sedang "tidur": halamannya dilepas dari memori dan dimuat lagi saat dibuka.
     private(set) var isSuspended = false
+    /// Disematkan: tampil ringkas di kiri, tidak bisa ditutup, tersimpan di workspace sampai dilepas.
+    var isPinned = false
     /// Zoom halaman saat ini (1.0 = 100%).
     private(set) var zoom: Double = 1.0
     /// Data artikel ilmiah di halaman ini (nil jika bukan artikel / belum dibaca).
@@ -348,6 +350,8 @@ extension BrowserTab: WKUIDelegate {
     }
 
     func webViewDidClose(_ webView: WKWebView) {
+        // Halaman yang menutup dirinya sendiri (window.close) tidak boleh menghapus tab yang disematkan.
+        guard !isPinned else { return }
         manager?.close(self)
     }
 

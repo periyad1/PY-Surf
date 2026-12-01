@@ -126,6 +126,11 @@ struct BrowserCommands: Commands {
 
             Divider()
 
+            Button(manager.selectedTab?.isPinned == true ? tr("Lepas Sematan Tab", "Unpin Tab") : tr("Sematkan Tab", "Pin Tab")) {
+                manager.togglePinSelectedTab()
+            }
+            .disabled(manager.isPrivate || manager.selectedTab == nil)
+
             Button(tr("Tutup Tab", "Close Tab")) { manager.closeSelectedTab() }
                 .keyboardShortcut("w", modifiers: .command)
 
