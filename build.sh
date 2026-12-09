@@ -54,6 +54,7 @@ cp "build/$EXE-universal" "$APP/Contents/MacOS/$EXE"
 cp Support/Info.plist "$APP/Contents/Info.plist"
 cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Support/donasi-qr.png "$APP/Contents/Resources/donasi-qr.png"
+cp Support/Readability.js "$APP/Contents/Resources/Readability.js"
 
 # Entitlements (sandbox + jaringan) selalu dipasang, apa pun sertifikatnya.
 if [[ -n "${DEV_ID:-}" ]]; then

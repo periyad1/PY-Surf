@@ -143,7 +143,7 @@ You can reopen the welcome screen anytime: **Help → Show Welcome**.
 ### Address bar
 
 - Type an **address** (`nature.com`), **keywords** (`driver fatigue detection`), or **just a DOI** (`10.1109/5.771073`). A DOI opens directly through doi.org.
-- As you type, **suggestions** appear from open tabs, bookmarks, and history. Pick one with ↑/↓ and press Return.
+- As you type, **suggestions** appear from open tabs, bookmarks, and history, plus **online search suggestions** from your chosen search engine. Pick one with ↑/↓ and press Return. Online suggestions can be turned off in **Settings → General**, and are never used in private windows.
 - 🔒 means a secure (HTTPS) connection.
 - **Copy button (📄)**: copies the page address, and the icon briefly turns into ✓. **Click and hold** to copy the *title + address*, a *Markdown link*, or the *DOI link*. Shortcut: **⌃⌘C**.
 - **Paste button (📋)**: opens whatever is on the clipboard right away, whether it's an address, keywords, or a DOI. **Click and hold → Paste to Edit** if you want to change it first. Shortcut: **⌃⌘V**. Addresses split over two lines (common when copying from PDFs) are joined automatically.
@@ -151,7 +151,9 @@ You can reopen the welcome screen anytime: **Help → Show Welcome**.
 ### Tabs
 
 - **⌘T** new tab, **⌘W** close tab, **⇧⌘T** reopen the last closed tab.
-- **⌃Tab** / **⌃⇧Tab** go to the next/previous tab.
+- **⌃Tab** / **⌃⇧Tab** go to the next/previous tab. **⌘1** … **⌘8** jump to tabs 1–8, **⌘9** to the last tab.
+- **Drag** a tab left or right to reorder it. Pinned tabs can only be reordered among pinned tabs.
+- **Search Tabs (⇧⌘A)**: find an open tab (and references, notes, bookmarks) in one box.
 - The active tab is marked with the **workspace color** and a bold title.
 - A 🌙 icon on a tab means it's **asleep** to save RAM; it reloads when you click it.
 - Right-click a tab to close it, put it to sleep, or move it to another workspace.
@@ -180,6 +182,17 @@ To save somewhere else just once without changing the setting: right-click → *
 
 > Journal PDFs saved with **Save PDF to Project** still go to your PDF library folder (section 9), not the download location.
 
+### Reader
+
+**Why:** read long articles comfortably, without ads, menus, and pop-ups.
+
+- Click **📄** in the address bar, or press **⌥⌘R** (**View → Show Reader**).
+- Adjust the **text size** (A− / A+), **Serif/Sans** typeface, and **Light, Sepia, or Dark** theme. Your choices are remembered.
+- Clicking a link inside Reader opens it in the tab.
+- **Close** or press **esc** to return to the original page.
+- Not every page fits, e.g. a site's home page or a login page. If it can't, a short notice appears.
+- Highlights and citations still come from the original page.
+
 ### Bookmarks and categories
 
 **Why:** your bookmarks don't pile up in one long list. Group them, e.g. *Journals*, *Databases* (Scopus, Web of Science), *University* (student portal, library), *Writing Tools* (Overleaf, Grammarly).
@@ -205,7 +218,10 @@ To save somewhere else just once without changing the setting: right-click → *
 | Downloads | ⬇︎ button in the toolbar; download history **⌥⌘L**; choose where files are saved (see below) |
 | Find on page | **⌘F**, then **⌘G** / **⇧⌘G** |
 | Zoom (remembered per site) | **⌘+**, **⌘−**, **⌘0** |
-| Print / save as PDF | **⌘P** |
+| Save page as PDF (one long page, nothing cut off) | **⇧⌘S** or **File → Save Page as PDF…** |
+| Save page as a web archive (opens again offline) | **File → Save Page as Web Archive…** |
+| Print | **⌘P** |
+| Developer tools (Inspect Element) | Turn on in **Settings → General** |
 | Private window (no history saved) | **⇧⌘N** |
 | Right-click an image/link | Download image, download file, open in new tab |
 
@@ -230,7 +246,7 @@ To save somewhere else just once without changing the setting: right-click → *
 
 1. Open a journal article page (IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Wiley, Taylor & Francis, and others).
 2. A **❝** button appears in the address bar. Click it, or press **⇧⌘C**.
-3. Choose a style: **APA 7**, **IEEE**, **BibTeX**, or **RIS**.
+3. Choose a style: **APA 7**, **IEEE**, **Harvard**, **Chicago** (author-date), **Vancouver**, **MLA 9**, **BibTeX**, or **RIS**.
 4. Click **Copy** and paste into Word or Google Docs. **Italics** (journal name, volume) carry over.
 5. Click **Add to References** to keep it in the workspace's reference list.
 
@@ -396,6 +412,7 @@ PY-Surf is designed to stay light even with dozens of tabs open:
 | PDFs | Your chosen folder | Nowhere |
 | DOI (when creating a citation) | — | doi.org / Crossref |
 | DOI (free-version & retraction check) | 7-day cache on your Mac | OpenAlex and Crossref. **Can be turned off** |
+| Keywords typed in the address bar (search suggestions) | — | Your chosen search engine. **Can be turned off**; never in private windows, for addresses, or for DOIs |
 | Update check | — | GitHub (latest version number only) |
 
 - **Tracker & ad blocking** is on by default.
@@ -475,6 +492,7 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⌘? | This guide |
 | ⌘N | Main window |
 | ⇧⌘N | Private window |
+| ⇧⌘S | Save page as PDF |
 | ⌘P | Print |
 
 ### Tabs and navigation
@@ -485,6 +503,9 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⌘W | Close tab |
 | ⇧⌘T | Reopen closed tab |
 | ⌃Tab / ⌃⇧Tab | Next / previous tab |
+| ⌘1 … ⌘8 / ⌘9 | Tab 1 … 8 / last tab |
+| ⇧⌘A | Search tabs |
+| ⌥⌘R | Reader |
 | ⌘L | Go to the address bar |
 | ⌘[ / ⌘] | Back / forward |
 | ⌘R | Reload |

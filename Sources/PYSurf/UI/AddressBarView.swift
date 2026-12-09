@@ -87,6 +87,19 @@ struct AddressBarView: View {
                 ScholarlyBadges(tab: tab, manager: manager)
             }
 
+            if let tab, tab.displayURL != nil, !tab.isPDF {
+                Button {
+                    manager.toggleReader()
+                } label: {
+                    Image(systemName: "doc.plaintext")
+                        .foregroundStyle(manager.readerArticle != nil ? Color.accentColor : Color.secondary)
+                }
+                .buttonStyle(.borderless)
+                .focusable(false)
+                .help(tr("Mode Baca: teks artikel tanpa iklan dan menu (⌥⌘R)", "Reader: article text without ads and menus (⌥⌘R)"))
+                .accessibilityLabel(tr("Mode Baca", "Reader"))
+            }
+
             if let url = tab?.displayURL {
                 Button {
                     // Belum di-bookmark: tambahkan (ke kategori terakhir), lalu tampilkan pilihan judul & kategori.

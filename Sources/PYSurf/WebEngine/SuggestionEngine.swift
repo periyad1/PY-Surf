@@ -4,7 +4,8 @@
 //
 //  Saran address bar saat mengetik: tab yang sedang terbuka, bookmark,
 //  dan riwayat (diurutkan dari seberapa cocok, sering, dan baru dikunjungi).
-//  Semua dihitung di Mac ini; tidak ada ketikan yang dikirim ke internet.
+//  Semua dihitung di Mac ini. Saran pencarian online (OnlineSuggestions, di bawah) bisa
+//  dimatikan, dan tidak pernah dipakai di jendela private.
 //
 
 import Foundation
@@ -128,5 +129,50 @@ enum SuggestionEngine {
         if text.hasPrefix("www.") { text.removeFirst(4) }
         if text.hasSuffix("/") { text.removeLast() }
         return text
+    }
+}
+
+/// Saran pencarian online (1.1): kata kunci yang sedang diketik dikirim ke mesin pencari pilihan
+/// untuk mendapat usulan pencarian. Tidak dipakai di jendela private, untuk alamat, atau untuk DOI.
+enum OnlineSuggestions {
+    /// Alamat layanan saran (format OpenSearch: ["kueri", ["saran1", "saran2", …]]).
+    static func endpoint(for engine: SearchEngine, query: String) -> URL? {
+        var components: URLComponents?
+        switch engine {
+        case .duckduckgo:
+            components = URLComponents(string: "https://duckduckgo.com/ac/")
+            components?.queryItems = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "type", value: "list")]
+        case .google, .scholar:
+            components = URLComponents(string: "https://suggestqueries.google.com/complete/search")
+            components?.queryItems = [URLQueryItem(name: "client", value: "firefox"), URLQueryItem(name: "q", value: query)]
+        case .bing:
+            components = URLComponents(string: "https://api.bing.com/osjson.aspx")
+            components?.queryItems = [URLQueryItem(name: "query", value: query)]
+        }
+        return components?.url
+    }
+
+    /// Kueri yang tampak seperti alamat atau DOI tidak dikirim.
+    static func isSearchLike(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2, trimmed.count <= 120 else { return false }
+        if URLResolver.bareDOI(in: trimmed) != nil { return false }
+        let lower = trimmed.lowercased()
+        if lower.hasPrefix("http:") || lower.hasPrefix("https:") || lower.hasPrefix("file:") || lower.hasPrefix("doi:") { return false }
+        // Satu kata dengan titik (mis. "ieee.org") kemungkinan alamat.
+        if !trimmed.contains(" "), trimmed.contains("."), !trimmed.hasSuffix(".") { return false }
+        return true
+    }
+
+    static func fetch(_ query: String, engine: SearchEngine) async -> [String] {
+        guard let url = endpoint(for: engine, query: query) else { return [] }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 2.5
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [Any],
+              json.count > 1, let list = json[1] as? [String] else { return [] }
+        let lower = query.lowercased()
+        return list.filter { $0.lowercased() != lower }.prefix(4).map { $0 }
     }
 }

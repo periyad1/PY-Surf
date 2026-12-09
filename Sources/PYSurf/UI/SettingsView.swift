@@ -69,12 +69,24 @@ private struct GeneralSettings: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
+            Toggle(tr("Saran pencarian online saat mengetik", "Online search suggestions while typing"), isOn: $settings.searchSuggestions)
+            Text(tr("Kata kunci yang diketik dikirim ke mesin pencari di atas untuk mendapat usulan. Tidak pernah di jendela private, dan tidak untuk alamat atau DOI.",
+                    "Typed keywords are sent to the search engine above to get suggestions. Never in private windows, and never for addresses or DOIs."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
             DownloadLocationSettings(downloads: services.downloads)
 
             Toggle(tr("Periksa pembaruan otomatis", "Check for updates automatically"), isOn: Binding(
                 get: { Updater.shared.autoCheck },
                 set: { Updater.shared.autoCheck = $0 }
             ))
+
+            Toggle(tr("Alat pengembang (Periksa Elemen)", "Developer tools (Inspect Element)"), isOn: $settings.developerTools)
+            Text(tr("Menambahkan \"Periksa Elemen\" di menu klik kanan untuk melihat kode halaman. Biarkan mati bila tidak diperlukan.",
+                    "Adds \"Inspect Element\" to the right-click menu to view a page's code. Leave it off if you don't need it."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             LabeledContent(tr("Browser default", "Default browser")) {
                 Button(tr("Jadikan PY-Surf Browser Default…", "Make PY-Surf the Default Browser…")) {

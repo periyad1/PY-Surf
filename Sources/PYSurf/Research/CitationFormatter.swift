@@ -2,7 +2,7 @@
 //  CitationFormatter.swift
 //  PY-Surf
 //
-//  Menyusun sitasi APA 7, IEEE, BibTeX, dan RIS dari Reference.
+//  Menyusun sitasi APA 7, IEEE, Harvard, Chicago, Vancouver, MLA, BibTeX, dan RIS dari Reference.
 //  APA & IEEE menghasilkan teks biasa dan HTML (huruf miring untuk nama jurnal dll.),
 //  supaya saat ditempel ke Word format miringnya ikut.
 //
@@ -10,7 +10,7 @@
 import Foundation
 
 enum CitationStyle: String, CaseIterable, Identifiable, Codable {
-    case apa, ieee, bibtex, ris
+    case apa, ieee, harvard, chicago, vancouver, mla, bibtex, ris
 
     var id: String { rawValue }
 
@@ -18,13 +18,20 @@ enum CitationStyle: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .apa: return "APA 7"
         case .ieee: return "IEEE"
+        case .harvard: return "Harvard"
+        case .chicago: return "Chicago"
+        case .vancouver: return "Vancouver"
+        case .mla: return "MLA 9"
         case .bibtex: return "BibTeX"
         case .ris: return "RIS"
         }
     }
 
     /// Gaya untuk daftar pustaka berformat (bukan berkas ekspor).
-    var isFormatted: Bool { self == .apa || self == .ieee }
+    var isFormatted: Bool { self != .bibtex && self != .ris }
+
+    /// Daftar pustaka bernomor [1], [2], … (selain itu diurutkan abjad penulis).
+    var isNumbered: Bool { self == .ieee || self == .vancouver }
 }
 
 /// Potongan teks; italic = dicetak miring.
@@ -69,26 +76,30 @@ enum CitationFormatter {
         switch style {
         case .apa: return apa(ref)
         case .ieee: return ieee(ref)
+        case .harvard: return harvard(ref)
+        case .chicago: return chicago(ref)
+        case .vancouver: return vancouver(ref)
+        case .mla: return mla(ref)
         case .bibtex: return CitationText(segments: [.init(text: bibtex(ref), italic: false)])
         case .ris: return CitationText(segments: [.init(text: ris(ref), italic: false)])
         }
     }
 
-    /// Daftar pustaka: APA diurutkan abjad penulis, IEEE bernomor [1], [2], …
+    /// Daftar pustaka: IEEE & Vancouver bernomor; APA, Harvard, Chicago, MLA diurutkan abjad penulis.
     static func bibliography(_ refs: [Reference], style: CitationStyle) -> CitationText {
         var result = CitationText()
         switch style {
-        case .apa:
+        case .apa, .harvard, .chicago, .mla:
             let sorted = refs.sorted { sortKey($0) < sortKey($1) }
             for (index, ref) in sorted.enumerated() {
                 if index > 0 { result.add("\n\n") }
-                result.segments += apa(ref).segments
+                result.segments += format(ref, style: style).segments
             }
-        case .ieee:
+        case .ieee, .vancouver:
             for (index, ref) in refs.enumerated() {
                 if index > 0 { result.add("\n\n") }
-                result.add("[\(index + 1)] ")
-                result.segments += ieee(ref).segments
+                result.add(style == .ieee ? "[\(index + 1)] " : "\(index + 1). ")
+                result.segments += format(ref, style: style).segments
             }
         case .bibtex:
             result.add(refs.map(bibtex).joined(separator: "\n\n"))
@@ -304,16 +315,16 @@ enum CitationFormatter {
 
     // MARK: - Bantuan
 
-    private static func dashed(_ pages: String) -> String {
+    static func dashed(_ pages: String) -> String {
         pages.replacingOccurrences(of: "--", with: "–").replacingOccurrences(of: "-", with: "–")
     }
 
-    private static func endingWithPeriod(_ text: String) -> String {
+    static func endingWithPeriod(_ text: String) -> String {
         guard let last = text.last else { return text }
         return ".?!".contains(last) ? text : text + "."
     }
 
-    private static func trimmed(_ text: CitationText) -> CitationText {
+    static func trimmed(_ text: CitationText) -> CitationText {
         var copy = text
         while let last = copy.segments.last, last.text.trimmingCharacters(in: .whitespaces).isEmpty {
             copy.segments.removeLast()
@@ -325,7 +336,7 @@ enum CitationFormatter {
         return copy
     }
 
-    private static func englishMonth(_ month: Int) -> String {
+    static func englishMonth(_ month: Int) -> String {
         ["January", "February", "March", "April", "May", "June", "July",
          "August", "September", "October", "November", "December"][safe: month - 1] ?? ""
     }

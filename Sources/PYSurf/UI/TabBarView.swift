@@ -53,6 +53,14 @@ struct TabBarView: View {
                         )
                         // Jarak kecil antara kelompok tab tersemat dan tab biasa.
                         .padding(.trailing, gap(after: tab))
+                        // Seret tab untuk mengubah urutan.
+                        .draggable(tab.id.uuidString)
+                        .dropDestination(for: String.self) { ids, _ in
+                            guard let raw = ids.first, let id = UUID(uuidString: raw),
+                                  manager.tabs.contains(where: { $0.id == id }) else { return false }
+                            withAnimation(.easeOut(duration: 0.15)) { manager.moveTab(id: id, to: tab) }
+                            return true
+                        }
                         .contextMenu {
                             if !manager.isPrivate {
                                 Button(tab.isPinned ? tr("Lepas Sematan Tab", "Unpin Tab") : tr("Sematkan Tab", "Pin Tab")) {

@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** ✅ v1.0 dirilis, berikutnya 1.x · **Pembaruan terakhir:** 30 November 2026
+**Status:** ✅ v1.1 — berikutnya 1.2 · **Pembaruan terakhir:** 30 November 2026
 
 ---
 
@@ -149,11 +149,23 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Impor referensi dari Zotero/Mendeley/EndNote/Scopus (BibTeX, RIS) dan bookmark Safari/Chrome/Firefox
 - [x] Pengaturan, sambutan, cadangan/pemulihan, panduan lengkap (ID & EN)
 
+**1.1 — Kenyamanan & membaca**
+- [x] ⌘1–⌘9, seret tab untuk mengurutkan, Cari Tab (⇧⌘A)
+- [x] Gaya sitasi Harvard, Chicago, Vancouver, MLA 9
+- [x] Saran pencarian online (bisa dimatikan)
+- [x] Mode Baca
+- [x] Simpan halaman sebagai PDF / arsip web; alat pengembang
+
+**1.2 — Rencana**
+- [ ] Izin kamera/mikrofon per situs
+- [ ] Profil terpisah per workspace (login & cookie berbeda)
+- [ ] Impor riwayat dan tab terbuka dari Chrome/Edge/Brave/Firefox
+- [ ] Jejak sitasi (cited by, artikel terkait) dari OpenAlex
+- [ ] Split view
+- [ ] Jeda/lanjutkan unduhan
+
 **1.x — Berikutnya (tetap hemat RAM: data diambil hanya saat dibutuhkan)**
-- [ ] Jejak sitasi: jumlah "cited by", artikel yang mengutip, dan artikel terkait (OpenAlex)
 - [ ] Highlight di dalam PDF dan nomor halaman otomatis saat menyalin kutipan dari PDF
-- [ ] Split view: dua halaman berdampingan
-- [ ] Mode baca
 - [ ] Sinkronisasi antar-Mac lewat iCloud Drive
 - [ ] Uji dan perbaiki deteksi di situs jurnal utama berdasarkan laporan pengguna: IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Google Scholar, Garuda, SINTA
 

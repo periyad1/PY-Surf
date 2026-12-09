@@ -139,12 +139,26 @@ struct BrowserCommands: Commands {
         }
 
         CommandGroup(replacing: .printItem) {
+            Button(tr("Simpan Halaman sebagai PDF…", "Save Page as PDF…")) { manager.saveSelectedPage(as: .pdf) }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+            Button(tr("Simpan Halaman sebagai Arsip Web…", "Save Page as Web Archive…")) { manager.saveSelectedPage(as: .webArchive) }
+
+            Divider()
+
             Button(tr("Cetak…", "Print…")) { manager.printPage() }
                 .keyboardShortcut("p", modifiers: .command)
         }
 
         // MARK: Menu View — zoom
         CommandGroup(after: .toolbar) {
+            Button(manager.readerArticle != nil ? tr("Tutup Mode Baca", "Close Reader") : tr("Mode Baca", "Show Reader")) {
+                manager.toggleReader()
+            }
+            .keyboardShortcut("r", modifiers: [.command, .option])
+            .disabled(manager.selectedTab?.displayURL == nil)
+
+            Divider()
+
             Button(tr("Ukuran Asli", "Actual Size")) { manager.resetZoom() }
                 .keyboardShortcut("0", modifiers: .command)
 
@@ -247,6 +261,21 @@ struct BrowserCommands: Commands {
 
             Button(tr("Tab Sebelumnya", "Previous Tab")) { manager.selectPreviousTab() }
                 .keyboardShortcut(.tab, modifiers: [.control, .shift])
+
+            Menu(tr("Pilih Tab", "Select Tab")) {
+                ForEach(1...9, id: \.self) { n in
+                    Button(n == 9 ? tr("Tab Terakhir", "Last Tab") : tr("Tab \(n)", "Tab \(n)")) {
+                        manager.selectTab(number: n)
+                    }
+                    .keyboardShortcut(KeyEquivalent(Character(String(n))), modifiers: .command)
+                }
+            }
+
+            Button(tr("Cari Tab…", "Search Tabs…")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.isWorkspaceSearchVisible = true
+            }
+            .keyboardShortcut("a", modifiers: [.command, .shift])
         }
 
         // MARK: Menu Workspace

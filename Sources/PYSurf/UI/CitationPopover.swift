@@ -103,7 +103,7 @@ struct CitationPopover: View {
                 Text(item.title).tag(item)
             }
         }
-        .pickerStyle(.segmented)
+        .pickerStyle(.menu)
         .labelsHidden()
 
         ScrollView {

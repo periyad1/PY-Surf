@@ -38,6 +38,20 @@ struct BrowserWindowView: View {
                     if tab.displayURL == nil, !tab.isLoading {
                         StartPage(manager: manager)
                     }
+                    // Mode Baca menutupi halaman aslinya (tetap termuat di bawah).
+                    if let article = manager.readerArticle, article.pageURL == tab.displayURL {
+                        ReaderOverlay(manager: manager, article: article)
+                    }
+                    if manager.readerUnavailable {
+                        Label(tr("Halaman ini tidak bisa ditampilkan dalam Mode Baca", "This page can't be shown in Reader"),
+                              systemImage: "doc.plaintext")
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.regularMaterial, in: Capsule())
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .padding(.top, 16)
+                            .transition(.opacity)
+                    }
                 }
             } else {
                 Color(nsColor: .windowBackgroundColor)
@@ -57,6 +71,9 @@ struct BrowserWindowView: View {
                 manager.services.openMainWindow = { openWindow(id: WindowID.main) }
                 manager.services.openBookmarksWindow = { openWindow(id: WindowID.bookmarks) }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pySurfDeveloperToolsChanged)) { _ in
+            manager.applyDeveloperTools(manager.services.settings.developerTools)
         }
         .onChange(of: SettingsWindow.shared.requests) {
             openSettings()

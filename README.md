@@ -29,6 +29,8 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - **Salin dengan Sitasi** (⌥⇧⌘C): “kutipan” (Penulis et al., 2023) siap tempel, bisa dengan entri daftar pustaka
 - **Proxy perpustakaan kampus** (EZproxy): artikel berbayar dibuka lewat login kampus (⌥⌘P)
 - **Impor** bookmark Safari/Chrome/Firefox dan referensi Zotero/Mendeley (BibTeX/RIS); **cadangkan & pulihkan** semua data
+- **Mode Baca** (⌥⌘R): teks artikel bersih tanpa iklan, ukuran huruf & tema bisa diatur
+- **8 gaya sitasi**: APA 7, IEEE, Harvard, Chicago, Vancouver, MLA 9, BibTeX, RIS
 - **Cari di Workspace** (⇧⌘F): tab, referensi, catatan, highlight, bookmark, dan riwayat dalam satu kotak, di satu atau semua workspace
 
 **Menjelajah**
@@ -131,6 +133,8 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 - **Copy with Citation** (⌥⇧⌘C): “quote” (Author et al., 2023) ready to paste, optionally with the reference entry
 - **University library proxy** (EZproxy): open paywalled articles with your campus login (⌥⌘P)
 - **Import** Safari/Chrome/Firefox bookmarks and Zotero/Mendeley references (BibTeX/RIS); **back up & restore** all data
+- **Reader** (⌥⌘R): clean article text without ads, adjustable text size & theme
+- **8 citation styles**: APA 7, IEEE, Harvard, Chicago, Vancouver, MLA 9, BibTeX, RIS
 - **Search Workspace** (⇧⌘F): tabs, references, notes, highlights, bookmarks, and history in one box, in one or all workspaces
 
 **Browsing**
@@ -194,3 +198,9 @@ xcode-select --install              # once
 ---
 
 **Periyadi** — part of the **PY** app family.
+
+---
+
+### Komponen pihak ketiga · Third-party components
+
+- **Readability.js** 0.6.0 (Mozilla), untuk Mode Baca / for Reader — Apache License 2.0. Lihat / see `Support/Readability-LICENSE.md` dan / and `Support/Readability-NOTICE`.

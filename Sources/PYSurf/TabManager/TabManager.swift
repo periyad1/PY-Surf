@@ -31,6 +31,7 @@ final class TabManager {
     var selectedID: UUID? {
         didSet {
             guard oldValue != selectedID, !isRestoring else { return }
+            readerArticle = nil   // Mode Baca milik tab sebelumnya
             tabs.first { $0.id == oldValue }?.lastActive = Date()
             if let tab = selectedTab {
                 tab.lastActive = Date()
@@ -70,6 +71,12 @@ final class TabManager {
     @ObservationIgnored private var recentlyClosed: [URL] = []
     @ObservationIgnored private var blockerObserver: NSObjectProtocol?
     @ObservationIgnored private var suspendTimer: Timer?
+    @ObservationIgnored private var onlineSuggestionTask: Task<Void, Never>?
+
+    /// Mode Baca untuk tab yang sedang dibuka (nil = tampilan halaman biasa).
+    var readerArticle: ReaderArticle?
+    /// Sebentar true bila halaman ini tidak bisa ditampilkan dalam Mode Baca.
+    var readerUnavailable = false
     /// True selama memulihkan sesi: memilih tab tidak langsung memuatnya.
     @ObservationIgnored private var isRestoring = false
 
@@ -181,6 +188,7 @@ final class TabManager {
 
     private func makeTab(configuration popupConfiguration: WKWebViewConfiguration? = nil) -> BrowserTab {
         let tab = BrowserTab(configuration: popupConfiguration ?? configuration, manager: self)
+        if services.settings.developerTools { DeveloperTools.apply(true, to: tab.webView) }
         tabs.append(tab)
         return tab
     }
@@ -232,6 +240,27 @@ final class TabManager {
     func reopenClosedTab() {
         guard let url = recentlyClosed.popLast() else { return }
         newTab(url: url)
+    }
+
+    /// ⌘1–⌘8: tab ke-n; ⌘9: tab terakhir (seperti Safari & Chrome).
+    func selectTab(number n: Int) {
+        guard !tabs.isEmpty else { return }
+        let index = n >= 9 ? tabs.count - 1 : n - 1
+        guard tabs.indices.contains(index) else { return }
+        select(tabs[index])
+    }
+
+    /// Seret & lepas: taruh tab `id` di posisi `target`. Tab tersemat hanya diurutkan
+    /// di antara tab tersemat, tab biasa di antara tab biasa.
+    func moveTab(id: UUID, to target: BrowserTab) {
+        guard id != target.id,
+              let from = tabs.firstIndex(where: { $0.id == id }),
+              let to = tabs.firstIndex(where: { $0.id == target.id }) else { return }
+        let tab = tabs[from]
+        guard tab.isPinned == target.isPinned else { return }
+        tabs.remove(at: from)
+        tabs.insert(tab, at: to)
+        saveSession()
     }
 
     func selectNextTab() { moveSelection(by: 1) }
@@ -371,11 +400,32 @@ final class TabManager {
             history: isPrivate ? [] : Array(HistoryStore.shared.entries.prefix(4_000))
         )
         selectedSuggestionIndex = nil
+        fetchOnlineSuggestions(for: query)
     }
 
     func clearSuggestions() {
+        onlineSuggestionTask?.cancel()
         suggestions = []
         selectedSuggestionIndex = nil
+    }
+
+    /// Tambahkan saran dari mesin pencari (dengan jeda 180 ms agar tidak dikirim per huruf).
+    private func fetchOnlineSuggestions(for query: String) {
+        onlineSuggestionTask?.cancel()
+        guard !isPrivate, services.settings.searchSuggestions, OnlineSuggestions.isSearchLike(query) else { return }
+        let engine = services.settings.searchEngine
+        onlineSuggestionTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(180))
+            guard !Task.isCancelled else { return }
+            let words = await OnlineSuggestions.fetch(query, engine: engine)
+            guard !Task.isCancelled, let self, !words.isEmpty, !self.suggestions.isEmpty else { return }
+            let extra = words.compactMap { word -> Suggestion? in
+                guard let url = URLResolver.searchURL(for: word) else { return nil }
+                return Suggestion(id: "web-\(word)", kind: .search, title: word, url: url, tabID: nil)
+            }
+            let known = Set(self.suggestions.map(\.id))
+            self.suggestions += extra.filter { !known.contains($0.id) }
+        }
     }
 
     func moveSuggestionSelection(by offset: Int) {

@@ -2,6 +2,15 @@
 
 ## Belum dirilis
 
+## 1.1.0 — 2026-12-09
+
+- Tab: ⌘1–⌘8 ke tab ke-n, ⌘9 ke tab terakhir; seret tab untuk mengubah urutan; Cari Tab (⇧⌘A)
+- Gaya sitasi baru: Harvard, Chicago (author-date), Vancouver, dan MLA 9, lengkap dengan huruf miring dan daftar pustaka (urut abjad atau bernomor)
+- Saran pencarian online di address bar dari mesin pencari pilihan (bisa dimatikan; tidak pernah di jendela private, untuk alamat, atau DOI)
+- Mode Baca (⌥⌘R atau tombol 📄): teks artikel tanpa iklan dan menu, dengan ukuran huruf, Serif/Sans, dan tema Terang/Sepia/Gelap; memakai Readability.js dari Mozilla
+- Simpan halaman sebagai PDF satu halaman panjang (⇧⌘S) atau arsip web
+- Alat pengembang (Periksa Elemen) bisa dinyalakan di Pengaturan → Umum
+
 ## 1.0.1 — 2026-12-01
 
 - Sematkan tab (klik kanan tab → Sematkan Tab, atau File → Sematkan Tab): tab tampil ringkas di paling kiri, tidak bisa ditutup (✕, ⌘W, atau oleh situsnya) sampai dilepas, dan tetap tersimpan di workspace setelah PY-Surf dibuka lagi

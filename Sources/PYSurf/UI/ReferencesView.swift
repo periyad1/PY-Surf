@@ -107,7 +107,7 @@ struct ReferencesView: View {
                         Text(style.title).tag(style)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 .help(tr("Gaya sitasi", "Citation style"))
             }
 

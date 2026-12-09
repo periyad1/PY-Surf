@@ -18,6 +18,8 @@ final class BrowserSettings {
         static let siteZoom = "siteZoom"
         static let scholarlyChecks = "scholarlyChecks"
         static let libraryProxy = "libraryProxy"
+        static let searchSuggestions = "searchSuggestions"
+        static let developerTools = "developerTools"
     }
 
     /// Pilihan menu "Tidurkan Tab Tidak Aktif". 0 = mati.
@@ -38,6 +40,19 @@ final class BrowserSettings {
         didSet { UserDefaults.standard.set(searchEngine.rawValue, forKey: SearchEngine.defaultsKey) }
     }
 
+    /// Alat pengembang (Web Inspector) di menu klik kanan.
+    var developerTools: Bool {
+        didSet {
+            UserDefaults.standard.set(developerTools, forKey: Keys.developerTools)
+            NotificationCenter.default.post(name: .pySurfDeveloperToolsChanged, object: nil)
+        }
+    }
+
+    /// Saran pencarian online dari mesin pencari saat mengetik (bukan di jendela private).
+    var searchSuggestions: Bool {
+        didSet { UserDefaults.standard.set(searchSuggestions, forKey: Keys.searchSuggestions) }
+    }
+
     /// Alamat proxy perpustakaan kampus (EZproxy), mis. "https://ezproxy.kampus.ac.id/login?url=".
     var libraryProxy: String {
         didSet { UserDefaults.standard.set(libraryProxy, forKey: Keys.libraryProxy) }
@@ -54,6 +69,8 @@ final class BrowserSettings {
         scholarlyChecks = defaults.object(forKey: Keys.scholarlyChecks) as? Bool ?? true
         searchEngine = SearchEngine.current
         libraryProxy = defaults.string(forKey: Keys.libraryProxy) ?? ""
+        searchSuggestions = defaults.object(forKey: Keys.searchSuggestions) as? Bool ?? true
+        developerTools = defaults.bool(forKey: Keys.developerTools)
         siteZoom = defaults.dictionary(forKey: Keys.siteZoom) as? [String: Double] ?? [:]
     }
 
@@ -119,4 +136,9 @@ final class BrowserSettings {
         }
         return text
     }
+}
+
+extension Notification.Name {
+    /// Pengaturan alat pengembang berubah: setiap jendela menerapkannya ke tab-tabnya.
+    static let pySurfDeveloperToolsChanged = Notification.Name("id.pysurf.app.developerToolsChanged")
 }

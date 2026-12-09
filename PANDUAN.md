@@ -143,7 +143,7 @@ Layar sambutan bisa dibuka lagi kapan saja: menu **Bantuan → Tampilkan Sambuta
 ### Address bar
 
 - Ketik **alamat** (`kompas.com`), **kata kunci** (`driver fatigue detection`), atau **DOI saja** (`10.1109/5.771073`). DOI langsung dibuka lewat doi.org.
-- Saat mengetik, muncul **saran** dari tab yang terbuka, bookmark, dan riwayat. Pilih dengan ↑/↓, buka dengan Enter.
+- Saat mengetik, muncul **saran** dari tab yang terbuka, bookmark, dan riwayat, ditambah **saran pencarian online** dari mesin pencari pilihan Anda. Pilih dengan ↑/↓, buka dengan Enter. Saran online bisa dimatikan di **Pengaturan → Umum**, dan tidak pernah dipakai di jendela private.
 - Ikon 🔒 berarti koneksi aman (HTTPS).
 - **Tombol Salin (📄)**: menyalin alamat halaman, lalu ikonnya berubah jadi ✓ sebentar. **Tahan klik** untuk menyalin *judul + alamat*, *tautan Markdown*, atau *tautan DOI*. Pintasan: **⌃⌘C**.
 - **Tombol Tempel (📋)**: isi clipboard langsung dibuka, baik alamat, kata kunci, maupun DOI. **Tahan klik → Tempel untuk Diedit** jika ingin mengubahnya dulu. Pintasan: **⌃⌘V**. Alamat yang terpotong jadi dua baris (biasa terjadi saat menyalin dari PDF) otomatis digabung.
@@ -151,7 +151,9 @@ Layar sambutan bisa dibuka lagi kapan saja: menu **Bantuan → Tampilkan Sambuta
 ### Tab
 
 - **⌘T** tab baru, **⌘W** tutup tab, **⇧⌘T** buka lagi tab yang baru ditutup.
-- **⌃Tab** / **⌃⇧Tab** pindah ke tab berikutnya/sebelumnya.
+- **⌃Tab** / **⌃⇧Tab** pindah ke tab berikutnya/sebelumnya. **⌘1** … **⌘8** langsung ke tab ke-1 sampai ke-8, **⌘9** ke tab terakhir.
+- **Seret** tab ke kiri atau kanan untuk mengubah urutannya. Tab tersemat hanya bisa diurutkan di antara tab tersemat.
+- **Cari Tab (⇧⌘A)**: cari tab yang terbuka (juga referensi, catatan, dan bookmark) di satu kotak.
 - Tab aktif ditandai dengan **warna workspace** dan judul tebal.
 - Ikon 🌙 di tab artinya tab sedang **tidur** untuk menghemat RAM; dimuat lagi saat diklik.
 - Klik kanan tab: tutup, tidurkan, atau pindahkan ke workspace lain.
@@ -180,6 +182,17 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 
 > PDF jurnal yang disimpan lewat **Simpan PDF ke Proyek** tetap masuk ke folder pustaka PDF (bagian 9), bukan ke lokasi unduhan.
 
+### Mode Baca
+
+**Manfaat:** membaca artikel panjang dengan nyaman, tanpa iklan, menu, dan pop-up.
+
+- Klik **📄** di address bar, atau tekan **⌥⌘R** (menu **View → Mode Baca**).
+- Atur **ukuran huruf** (A− / A+), jenis huruf **Serif/Sans**, dan tema **Terang, Sepia, atau Gelap**. Pilihan Anda diingat.
+- Mengklik tautan di dalam Mode Baca membuka tautan itu di tab.
+- **Tutup** atau tekan **esc** untuk kembali ke halaman aslinya.
+- Tidak semua halaman cocok, misalnya beranda situs atau halaman login. Bila tidak bisa, muncul pemberitahuan singkat.
+- Highlight dan sitasi tetap dibuat dari halaman aslinya.
+
 ### Bookmark dan kategori
 
 **Manfaat:** bookmark tidak menumpuk dalam satu daftar panjang. Kelompokkan, misalnya: *Jurnal*, *Basis Data* (Scopus, SINTA, Garuda), *Kampus* (SIAKAD, perpustakaan), *Alat Menulis* (Overleaf, Grammarly).
@@ -205,7 +218,10 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 | Unduhan | Tombol ⬇︎ di toolbar; riwayat unduhan **⌥⌘L**; lokasi simpan bisa diatur (lihat di bawah) |
 | Cari di halaman | **⌘F**, lalu **⌘G** / **⇧⌘G** |
 | Zoom (diingat per situs) | **⌘+**, **⌘−**, **⌘0** |
-| Cetak / simpan sebagai PDF | **⌘P** |
+| Simpan halaman sebagai PDF (satu halaman panjang, tanpa terpotong) | **⇧⌘S** atau **File → Simpan Halaman sebagai PDF…** |
+| Simpan halaman sebagai arsip web (bisa dibuka lagi tanpa internet) | **File → Simpan Halaman sebagai Arsip Web…** |
+| Cetak | **⌘P** |
+| Alat pengembang (Periksa Elemen) | Nyalakan di **Pengaturan → Umum** |
 | Jendela private (tidak menyimpan riwayat) | **⇧⌘N** |
 | Klik kanan gambar/link | Unduh gambar, unduh file, buka di tab baru |
 
@@ -230,7 +246,7 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 
 1. Buka halaman artikel jurnal (IEEE Xplore, ScienceDirect, SpringerLink, MDPI, Scopus, Wiley, Taylor & Francis, Garuda, SINTA, dll.).
 2. Tombol **❝** muncul di address bar. Klik tombol itu, atau tekan **⇧⌘C**.
-3. Pilih gaya: **APA 7**, **IEEE**, **BibTeX**, atau **RIS**.
+3. Pilih gaya: **APA 7**, **IEEE**, **Harvard**, **Chicago** (author-date), **Vancouver**, **MLA 9**, **BibTeX**, atau **RIS**.
 4. Klik **Salin**, lalu tempel ke Word atau Google Docs. **Huruf miring** (nama jurnal, volume) ikut terbawa.
 5. Klik **Tambah ke Referensi** untuk menyimpannya di daftar referensi workspace.
 
@@ -396,6 +412,7 @@ PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 | PDF | Folder pilihan Anda | Tidak ke mana pun |
 | Nomor DOI (saat membuat sitasi) | — | doi.org / Crossref |
 | Nomor DOI (cek versi gratis & retraksi) | Cache 7 hari di Mac Anda | OpenAlex dan Crossref. **Bisa dimatikan** |
+| Kata kunci yang diketik di address bar (saran pencarian) | — | Mesin pencari pilihan Anda. **Bisa dimatikan**; tidak pernah di jendela private, untuk alamat, atau untuk DOI |
 | Pemeriksaan pembaruan | — | GitHub (hanya nomor versi terbaru) |
 
 - **Pemblokir pelacak & iklan** aktif secara bawaan.
@@ -475,6 +492,7 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⌘? | Panduan ini |
 | ⌘N | Jendela utama |
 | ⇧⌘N | Jendela private |
+| ⇧⌘S | Simpan halaman sebagai PDF |
 | ⌘P | Cetak |
 
 ### Tab dan navigasi
@@ -485,6 +503,9 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⌘W | Tutup tab |
 | ⇧⌘T | Buka lagi tab yang ditutup |
 | ⌃Tab / ⌃⇧Tab | Tab berikutnya / sebelumnya |
+| ⌘1 … ⌘8 / ⌘9 | Tab ke-1 … ke-8 / tab terakhir |
+| ⇧⌘A | Cari tab |
+| ⌥⌘R | Mode Baca |
 | ⌘L | Ke address bar |
 | ⌘[ / ⌘] | Kembali / maju |
 | ⌘R | Muat ulang |
