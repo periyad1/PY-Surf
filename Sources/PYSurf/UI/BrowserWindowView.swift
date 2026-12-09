@@ -130,6 +130,12 @@ struct BrowserWindowView: View {
                     .frame(minWidth: 360, idealWidth: 640, maxWidth: 820)
             }
 
+            if manager.services.settings.showRAMIndicator {
+                ToolbarItem(placement: .primaryAction) {
+                    RAMIndicator(manager: manager)
+                }
+            }
+
             if !manager.isPrivate {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

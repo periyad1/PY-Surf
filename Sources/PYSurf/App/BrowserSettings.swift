@@ -20,6 +20,7 @@ final class BrowserSettings {
         static let libraryProxy = "libraryProxy"
         static let searchSuggestions = "searchSuggestions"
         static let developerTools = "developerTools"
+        static let showRAM = "showRAMIndicator"
     }
 
     /// Pilihan menu "Tidurkan Tab Tidak Aktif". 0 = mati.
@@ -48,6 +49,11 @@ final class BrowserSettings {
         }
     }
 
+    /// Indikator RAM di toolbar.
+    var showRAMIndicator: Bool {
+        didSet { UserDefaults.standard.set(showRAMIndicator, forKey: Keys.showRAM) }
+    }
+
     /// Saran pencarian online dari mesin pencari saat mengetik (bukan di jendela private).
     var searchSuggestions: Bool {
         didSet { UserDefaults.standard.set(searchSuggestions, forKey: Keys.searchSuggestions) }
@@ -71,6 +77,7 @@ final class BrowserSettings {
         libraryProxy = defaults.string(forKey: Keys.libraryProxy) ?? ""
         searchSuggestions = defaults.object(forKey: Keys.searchSuggestions) as? Bool ?? true
         developerTools = defaults.bool(forKey: Keys.developerTools)
+        showRAMIndicator = defaults.object(forKey: Keys.showRAM) as? Bool ?? true
         siteZoom = defaults.dictionary(forKey: Keys.siteZoom) as? [String: Double] ?? [:]
     }
 

@@ -252,6 +252,7 @@ private struct PrivacySettings: View {
             }
 
             Section(tr("Hemat RAM", "Save RAM")) {
+                Toggle(tr("Tampilkan pemakaian RAM di toolbar", "Show RAM usage in the toolbar"), isOn: $settings.showRAMIndicator)
                 Picker(tr("Tidurkan tab tidak aktif", "Put inactive tabs to sleep"), selection: $settings.suspendAfterMinutes) {
                     ForEach(BrowserSettings.suspendChoices, id: \.self) { minutes in
                         Text(BrowserSettings.suspendTitle(minutes)).tag(minutes)

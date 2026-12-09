@@ -409,6 +409,8 @@ The background shows behind the tab bar and on the New Tab page. Change the lang
 
 PY-Surf is designed to stay light even with dozens of tabs open:
 
+- **RAM indicator in the toolbar:** the **"RAM 1.2 GB"** label shows PY-Surf's total RAM: the app plus all tab processes. A green dot means under 1.5 GB, orange 1.5–3 GB, red above 3 GB. Click it to see RAM per tab (largest first), put one tab to sleep (🌙), or **Sleep background tabs** at once. The figure can be higher than the "PY-Surf" row in Activity Monitor, because tab processes are listed separately there ("PY-Surf Web Content"). Details: app, tabs/pages, GPU, utility & network, and CPU. **Note:** macOS doesn't let PY-Surf measure its own tab processes (Apple sandbox rules), so tab, GPU, and network figures are sent by **[PY-Sys](https://github.com/periyad1/PY-Sys) 1.7.7+** when it's running. Without PY-Sys only the app's RAM is measured, marked with **+** (the real figure is higher). You can hide the indicator in **Settings → Privacy & RAM**.
+
 - **Sleeping tabs:** tabs you haven't opened for 30 minutes (adjustable in **Settings → Privacy & RAM**) are cleared from memory and reload when you click them. Back/forward history is kept.
 - **Workspaces you leave:** all their tabs go to sleep.
 - **When your Mac runs low on memory:** all background tabs go to sleep right away.

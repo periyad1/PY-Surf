@@ -409,6 +409,8 @@ Latar tampil di belakang baris tab dan di halaman Tab Baru. Bahasa diubah di **P
 
 PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 
+- **Indikator RAM di toolbar:** label **"RAM 1,2 GB"** menunjukkan total RAM PY-Surf, yaitu aplikasinya ditambah semua proses tab. Titik hijau berarti di bawah 1,5 GB, kuning 1,5–3 GB, merah di atas 3 GB. Klik untuk melihat RAM per tab (dari yang paling besar), menidurkan satu tab (🌙), atau **Tidurkan tab latar** sekaligus. Angkanya bisa lebih besar dari baris "PY-Surf" di Activity Monitor, karena di sana proses tab tercatat terpisah ("PY-Surf Web Content"). Rinciannya: aplikasi, tab/halaman, GPU, utilitas & jaringan, dan CPU. **Catatan:** macOS tidak mengizinkan PY-Surf mengukur RAM proses tabnya sendiri (aturan sandbox Apple), jadi angka tab, GPU, dan jaringan dikirim oleh **[PY-Sys](https://github.com/periyad1/PY-Sys) 1.7.7+** bila sedang berjalan. Tanpa PY-Sys, yang terukur hanya RAM aplikasi, ditandai **+** (angka sebenarnya lebih besar). Indikator bisa disembunyikan di **Pengaturan → Privasi & RAM**.
+
 - **Tab tidur:** tab yang tidak dibuka selama 30 menit (bisa diubah di **Pengaturan → Privasi & RAM**) dikosongkan dari memori, lalu dimuat lagi saat diklik. Posisi back/forward tetap ada.
 - **Workspace yang ditinggalkan:** semua tabnya ditidurkan.
 - **Saat RAM Mac menipis:** semua tab latar langsung ditidurkan.

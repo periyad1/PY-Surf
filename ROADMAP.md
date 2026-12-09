@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** ✅ v1.2 — berikutnya 1.3 · **Pembaruan terakhir:** 9 Desember 2026
+**Status:** 🚧 v1.3 sedang dikerjakan · **Pembaruan terakhir:** 9 Desember 2026
 
 ---
 
@@ -160,6 +160,8 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Kata sandi tersimpan di Keychain Mac: tawaran simpan, isi dengan Touch ID (🔑 / ⌥⌘A), impor/ekspor CSV
 
 **1.3 — Rencana**
+- [x] Indikator RAM di toolbar dengan rincian per tab
+- [ ] Panel AI di samping (Gemini, Claude, ChatGPT, Perplexity, NotebookLM) dengan "Kirim ke AI"
 - [ ] Izin kamera/mikrofon per situs
 - [ ] Profil terpisah per workspace (login & cookie berbeda)
 - [ ] Impor riwayat dan tab terbuka dari Chrome/Edge/Brave/Firefox
