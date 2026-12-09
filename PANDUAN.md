@@ -193,6 +193,21 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 - Tidak semua halaman cocok, misalnya beranda situs atau halaman login. Bila tidak bisa, muncul pemberitahuan singkat.
 - Highlight dan sitasi tetap dibuat dari halaman aslinya.
 
+### Kata sandi tersimpan
+
+**Manfaat:** tidak perlu mengetik ulang akun SINTA, SSO kampus, portal jurnal, atau email setiap kali login.
+
+- **Menyimpan:** setelah Anda login di sebuah situs, muncul pertanyaan **Simpan kata sandi untuk …?** di atas halaman. Nama penggunanya bisa diperbaiki sebelum diklik **Simpan**. Pilih **Jangan untuk situs ini** bila tidak ingin ditanya lagi di situs itu. Login dua langkah (mis. Google: email dulu, lalu kata sandi) juga dikenali.
+- **Mengisi:** cukup **klik kotak email atau kata sandi** di halaman login, sentuh **Touch ID**, dan form langsung terisi (bila ada beberapa akun, pilih salah satu). Bisa juga lewat tombol **🔑** di address bar atau **⌥⌘A** (menu **Edit → Isi Kata Sandi**). Setelah Touch ID, Mac tidak bertanya lagi selama 5 menit.
+- **Kapan diisi** bisa diubah di **Pengaturan → Kata Sandi → Isi otomatis**: saat kotak login diklik (disarankan), hanya lewat tombol 🔑, atau langsung saat halaman login terbuka (kurang aman).
+- **Mengelola:** **Pengaturan → Kata Sandi** (atau **Edit → Kata Sandi…**): cari, lihat (👁, dengan Touch ID), salin (clipboard dibersihkan otomatis setelah 60 detik), atau hapus.
+- **Pindah dari Google / Chrome / Passwords Mac:** ekspor kata sandi ke file CSV (Google: passwords.google.com → Pengaturan → Ekspor sandi; Chrome: Pengaturan → Isi otomatis → Pengelola Sandi → Ekspor; app Passwords Mac: File → Ekspor), lalu di PY-Surf klik **Impor CSV…**. Setelah selesai, PY-Surf menawarkan memindahkan file CSV ke Tong Sampah, karena isinya tidak terenkripsi.
+- **Keluar dari PY-Surf kapan saja:** **Ekspor CSV…** menghasilkan file yang bisa diimpor ke app Passwords Mac, Google, Chrome, atau Firefox.
+
+**Keamanan:** kata sandi disimpan terenkripsi di **Keychain Mac** Anda, tidak dikirim ke mana pun, dan tidak ikut file cadangan PY-Surf. Situs tidak bisa membaca kata sandi tersimpan. Form hanya diisi setelah klik Anda sendiri (klik palsu dari situs diabaikan), hanya di kotak yang terlihat, hanya di situs yang alamatnya cocok, dan iframe dari situs lain (mis. iklan) tidak pernah diisi. Di jendela private, PY-Surf tidak menawarkan menyimpan kata sandi.
+
+**Keterbatasan:** kata sandi ini tidak disinkronkan ke iPhone/iPad, dan login dengan *passkey* belum didukung (keduanya memerlukan izin khusus dari Apple untuk aplikasi berbayar). Bila Mac diganti, pindahkan dengan Ekspor CSV → Impor CSV.
+
 ### Bookmark dan kategori
 
 **Manfaat:** bookmark tidak menumpuk dalam satu daftar panjang. Kelompokkan, misalnya: *Jurnal*, *Basis Data* (Scopus, SINTA, Garuda), *Kampus* (SIAKAD, perpustakaan), *Alat Menulis* (Overleaf, Grammarly).
@@ -413,6 +428,7 @@ PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 | Nomor DOI (saat membuat sitasi) | — | doi.org / Crossref |
 | Nomor DOI (cek versi gratis & retraksi) | Cache 7 hari di Mac Anda | OpenAlex dan Crossref. **Bisa dimatikan** |
 | Kata kunci yang diketik di address bar (saran pencarian) | — | Mesin pencari pilihan Anda. **Bisa dimatikan**; tidak pernah di jendela private, untuk alamat, atau untuk DOI |
+| Kata sandi tersimpan | Keychain Mac Anda (terenkripsi) | Tidak ke mana pun |
 | Pemeriksaan pembaruan | — | GitHub (hanya nomor versi terbaru) |
 
 - **Pemblokir pelacak & iklan** aktif secara bawaan.
@@ -493,6 +509,7 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⌘N | Jendela utama |
 | ⇧⌘N | Jendela private |
 | ⇧⌘S | Simpan halaman sebagai PDF |
+| ⌥⌘A | Isi kata sandi tersimpan |
 | ⌘P | Cetak |
 
 ### Tab dan navigasi

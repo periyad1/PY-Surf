@@ -37,6 +37,7 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading; tombol **Salin** dan **Tempel & Buka**, DOI bisa langsung ditempel
 - **Bookmark berkategori** (☆ atau ⌘D, kelola di ⌥⌘B), cari di halaman (⌘F), swipe trackpad, pinch zoom
+- **Kata sandi tersimpan** di Keychain Mac: tawaran simpan setelah login, isi dengan 🔑 / ⌥⌘A dan Touch ID, impor & ekspor CSV (Google, Chrome, Passwords)
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
 - Menu klik kanan: unduh gambar, unduh file dari link, buka di tab baru
 - **Riwayat** (⌘Y) dan **Riwayat Unduhan** (⌥⌘L): cari, buka, hapus
@@ -140,6 +141,7 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
 - Address bar for URLs and search, HTTPS indicator, loading progress; **Copy** and **Paste & Go** buttons, paste a DOI directly
+- **Saved passwords** in the Mac Keychain: offer to save after signing in, fill in with 🔑 / ⌥⌘A and Touch ID, CSV import & export (Google, Chrome, Passwords)
 - **Bookmarks with categories** (☆ or ⌘D, manage with ⌥⌘B), find on page (⌘F), trackpad swipe, pinch to zoom
 - `target="_blank"` links open in a new tab; file uploads and web page dialogs
 - Context menu: download image, download linked file, open in new tab

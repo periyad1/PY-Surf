@@ -10,6 +10,8 @@ let package = Package(
             path: "Sources/PYSurf",
             linkerSettings: [
                 .linkedFramework("WebKit"),
+                .linkedFramework("LocalAuthentication"),
+                .linkedFramework("Security"),
             ]
         )
     ]

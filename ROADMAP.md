@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** ✅ v1.1 — berikutnya 1.2 · **Pembaruan terakhir:** 30 November 2026
+**Status:** ✅ v1.2 — berikutnya 1.3 · **Pembaruan terakhir:** 9 Desember 2026
 
 ---
 
@@ -91,7 +91,7 @@ Tujuan: siap menggantikan browser utama pengguna.
 
 - [x] Impor bookmark dari Safari, Chrome, Edge, dan Firefox (file HTML)
 - [ ] Impor riwayat dan password
-- [ ] Integrasi Keychain, passkey, dan autofill
+- [x] Integrasi Keychain dan autofill kata sandi (1.2); passkey belum (perlu entitlement Apple)
 - [x] Saran address bar dari riwayat, bookmark, dan tab terbuka
 - [x] Riwayat penjelajahan (⌘Y)
 - [x] **Fitur pembeda: PY-Surf Riset** (lihat bagian di bawah)
@@ -156,7 +156,10 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 - [x] Mode Baca
 - [x] Simpan halaman sebagai PDF / arsip web; alat pengembang
 
-**1.2 — Rencana**
+**1.2 — Selesai**
+- [x] Kata sandi tersimpan di Keychain Mac: tawaran simpan, isi dengan Touch ID (🔑 / ⌥⌘A), impor/ekspor CSV
+
+**1.3 — Rencana**
 - [ ] Izin kamera/mikrofon per situs
 - [ ] Profil terpisah per workspace (login & cookie berbeda)
 - [ ] Impor riwayat dan tab terbuka dari Chrome/Edge/Brave/Firefox

@@ -66,6 +66,10 @@ struct AddressBarView: View {
                 .help(tr("Zoom situs ini. Klik untuk kembali ke 100% (⌘0)", "Zoom for this site. Click to reset to 100% (⌘0)"))
             }
 
+            if !manager.loginsForSelectedTab.isEmpty {
+                PasswordFillButton(manager: manager)
+            }
+
             if let tab, tab.article != nil || tab.isPDF || showCitation {
                 Button {
                     showCitation.toggle()

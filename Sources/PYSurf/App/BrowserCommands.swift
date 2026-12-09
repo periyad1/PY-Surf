@@ -236,6 +236,14 @@ struct BrowserCommands: Commands {
 
             Button(tr("Cari Sebelumnya", "Find Previous")) { manager.find(backwards: true) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
+
+            Divider()
+
+            // Tanpa .disabled: status menu tidak selalu ikut diperbarui; tanpa akun → bunyi "tuk".
+            Button(tr("Isi Kata Sandi", "Fill In Password")) { manager.fillLoginFromMenu() }
+                .keyboardShortcut("a", modifiers: [.command, .option])
+
+            Button(tr("Kata Sandi…", "Passwords…")) { SettingsWindow.open(.passwords) }
         }
 
         // MARK: Menu Navigasi

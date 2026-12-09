@@ -52,6 +52,15 @@ final class BrowserTab: NSObject, Identifiable {
 
     @ObservationIgnored weak var manager: TabManager?
 
+    /// Host form login yang terdeteksi di halaman ini (untuk tombol 🔑 di address bar).
+    private(set) var loginFormHost: String?
+    /// Frame tempat form login berada (bisa iframe).
+    @ObservationIgnored private(set) var loginFormFrame: WKFrameInfo?
+    /// Login dua langkah: nama pengguna yang diketik di halaman sebelumnya.
+    @ObservationIgnored var pendingUsername: (domain: String, value: String, date: Date)?
+    /// Isi otomatis sudah dicoba di halaman ini (tidak ditanya Touch ID berulang kali).
+    @ObservationIgnored var autoFillAttempted = false
+
     /// Diaktifkan sesaat oleh menu klik kanan "Unduh …": permintaan jendela baru
     /// berikutnya diunduh, bukan dibuka sebagai tab.
     @ObservationIgnored private var downloadsNextNewWindow = false
@@ -76,6 +85,13 @@ final class BrowserTab: NSObject, Identifiable {
 
     func load(_ url: URL) {
         webView.load(URLRequest(url: url))
+    }
+
+    func noteLoginForm(host: String, frame: WKFrameInfo) {
+        // Form di halaman utama lebih diutamakan daripada iframe pihak lain.
+        if loginFormFrame?.isMainFrame == true, !frame.isMainFrame, loginFormHost != nil { return }
+        loginFormHost = host
+        loginFormFrame = frame
     }
 
     // MARK: - Tidur (hemat RAM)
@@ -290,6 +306,9 @@ extension BrowserTab: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         applySiteZoom()
         article = nil
+        loginFormHost = nil
+        loginFormFrame = nil
+        autoFillAttempted = false
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

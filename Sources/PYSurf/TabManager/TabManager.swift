@@ -77,6 +77,10 @@ final class TabManager {
     var readerArticle: ReaderArticle?
     /// Sebentar true bila halaman ini tidak bisa ditampilkan dalam Mode Baca.
     var readerUnavailable = false
+    /// Tawaran "Simpan kata sandi?" setelah login (nil = tidak ada).
+    var passwordOffer: PasswordOffer?
+    /// Dinaikkan oleh menu Isi Kata Sandi (⌥⌘A) untuk membuka pilihan akun di tombol 🔑.
+    var passwordMenuRequest = 0
     /// True selama memulihkan sesi: memilih tab tidak langsung memuatnya.
     @ObservationIgnored private var isRestoring = false
 
@@ -105,6 +109,9 @@ final class TabManager {
                 self?.tabs.forEach { $0.applyContentBlocker() }
             }
         }
+
+        // Kata sandi tersimpan: deteksi form login & tawaran simpan (dunia JS terpisah).
+        PasswordBridge.install(on: config, manager: self)
 
         services.memoryGuard.register(self)
         restoreOrOpenHome(loadSelected: loadSelected)

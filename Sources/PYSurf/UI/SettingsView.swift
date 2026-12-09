@@ -2,7 +2,7 @@
 //  SettingsView.swift
 //  PY-Surf
 //
-//  Jendela Pengaturan (⌘,): Umum, Riset, Tampilan, Privasi & RAM, Data.
+//  Jendela Pengaturan (⌘,): Umum, Riset, Tampilan, Privasi & RAM, Kata Sandi, Data.
 //
 
 import AppKit
@@ -15,25 +15,42 @@ import SwiftUI
 final class SettingsWindow {
     static let shared = SettingsWindow()
     private(set) var requests = 0
+    var selection: SettingsTab = .general
 
-    static func open() { shared.requests += 1 }
+    static func open(_ tab: SettingsTab? = nil) {
+        if let tab { shared.selection = tab }
+        shared.requests += 1
+    }
+}
+
+enum SettingsTab: Hashable {
+    case general, research, appearance, privacy, passwords, data
 }
 
 struct SettingsView: View {
     private let services = AppServices.shared
 
     var body: some View {
-        TabView {
+        @Bindable var window = SettingsWindow.shared
+        TabView(selection: $window.selection) {
             GeneralSettings(services: services)
                 .tabItem { Label(tr("Umum", "General"), systemImage: "gearshape") }
+                .tag(SettingsTab.general)
             ResearchSettings(services: services)
                 .tabItem { Label(tr("Riset", "Research"), systemImage: "graduationcap") }
+                .tag(SettingsTab.research)
             AppearanceSettings(theme: services.theme)
                 .tabItem { Label(tr("Tampilan", "Appearance"), systemImage: "paintpalette") }
+                .tag(SettingsTab.appearance)
             PrivacySettings(services: services)
                 .tabItem { Label(tr("Privasi & RAM", "Privacy & RAM"), systemImage: "hand.raised") }
+                .tag(SettingsTab.privacy)
+            PasswordSettings(store: services.passwords)
+                .tabItem { Label(tr("Kata Sandi", "Passwords"), systemImage: "key") }
+                .tag(SettingsTab.passwords)
             DataSettings(services: services)
                 .tabItem { Label(tr("Data", "Data"), systemImage: "externaldrive") }
+                .tag(SettingsTab.data)
         }
         .frame(width: 560)
         .fixedSize(horizontal: false, vertical: true)

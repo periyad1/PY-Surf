@@ -193,6 +193,21 @@ To save somewhere else just once without changing the setting: right-click → *
 - Not every page fits, e.g. a site's home page or a login page. If it can't, a short notice appears.
 - Highlights and citations still come from the original page.
 
+### Saved passwords
+
+**Why:** no more retyping your SINTA, campus SSO, journal portal, or email logins.
+
+- **Saving:** after you sign in to a site, **Save the password for …?** appears above the page. You can correct the username before clicking **Save**. Choose **Never for this site** to stop being asked there. Two-step sign-ins (e.g. Google: email first, then password) are recognized.
+- **Filling in:** just **click the email or password field** on a sign-in page, touch **Touch ID**, and the form is filled in (choose an account if there are several). You can also use the **🔑** button in the address bar or **⌥⌘A** (**Edit → Fill In Password**). After Touch ID, your Mac doesn't ask again for 5 minutes.
+- **When to fill in** can be changed in **Settings → Passwords → Autofill**: when a sign-in field is clicked (recommended), only with the 🔑 button, or as soon as a sign-in page opens (less safe).
+- **Managing:** **Settings → Passwords** (or **Edit → Passwords…**): search, show (👁, with Touch ID), copy (the clipboard is cleared after 60 seconds), or delete.
+- **Moving from Google / Chrome / Mac Passwords:** export your passwords to a CSV file (Google: passwords.google.com → Settings → Export passwords; Chrome: Settings → Autofill → Password Manager → Export; Mac Passwords app: File → Export), then click **Import CSV…** in PY-Surf. Afterwards PY-Surf offers to move the CSV to the Trash, because it isn't encrypted.
+- **Leave PY-Surf any time:** **Export CSV…** creates a file you can import into the Mac Passwords app, Google, Chrome, or Firefox.
+
+**Security:** passwords are stored encrypted in your **Mac Keychain**, never sent anywhere, and not included in PY-Surf backups. Sites can't read saved passwords. Forms are only filled in after your own click (fake clicks from the site are ignored), only in visible fields, only on sites whose address matches, and iframes from other sites (e.g. ads) are never filled in. Private windows never offer to save passwords.
+
+**Limits:** these passwords don't sync to iPhone/iPad, and *passkey* sign-in isn't supported yet (both need special Apple permissions for paid developer apps). When you change Macs, move them with Export CSV → Import CSV.
+
 ### Bookmarks and categories
 
 **Why:** your bookmarks don't pile up in one long list. Group them, e.g. *Journals*, *Databases* (Scopus, Web of Science), *University* (student portal, library), *Writing Tools* (Overleaf, Grammarly).
@@ -413,6 +428,7 @@ PY-Surf is designed to stay light even with dozens of tabs open:
 | DOI (when creating a citation) | — | doi.org / Crossref |
 | DOI (free-version & retraction check) | 7-day cache on your Mac | OpenAlex and Crossref. **Can be turned off** |
 | Keywords typed in the address bar (search suggestions) | — | Your chosen search engine. **Can be turned off**; never in private windows, for addresses, or for DOIs |
+| Saved passwords | Your Mac Keychain (encrypted) | Nowhere |
 | Update check | — | GitHub (latest version number only) |
 
 - **Tracker & ad blocking** is on by default.
@@ -493,6 +509,7 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⌘N | Main window |
 | ⇧⌘N | Private window |
 | ⇧⌘S | Save page as PDF |
+| ⌥⌘A | Fill in saved password |
 | ⌘P | Print |
 
 ### Tabs and navigation

@@ -23,6 +23,7 @@ final class AppServices {
     let notes = NotesStore()
     let theme = ThemeSettings()
     let scholarly = ScholarlyChecker()
+    let passwords = PasswordStore()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

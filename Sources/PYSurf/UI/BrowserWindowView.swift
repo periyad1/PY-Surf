@@ -30,6 +30,12 @@ struct BrowserWindowView: View {
                 Divider()
             }
 
+            if let offer = manager.passwordOffer, offer.tabID == manager.selectedID {
+                PasswordOfferBanner(manager: manager, offer: offer)
+                    .id(offer.host + offer.username + offer.password)
+                Divider()
+            }
+
             if let tab = manager.selectedTab {
                 ZStack {
                     WebView(tab: tab)

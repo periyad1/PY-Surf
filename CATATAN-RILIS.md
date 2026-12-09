@@ -2,6 +2,12 @@
 
 ## Belum dirilis
 
+## 1.2.0 — 2026-12-09
+
+- Kata sandi tersimpan: setelah login, PY-Surf menawarkan menyimpan kata sandi (login dua langkah seperti Google juga dikenali); klik kotak email/kata sandi (atau tombol 🔑 / ⌥⌘A) lalu Touch ID untuk mengisi form login; pilihan isi otomatis di Pengaturan → Kata Sandi
+- Kata sandi disimpan terenkripsi di Keychain Mac, tidak dikirim ke mana pun, dan tidak ikut file cadangan; situs tidak bisa membacanya
+- Pengaturan → Kata Sandi: cari, lihat, salin (clipboard dibersihkan setelah 60 detik), hapus, serta impor/ekspor CSV dari Google Password Manager, Chrome, Edge, Firefox, dan app Passwords Mac
+
 ## 1.1.0 — 2026-12-09
 
 - Tab: ⌘1–⌘8 ke tab ke-n, ⌘9 ke tab terakhir; seret tab untuk mengubah urutan; Cari Tab (⇧⌘A)
