@@ -194,6 +194,43 @@ To save somewhere else just once without changing the setting: right-click → *
 - Not every page fits, e.g. a site's home page or a login page. If it can't, a short notice appears.
 - Highlights and citations still come from the original page.
 
+### Journal quality (Q1–Q4, SINTA, discontinued)
+
+**Why:** see a journal's standing at once, whether you're choosing sources or a journal to publish in.
+
+- On an article page with a DOI, badges appear in the address bar: **Q1/Q2/Q3/Q4** (Scopus/SJR quartile, green → orange) and a red **Scopus ✕** if the journal is on Scopus's *discontinued* list.
+- Click the badge for details: publisher, ISSN, SJR, **DOAJ** status, h-index, 2-year mean citedness, plus **Check SINTA**, **SCImago**, and **Scopus** buttons.
+- **One-time setup (Settings → Research → Journal quality):**
+  - **SJR quartiles:** open scimagojr.com → *Journal Rankings* → **Download data** (free), then **Import SCImago File…**.
+  - **Scopus discontinued:** download the *Discontinued titles* list from the Scopus (Elsevier) site, open it in Excel/Numbers, **save as CSV**, then **Import List (CSV)…**.
+  - Update once a year.
+- **SINTA** ranks have no open data, so they're checked on the SINTA site with the **Check SINTA** button (searched by ISSN).
+
+### PDF annotation
+
+**Why:** read and mark up journal PDFs without another app, with notes kept inside the PDF.
+
+- In a PDF tab, click **✎** in the address bar or press **⇧⌘E**. From **References**: right-click → **Annotate PDF…** (for PDFs saved to a project).
+- Select text, then choose a **yellow/green/blue highlight** or **underline**. **Note** adds a sticky note; the **eraser** removes annotations on the selected text.
+- **Copy Highlights** copies every highlight and note as a Markdown list with page numbers and the title/DOI, ready for Notes, Word, or Notion.
+- **Save (⌘S):** a PDF from the project library is replaced with the annotated version; a PDF from the web is saved where you choose. Annotations live inside the PDF file, so Preview, Adobe Reader, and Zotero show them too.
+
+### Reading queue
+
+**Why:** manage dozens of papers for a literature review or dissertation.
+
+- In the **References** window, click the status icon on the left of each reference: **To read → Reading → Read → Cited**.
+- **Write Summary…** (same menu) stores a short summary shown under the citation and included in search.
+- Filter the list with the status picker in the toolbar (with counts).
+
+### New paper alerts
+
+**Why:** never miss new publications on a topic or from authors you follow.
+
+- **Research → New Paper Alerts…** (**⇧⌘K**). Choose **Topic** (keywords, searched in titles & abstracts) or **Author**, then **Add**.
+- PY-Surf checks when it opens and once a week, and sends a **notification** when there are new papers (allow notifications when asked). A blue number marks papers you haven't seen.
+- Click an alert to see papers from the last 45 days; **Open** opens one in a tab. Right-click to check now or delete.
+
 ### Citation Trail
 
 **Why:** trace the literature quickly (*snowballing*) for a literature review.
@@ -481,7 +518,10 @@ PY-Surf is designed to stay light even with dozens of tabs open:
 | DOI (free-version & retraction check) | 7-day cache on your Mac | OpenAlex and Crossref. **Can be turned off** |
 | Keywords typed in the address bar (search suggestions) | — | Your chosen search engine. **Can be turned off**; never in private windows, for addresses, or for DOIs |
 | Saved passwords | Your Mac Keychain (encrypted) | Nowhere |
-| Citation Trail | — | OpenAlex (DOI only) |
+| Citation Trail, journal quality | — | OpenAlex (DOI / journal ID only) |
+| SJR quartile data & discontinued list | Your Mac (files you import) | Nowhere |
+| New paper alerts | Your Mac | OpenAlex (keywords / author names only) |
+| Automatic backup | A folder you choose (e.g. iCloud Drive) | Only to that folder's service |
 | History, searches, and bookmarks taken from Chrome | Your Mac (read from the Chrome profile) | Nowhere |
 | Page text you send with **Send to AI** | — | The AI you chose in the AI panel, only when you press Send |
 | Update check | — | GitHub (latest version number only) |
@@ -524,6 +564,11 @@ Then in PY-Surf: **Import BibTeX/RIS…** References go into the **active worksp
 
 - **Back Up…** saves all workspaces, tabs, references, notes, highlights, bookmarks, history, and main settings into one `.pysurf-backup` file. Keep it on a flash drive or in the cloud.
 - **Restore…** picks a backup file. PY-Surf quits; **open it again**, and the restored data is in use. *Your current data is replaced.*
+- **Automatic backup:** **Choose Folder…** (e.g. in iCloud Drive or Google Drive), and PY-Surf backs up by itself once a day, keeping the 7 latest backups. To move to another Mac, install PY-Surf there and **Restore…** from the newest backup in that folder. Passwords aren't included (they stay in the Keychain; move them with CSV Export/Import).
+
+### Send feedback
+
+**Help → Send Feedback or Report a Problem…** opens a GitHub form already filled with your PY-Surf and macOS versions. Describe the problem or idea, then submit (needs a free GitHub account). Nothing is sent automatically.
 - **PDFs aren't included.** Just copy your PDF library folder.
 
 **Moving to a new Mac:** back up on the old Mac → install PY-Surf on the new Mac → restore → copy the PDF folder → choose that folder again in **Settings → Research**.
@@ -568,6 +613,8 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⌥⌘I | Show/hide the AI panel |
 | ⇧⌘J | Citation Trail |
 | ⇧⌘D | Split View |
+| ⇧⌘E | Annotate PDF |
+| ⇧⌘K | New paper alerts |
 | ⇧⌥⌘I | Send to AI: summarize this article |
 | ⌘P | Print |
 

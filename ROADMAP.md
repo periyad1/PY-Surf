@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** ✅ v1.5 — berikutnya 1.6 · **Pembaruan terakhir:** 9 Desember 2026
+**Status:** ✅ v1.6 — berikutnya 1.7 · **Pembaruan terakhir:** 9 Desember 2026
 
 ---
 
@@ -161,6 +161,12 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 
 **1.3 — Rencana**
 - [x] Indikator RAM di toolbar dengan rincian per tab
+- [x] Kualitas jurnal: kuartil SJR, discontinued Scopus, DOAJ, cek SINTA (1.6)
+- [x] Anotasi PDF dengan PDFKit, salin sorotan (1.6)
+- [x] Antrean baca + ringkasan per referensi (1.6)
+- [x] Peringatan paper baru (OpenAlex) dengan notifikasi (1.6)
+- [x] Cadangan otomatis harian ke folder pilihan (1.6)
+- [x] Kirim masukan ke GitHub Issues (1.6)
 - [x] Jejak Sitasi: dikutip oleh & daftar pustaka dari OpenAlex (1.5)
 - [x] Split view dua tab (1.5)
 - [x] Simpan PDF dari Mode Baca (1.5)

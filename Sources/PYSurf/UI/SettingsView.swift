@@ -129,6 +129,7 @@ private struct ResearchSettings: View {
         @Bindable var settings = services.settings
         @Bindable var references = services.references
         Form {
+            JournalDataSection(quality: services.journals)
             Section(tr("Sitasi", "Citations")) {
                 Picker(tr("Gaya sitasi", "Citation style"), selection: $references.preferredStyle) {
                     ForEach(CitationStyle.allCases) { style in
@@ -295,6 +296,8 @@ private struct DataSettings: View {
 
             ChromeSyncSection(sync: services.chromeSync)
 
+            AutoBackupSection(backup: services.autoBackup)
+
             Section(tr("Cadangan", "Backup")) {
                 LabeledContent(tr("Semua workspace, tab, referensi, catatan, bookmark, riwayat", "All workspaces, tabs, references, notes, bookmarks, history")) {
                     Button(tr("Cadangkan…", "Back Up…")) { message = DataTransfer.backup() }
@@ -396,6 +399,44 @@ private struct ChromeSyncSection: View {
             }
             Text(tr("Satu arah, Chrome → PY-Surf, otomatis tiap ±30 detik. Yang Anda cari di Chrome muncul sebagai saran di address bar PY-Surf. Kata sandi Chrome tidak dibaca (pakai Impor CSV di Pengaturan → Kata Sandi). Akun Google / Chrome di perangkat lain tidak bisa disinkron.",
                     "One way, Chrome → PY-Surf, automatically every ~30 seconds. What you search in Chrome shows up as suggestions in PY-Surf's address bar. Chrome passwords aren't read (use Import CSV in Settings → Passwords). Your Google account / Chrome on other devices can't be synced."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// MARK: - Cadangan otomatis (1.6)
+
+private struct AutoBackupSection: View {
+    let backup: AutoBackup
+
+    var body: some View {
+        Section(tr("Cadangan otomatis", "Automatic backup")) {
+            if let folder = backup.folderName {
+                LabeledContent(tr("Folder", "Folder")) {
+                    HStack {
+                        Text(folder).foregroundStyle(.secondary)
+                        Button(tr("Ganti…", "Change…")) { backup.chooseFolder() }
+                        Button(tr("Matikan", "Turn Off")) { backup.turnOff() }
+                    }
+                }
+                LabeledContent(tr("Cadangan terakhir", "Last backup")) {
+                    HStack {
+                        Text(backup.lastBackup?.formatted(date: .abbreviated, time: .shortened) ?? "—").foregroundStyle(.secondary)
+                        Button(tr("Cadangkan Sekarang", "Back Up Now")) { backup.backupNow() }
+                    }
+                }
+                if let error = backup.lastError {
+                    Text(error).font(.caption).foregroundStyle(.orange)
+                }
+            } else {
+                LabeledContent(tr("Sehari sekali ke folder pilihan (mis. iCloud Drive)", "Once a day to a folder you choose (e.g. iCloud Drive)")) {
+                    Button(tr("Pilih Folder…", "Choose Folder…")) { backup.chooseFolder() }
+                }
+            }
+            Text(tr("Menyimpan 7 cadangan terbaru. Di Mac lain: Pulihkan dari file cadangan terbaru di folder itu. Kata sandi tidak ikut (tetap di Keychain).",
+                    "Keeps the 7 latest backups. On another Mac: Restore from the newest backup in that folder. Passwords aren't included (they stay in the Keychain)."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

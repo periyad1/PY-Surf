@@ -26,6 +26,9 @@ final class AppServices {
     let passwords = PasswordStore()
     let aiPanel = AIPanelModel()
     let chromeSync = ChromeSync()
+    let journals = JournalQuality()
+    let paperAlerts = PaperAlertStore()
+    let autoBackup = AutoBackup()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

@@ -81,6 +81,27 @@ enum DataTransfer {
     // MARK: - Cadangkan
 
     static func backup() -> String? {
+        guard let data = makeBackupData() else {
+            return tr("Cadangan gagal dibuat.", "The backup couldn't be created.")
+        }
+
+        let panel = NSSavePanel()
+        panel.title = tr("Cadangkan Data PY-Surf", "Back Up PY-Surf Data")
+        let date = Date().formatted(.iso8601.year().month().day())
+        panel.nameFieldStringValue = "PY-Surf \(date).\(backupExtension)"
+        panel.allowedContentTypes = [UTType(filenameExtension: backupExtension) ?? .json]
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        do {
+            try data.write(to: url, options: .atomic)
+            return tr("Cadangan tersimpan: \(url.lastPathComponent)", "Backup saved: \(url.lastPathComponent)")
+        } catch {
+            return tr("Cadangan gagal disimpan: \(error.localizedDescription)", "The backup couldn't be saved: \(error.localizedDescription)")
+        }
+    }
+
+    /// Isi file cadangan (dipakai juga oleh Cadangan Otomatis, 1.6).
+    static func makeBackupData() -> Data? {
         // Pastikan data terbaru sudah tertulis.
         let services = AppServices.shared
         services.workspaces.saveAll()
@@ -110,23 +131,7 @@ enum DataTransfer {
             "files": files,
             "defaults": defaults,
         ]
-        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted]) else {
-            return tr("Cadangan gagal dibuat.", "The backup couldn't be created.")
-        }
-
-        let panel = NSSavePanel()
-        panel.title = tr("Cadangkan Data PY-Surf", "Back Up PY-Surf Data")
-        let date = Date().formatted(.iso8601.year().month().day())
-        panel.nameFieldStringValue = "PY-Surf \(date).\(backupExtension)"
-        panel.allowedContentTypes = [UTType(filenameExtension: backupExtension) ?? .json]
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return nil }
-        do {
-            try data.write(to: url, options: .atomic)
-            return tr("Cadangan tersimpan: \(url.lastPathComponent)", "Backup saved: \(url.lastPathComponent)")
-        } catch {
-            return tr("Cadangan gagal disimpan: \(error.localizedDescription)", "The backup couldn't be saved: \(error.localizedDescription)")
-        }
+        return try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted])
     }
 
     // MARK: - Pulihkan

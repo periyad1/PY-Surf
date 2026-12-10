@@ -164,6 +164,18 @@ final class PDFLibrary: NSObject {
         return result
     }
 
+    /// Isi PDF di pustaka (untuk Anotasi PDF, 1.6).
+    func readFile(_ relativePath: String) -> Data? {
+        withAccess { try? Data(contentsOf: $0.appendingPathComponent(relativePath)) } ?? nil
+    }
+
+    /// Tulis ulang PDF di pustaka (mis. setelah dianotasi).
+    func writeFile(_ data: Data, to relativePath: String) -> Bool {
+        (withAccess { root -> Bool in
+            (try? data.write(to: root.appendingPathComponent(relativePath), options: .atomic)) != nil
+        } ?? false) ?? false
+    }
+
     func fileExists(_ relativePath: String) -> Bool {
         withAccess { FileManager.default.fileExists(atPath: $0.appendingPathComponent(relativePath).path) } ?? false
     }

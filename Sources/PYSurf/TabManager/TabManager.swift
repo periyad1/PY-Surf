@@ -89,6 +89,8 @@ final class TabManager {
     }
     /// Permintaan membuka Jejak Sitasi (1.5).
     var citationTrail: CitationTrailRequest?
+    /// Jendela Peringatan Paper Baru (1.6).
+    var isPaperAlertsVisible = false
 
     /// Tawaran "Simpan kata sandi?" setelah login (nil = tidak ada).
     var passwordOffer: PasswordOffer?

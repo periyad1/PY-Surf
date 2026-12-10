@@ -92,6 +92,23 @@ struct AddressBarView: View {
             }
 
             if let doi = tab?.article?.doi, !doi.isEmpty {
+                JournalBadge(doi: doi, manager: manager)
+            }
+
+            if let tab, tab.isPDF {
+                Button {
+                    PDFAnnotator.open(tab: tab)
+                } label: {
+                    Image(systemName: "pencil.tip.crop.circle")
+                }
+                .buttonStyle(.borderless)
+                .focusable(false)
+                .help(tr("Anotasi PDF: sorot, garis bawah, dan catatan langsung di PDF (⇧⌘E)",
+                         "Annotate PDF: highlight, underline, and notes right in the PDF (⇧⌘E)"))
+                .accessibilityLabel(tr("Anotasi PDF", "Annotate PDF"))
+            }
+
+            if let doi = tab?.article?.doi, !doi.isEmpty {
                 Button {
                     manager.citationTrail = CitationTrailRequest(doi: doi)
                 } label: {

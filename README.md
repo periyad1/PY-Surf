@@ -37,6 +37,11 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading; tombol **Salin** dan **Tempel & Buka**, DOI bisa langsung ditempel
 - **Bookmark berkategori** (☆ atau ⌘D, kelola di ⌥⌘B), cari di halaman (⌘F), swipe trackpad, pinch zoom
+- **Kualitas jurnal**: lencana Q1–Q4 (SJR), peringatan jurnal discontinued Scopus, DOAJ, dan tombol cek SINTA
+- **Anotasi PDF** (⇧⌘E): sorot, garis bawah, catatan di PDF; salin sorotan sebagai Markdown
+- **Antrean baca**: status Akan dibaca → Dikutip + ringkasan per referensi
+- **Peringatan paper baru** (⇧⌘K) untuk topik/penulis, dengan notifikasi
+- **Cadangan otomatis** harian ke iCloud Drive/folder pilihan
 - **Jejak Sitasi** (⇧⌘J): "dikutip oleh" dan daftar pustaka sebuah artikel dari OpenAlex, tambah ke Referensi satu klik, telusuri berantai
 - **Split View** (⇧⌘D): dua tab berdampingan dalam satu jendela
 - **Panel AI** (⌥⌘I): Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM di samping halaman dengan akun Anda sendiri; **Kirim ke AI** dengan perintah siap pakai (ringkas, metode, kelemahan, tinjauan pustaka)
@@ -146,6 +151,11 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
 - Address bar for URLs and search, HTTPS indicator, loading progress; **Copy** and **Paste & Go** buttons, paste a DOI directly
+- **Journal quality**: Q1–Q4 badges (SJR), Scopus discontinued warnings, DOAJ, and a SINTA check button
+- **PDF annotation** (⇧⌘E): highlight, underline, notes in the PDF; copy highlights as Markdown
+- **Reading queue**: To read → Cited status + a summary per reference
+- **New paper alerts** (⇧⌘K) for topics/authors, with notifications
+- **Automatic daily backup** to iCloud Drive or a folder you choose
 - **Citation Trail** (⇧⌘J): an article's "cited by" and references from OpenAlex, add to References in one click, follow the chain
 - **Split View** (⇧⌘D): two tabs side by side in one window
 - **AI panel** (⌥⌘I): Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM beside the page with your own account; **Send to AI** with ready-made prompts (summarize, method, weaknesses, literature review)

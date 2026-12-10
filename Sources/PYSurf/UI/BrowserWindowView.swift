@@ -95,6 +95,9 @@ struct BrowserWindowView: View {
         .sheet(item: Binding(get: { manager.citationTrail }, set: { manager.citationTrail = $0 })) { request in
             CitationTrailView(manager: manager, doi: request.doi)
         }
+        .sheet(isPresented: Binding(get: { manager.isPaperAlertsVisible }, set: { manager.isPaperAlertsVisible = $0 })) {
+            PaperAlertsView(manager: manager)
+        }
         .navigationTitle(windowTitle)
         .focusedSceneValue(\.tabManager, manager)
         .onAppear {

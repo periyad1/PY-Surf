@@ -66,6 +66,10 @@ struct Reference: Codable, Identifiable, Hashable, Sendable {
     var addedAt = Date()
     /// PDF di pustaka, relatif terhadap folder pustaka (mis. "Disertasi/Periyadi 2024 - ….pdf").
     var pdfFile: String?
+    /// Antrean baca (1.6): nil = belum diberi status.
+    var readingStatus: ReadingStatus?
+    /// Ringkasan singkat dari pengguna (1.6).
+    var summary: String?
 
     var doiURL: String { doi.isEmpty ? "" : "https://doi.org/\(doi)" }
 

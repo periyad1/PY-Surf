@@ -2,6 +2,15 @@
 
 ## Belum dirilis
 
+## 1.6.0 — 2026-12-10
+
+- Kualitas jurnal di halaman artikel: lencana kuartil Scopus/SJR (Q1–Q4), peringatan jurnal discontinued Scopus, status DOAJ, h-index, dan tombol Cek di SINTA (data SJR & daftar discontinued diimpor sekali di Pengaturan → Riset)
+- Anotasi PDF (⇧⌘E atau ✎ di tab PDF; dari Referensi lewat klik kanan): sorotan 3 warna, garis bawah, catatan; Salin Sorotan sebagai Markdown dengan nomor halaman; anotasi tersimpan di dalam PDF
+- Antrean baca di Referensi: status Akan dibaca → Sedang dibaca → Sudah dibaca → Dikutip, ringkasan per referensi, dan saringan status
+- Peringatan paper baru (⇧⌘K): ikuti topik atau penulis, diperiksa seminggu sekali lewat OpenAlex, dengan notifikasi
+- Cadangan otomatis harian ke folder pilihan (mis. iCloud Drive), 7 cadangan terbaru disimpan
+- Bantuan → Kirim Masukan atau Laporkan Masalah: formulir GitHub berisi versi PY-Surf & macOS
+
 ## 1.5.0 — 2026-12-10
 
 - Jejak Sitasi (⇧⌘J atau ⛬ di address bar): paper yang mengutip artikel ini dan daftar pustakanya dari OpenAlex, urut dari yang paling banyak dikutip; tambah ke Referensi satu klik dan telusuri berantai (snowballing)

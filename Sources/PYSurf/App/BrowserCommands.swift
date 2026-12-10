@@ -96,6 +96,13 @@ struct BrowserCommands: Commands {
             }
             .keyboardShortcut("?", modifiers: .command)
 
+            Button(tr("Kirim Masukan atau Laporkan Masalah…", "Send Feedback or Report a Problem…")) {
+                if let url = FeedbackLink.url() {
+                    openWindow(id: WindowID.main)
+                    services.mainManager.newTab(url: url)
+                }
+            }
+
             Button(tr("Tampilkan Sambutan", "Show Welcome")) {
                 WelcomeGuide.shared.show()
                 openWindow(id: WindowID.welcome)
@@ -377,6 +384,18 @@ struct BrowserCommands: Commands {
 
             Button(tr("Jejak Sitasi…", "Citation Trail…")) { manager.showCitationTrail() }
                 .keyboardShortcut("j", modifiers: [.command, .shift])
+
+            Button(tr("Anotasi PDF…", "Annotate PDF…")) {
+                guard let tab = manager.selectedTab, tab.isPDF else { NSSound.beep(); return }
+                PDFAnnotator.open(tab: tab)
+            }
+            .keyboardShortcut("e", modifiers: [.command, .shift])
+
+            Button(tr("Peringatan Paper Baru…", "New Paper Alerts…")) {
+                openWindow(id: WindowID.main)
+                services.mainManager.isPaperAlertsVisible = true
+            }
+            .keyboardShortcut("k", modifiers: [.command, .shift])
 
             Divider()
 

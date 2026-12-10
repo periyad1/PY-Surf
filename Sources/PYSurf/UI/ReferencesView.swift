@@ -19,6 +19,7 @@ struct ReferencesView: View {
     @State private var query = ""
     @State private var feedback: String?
     @State private var confirmClear = false
+    @State private var readingFilter: ReadingFilter = .all
 
     private var workspaceID: UUID { viewedWorkspaceID ?? workspaces.activeID }
 
@@ -30,11 +31,13 @@ struct ReferencesView: View {
 
     private var filtered: [Reference] {
         let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !text.isEmpty else { return allReferences }
-        return allReferences.filter { ref in
+        let byStatus = allReferences.filter { readingFilter.matches($0) }
+        guard !text.isEmpty else { return byStatus }
+        return byStatus.filter { ref in
             ref.title.lowercased().contains(text)
                 || ref.container.lowercased().contains(text)
                 || ref.doi.lowercased().contains(text)
+                || (ref.summary?.lowercased().contains(text) ?? false)
                 || ref.authors.contains { $0.family.lowercased().contains(text) }
         }
     }
@@ -89,6 +92,16 @@ struct ReferencesView: View {
             await services.scholarly.checkAll(allReferences.map(\.doi))
         }
         .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Picker(tr("Status baca", "Reading status"), selection: $readingFilter) {
+                    Text(tr("Semua status", "All statuses")).tag(ReadingFilter.all)
+                    ForEach(ReadingStatus.allCases) { status in
+                        Text("\(status.title) (\(allReferences.filter { $0.readingStatus == status }.count))").tag(ReadingFilter.status(status))
+                    }
+                    Text(tr("Belum diberi status", "No status")).tag(ReadingFilter.unset)
+                }
+                .help(tr("Saring menurut status baca", "Filter by reading status"))
+            }
             ToolbarItem(placement: .navigation) {
                 Picker(tr("Workspace", "Workspace"), selection: Binding(
                     get: { workspaceID },
@@ -192,10 +205,21 @@ private struct ReferenceRow: View {
     var body: some View {
         let formatted = CitationFormatter.format(reference, style: style)
         HStack(alignment: .top, spacing: 10) {
-            Text(formatted.attributed)
-                .font(style.isFormatted ? .callout : .system(.caption, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            ReadingStatusMenu(reference: reference, store: store, workspaceID: workspaceID)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(formatted.attributed)
+                    .font(style.isFormatted ? .callout : .system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                if let summary = reference.summary {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                        .textSelection(.enabled)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if let scholarly, scholarly.isProblematic || scholarly.hasCorrection {
                 let serious = scholarly.isProblematic
@@ -266,6 +290,9 @@ private struct ReferenceRow: View {
                 Button(tr("Buka Artikel", "Open Article")) { openURL(link) }
             }
             if let pdf {
+                Button(tr("Anotasi PDF…", "Annotate PDF…")) {
+                    PDFAnnotator.open(libraryFile: pdf, title: reference.title)
+                }
                 Button(tr("Buka PDF", "Open PDF")) { library.open(pdf) }
                 Button(tr("Tampilkan PDF di Finder", "Show PDF in Finder")) { library.reveal(pdf) }
             }

@@ -12,6 +12,8 @@ let package = Package(
                 .linkedFramework("WebKit"),
                 .linkedFramework("LocalAuthentication"),
                 .linkedFramework("Security"),
+                .linkedFramework("PDFKit"),
+                .linkedFramework("UserNotifications"),
             ]
         )
     ]

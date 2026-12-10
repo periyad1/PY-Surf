@@ -194,6 +194,43 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 - Tidak semua halaman cocok, misalnya beranda situs atau halaman login. Bila tidak bisa, muncul pemberitahuan singkat.
 - Highlight dan sitasi tetap dibuat dari halaman aslinya.
 
+### Kualitas jurnal (Q1–Q4, SINTA, discontinued)
+
+**Manfaat:** langsung tahu mutu jurnal sebuah artikel, saat memilih rujukan maupun jurnal tujuan publikasi.
+
+- Di halaman artikel ber-DOI muncul lencana di address bar: **Q1/Q2/Q3/Q4** (kuartil Scopus/SJR, hijau → oranye) dan **Scopus ✕** merah bila jurnalnya ada di daftar yang dikeluarkan dari Scopus (*discontinued*).
+- Klik lencananya untuk rincian: penerbit, ISSN, SJR, status **DOAJ**, h-index, rata-rata sitasi 2 tahun, serta tombol **Cek di SINTA**, **SCImago**, dan **Scopus**.
+- **Sekali atur (Pengaturan → Riset → Kualitas jurnal):**
+  - **Kuartil SJR:** buka scimagojr.com → *Journal Rankings* → **Download data** (gratis), lalu **Impor File SCImago…**.
+  - **Discontinued Scopus:** unduh daftar *Discontinued titles* dari situs Scopus (Elsevier), buka di Excel/Numbers, **simpan sebagai CSV**, lalu **Impor Daftar (CSV)…**.
+  - Perbarui setahun sekali.
+- Peringkat **SINTA** tidak punya data terbuka, jadi dicek langsung di situs SINTA lewat tombol **Cek di SINTA** (dicari dengan ISSN).
+
+### Anotasi PDF
+
+**Manfaat:** membaca dan menandai PDF jurnal tanpa aplikasi lain, dan catatannya tetap tersimpan di PDF.
+
+- Di tab PDF, klik **✎** di address bar atau tekan **⇧⌘E**. Dari **Referensi**: klik kanan → **Anotasi PDF…** (untuk PDF yang sudah disimpan ke proyek).
+- Blok teks, lalu pilih **sorotan kuning/hijau/biru** atau **garis bawah**. **Catatan** menambah catatan tempel; **penghapus** membuang anotasi pada teks terpilih.
+- **Salin Sorotan** menyalin semua sorotan dan catatan sebagai daftar Markdown lengkap dengan nomor halaman dan judul/DOI, siap ditempel ke Catatan, Word, atau Notion.
+- **Simpan (⌘S):** PDF dari pustaka proyek ditimpa dengan versi beranotasi; PDF dari web disimpan ke lokasi pilihan Anda. Anotasi tersimpan di dalam file PDF, jadi terlihat juga di Preview, Adobe Reader, dan Zotero.
+
+### Antrean baca
+
+**Manfaat:** mengelola puluhan paper untuk tinjauan pustaka atau disertasi.
+
+- Di jendela **Referensi**, klik ikon status di kiri setiap referensi: **Akan dibaca → Sedang dibaca → Sudah dibaca → Dikutip**.
+- **Tulis Ringkasan…** (di menu yang sama) menyimpan ringkasan singkat yang tampil di bawah sitasinya dan ikut dicari.
+- Saring daftar dengan pilihan status di toolbar (lengkap dengan jumlahnya).
+
+### Peringatan paper baru
+
+**Manfaat:** tidak ketinggalan publikasi terbaru di topik atau dari penulis yang Anda ikuti.
+
+- **Riset → Peringatan Paper Baru…** (**⇧⌘K**). Pilih **Topik** (kata kunci, dicari di judul & abstrak) atau **Penulis**, lalu **Tambah**.
+- PY-Surf memeriksa saat dibuka dan seminggu sekali, lalu memberi **notifikasi** bila ada paper baru (izinkan notifikasi saat diminta). Angka biru menandai paper yang belum dilihat.
+- Klik sebuah peringatan untuk melihat paper 45 hari terakhir; **Buka** membukanya di tab. Klik kanan untuk memeriksa sekarang atau menghapus.
+
 ### Jejak Sitasi
 
 **Manfaat:** menelusuri literatur dengan cepat (*snowballing*) untuk tinjauan pustaka.
@@ -481,7 +518,10 @@ PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 | Nomor DOI (cek versi gratis & retraksi) | Cache 7 hari di Mac Anda | OpenAlex dan Crossref. **Bisa dimatikan** |
 | Kata kunci yang diketik di address bar (saran pencarian) | — | Mesin pencari pilihan Anda. **Bisa dimatikan**; tidak pernah di jendela private, untuk alamat, atau untuk DOI |
 | Kata sandi tersimpan | Keychain Mac Anda (terenkripsi) | Tidak ke mana pun |
-| Jejak Sitasi | — | OpenAlex (hanya nomor DOI) |
+| Jejak Sitasi, kualitas jurnal | — | OpenAlex (hanya nomor DOI / ID jurnal) |
+| Data kuartil SJR & daftar discontinued | Mac Anda (file yang Anda impor) | Tidak ke mana pun |
+| Peringatan paper baru | Mac Anda | OpenAlex (hanya kata kunci / nama penulis) |
+| Cadangan otomatis | Folder pilihan Anda (mis. iCloud Drive) | Hanya ke layanan folder itu |
 | Riwayat, pencarian, dan bookmark yang diambil dari Chrome | Mac Anda (dibaca dari profil Chrome) | Tidak ke mana pun |
 | Teks halaman yang Anda kirim lewat **Kirim ke AI** | — | AI pilihan Anda di panel AI, hanya saat Anda menekan Kirim |
 | Pemeriksaan pembaruan | — | GitHub (hanya nomor versi terbaru) |
@@ -524,6 +564,11 @@ Lalu di PY-Surf: **Impor BibTeX/RIS…** Referensi masuk ke **workspace yang sed
 
 - **Cadangkan…** menyimpan semua workspace, tab, referensi, catatan, highlight, bookmark, riwayat, dan pengaturan utama ke satu file `.pysurf-backup`. Simpan di flashdisk atau cloud.
 - **Pulihkan…** memilih file cadangan. PY-Surf menutup diri; **buka lagi**, dan data yang dipulihkan langsung terpakai. *Data yang ada saat ini akan diganti.*
+- **Cadangan otomatis:** **Pilih Folder…** (mis. di iCloud Drive atau Google Drive), dan PY-Surf mencadangkan sendiri sehari sekali, menyimpan 7 cadangan terbaru. Untuk pindah ke Mac lain, pasang PY-Surf di sana lalu **Pulihkan…** dari cadangan terbaru di folder itu. Kata sandi tidak ikut (tetap di Keychain; pindahkan lewat Ekspor/Impor CSV).
+
+### Kirim masukan
+
+**Bantuan → Kirim Masukan atau Laporkan Masalah…** membuka formulir GitHub yang sudah berisi versi PY-Surf dan macOS Anda. Tulis masalah atau usulannya, lalu kirim (perlu akun GitHub gratis). Tidak ada data yang terkirim otomatis.
 - **PDF tidak ikut dicadangkan.** Cukup salin folder pustaka PDF Anda.
 
 **Pindah ke Mac baru:** cadangkan di Mac lama → pasang PY-Surf di Mac baru → pulihkan → salin folder PDF → pilih folder itu lagi di **Pengaturan → Riset**.
@@ -568,6 +613,8 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⌥⌘I | Buka/tutup panel AI |
 | ⇧⌘J | Jejak Sitasi |
 | ⇧⌘D | Split View |
+| ⇧⌘E | Anotasi PDF |
+| ⇧⌘K | Peringatan paper baru |
 | ⇧⌥⌘I | Kirim ke AI: ringkas artikel ini |
 | ⌘P | Cetak |
 
