@@ -50,6 +50,13 @@ struct ReaderOverlay: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
+                Button {
+                    manager.saveReaderPDF()
+                } label: {
+                    Image(systemName: "arrow.down.doc")
+                }
+                .help(tr("Simpan Mode Baca sebagai PDF (⇧⌘S)", "Save Reader as PDF (⇧⌘S)"))
+                .accessibilityLabel(tr("Simpan sebagai PDF", "Save as PDF"))
                 Button(tr("Tutup", "Close")) { manager.readerArticle = nil }
                     .keyboardShortcut(.cancelAction)
                     .help(tr("Kembali ke halaman asli (esc atau ⌥⌘R)", "Back to the original page (esc or ⌥⌘R)"))

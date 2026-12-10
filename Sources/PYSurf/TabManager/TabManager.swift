@@ -31,6 +31,8 @@ final class TabManager {
     var selectedID: UUID? {
         didSet {
             guard oldValue != selectedID, !isRestoring else { return }
+            // Split view: memilih tab yang tampil di kanan = tukar posisi kiri/kanan.
+            if let splitTabID, selectedID == splitTabID { self.splitTabID = oldValue }
             readerArticle = nil   // Mode Baca milik tab sebelumnya
             tabs.first { $0.id == oldValue }?.lastActive = Date()
             if let tab = selectedTab {
@@ -77,6 +79,17 @@ final class TabManager {
     var readerArticle: ReaderArticle?
     /// Sebentar true bila halaman ini tidak bisa ditampilkan dalam Mode Baca.
     var readerUnavailable = false
+    /// Split view (1.5): tab yang tampil di sebelah kanan tab aktif (nil = tidak split).
+    var splitTabID: UUID? {
+        didSet { splitTab?.resumeIfSuspended() }
+    }
+    var splitTab: BrowserTab? {
+        guard let splitTabID, splitTabID != selectedID else { return nil }
+        return tabs.first { $0.id == splitTabID }
+    }
+    /// Permintaan membuka Jejak Sitasi (1.5).
+    var citationTrail: CitationTrailRequest?
+
     /// Tawaran "Simpan kata sandi?" setelah login (nil = tidak ada).
     var passwordOffer: PasswordOffer?
     /// Dinaikkan oleh menu Isi Kata Sandi (⌥⌘A) untuk membuka pilihan akun di tombol 🔑.
@@ -231,6 +244,7 @@ final class TabManager {
         if let url = tab.displayURL { recentlyClosed.append(url) }
         tab.webView.stopLoading()
         tabs.remove(at: index)
+        if splitTabID == tab.id { splitTabID = nil }
 
         if tabs.isEmpty {
             newTab()

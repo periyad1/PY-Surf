@@ -189,9 +189,30 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 - Klik **📄** di address bar, atau tekan **⌥⌘R** (menu **View → Mode Baca**).
 - Atur **ukuran huruf** (A− / A+), jenis huruf **Serif/Sans**, dan tema **Terang, Sepia, atau Gelap**. Pilihan Anda diingat.
 - Mengklik tautan di dalam Mode Baca membuka tautan itu di tab.
+- **Simpan sebagai PDF** (tombol ⬇︎📄 di bilah Mode Baca, atau **⇧⌘S** selagi Mode Baca terbuka): PDF bersih berisi teks artikel saja, tema terang, dengan ukuran dan jenis huruf pilihan Anda.
 - **Tutup** atau tekan **esc** untuk kembali ke halaman aslinya.
 - Tidak semua halaman cocok, misalnya beranda situs atau halaman login. Bila tidak bisa, muncul pemberitahuan singkat.
 - Highlight dan sitasi tetap dibuat dari halaman aslinya.
+
+### Jejak Sitasi
+
+**Manfaat:** menelusuri literatur dengan cepat (*snowballing*) untuk tinjauan pustaka.
+
+- Di halaman artikel yang punya DOI, klik **⛬** (Jejak Sitasi) di address bar atau tekan **⇧⌘J** (menu **Riset → Jejak Sitasi…**).
+- **Dikutip oleh:** paper yang mengutip artikel ini, diurutkan dari yang paling banyak dikutip (penelusuran *ke depan*).
+- **Daftar pustaka:** paper yang dikutip artikel ini (penelusuran *ke belakang*).
+- Tiap baris: **Buka** (di tab baru), **+ Referensi** (langsung masuk ke Referensi workspace aktif, lengkap dari doi.org), dan **⑂** untuk menelusuri jejak paper itu. Tombol **←** kembali ke jejak sebelumnya.
+- Saring hasil dengan kata pada judul, penulis, atau jurnal; **Muat lagi** untuk 25 paper berikutnya.
+- Data dari **OpenAlex** (gratis dan terbuka); hanya nomor DOI yang dikirim. Paper yang sangat baru atau tanpa DOI bisa belum tersedia.
+
+### Split View
+
+**Manfaat:** membaca paper sambil menulis di Google Docs atau Overleaf, atau membandingkan dua artikel, dalam satu jendela.
+
+- Tekan **⇧⌘D** (menu **Navigasi → Split View**): tab yang terakhir Anda buka tampil di sebelah kanan. Atau klik kanan sebuah tab → **Buka di Sebelah Kanan**.
+- Seret garis tengah untuk mengatur lebar kiri/kanan.
+- Address bar mengendalikan tab **kiri**. Klik **⇄** di kepala tab kanan untuk menukar posisi; **✕** menutup split view (tabnya tetap ada).
+- Tab di kanan tidak ditidurkan selama tampil. Panel AI tetap bisa dibuka di sampingnya.
 
 ### Kata sandi tersimpan
 
@@ -232,6 +253,7 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
   - **Kata kunci yang dicari** di Chrome muncul sebagai saran saat Anda mengetik di address bar PY-Surf.
   - **Bookmark baru** dari Chrome masuk dengan kategori **Chrome** atau **Chrome – nama folder** (bisa dimatikan). Bookmark yang Anda hapus di PY-Surf tidak muncul lagi.
 - Punya beberapa profil Chrome? Pilih profilnya di pengaturan yang sama.
+- **Ambil Tab dari Chrome** (menu **Navigasi**, atau tombol di pengaturan yang sama): semua tab yang sedang terbuka di Chrome ditambahkan ke PY-Surf sebagai tab "tidur", baru dimuat saat dibuka sehingga tidak langsung memakan RAM. Pertama kali, macOS meminta izin agar PY-Surf boleh mengakses Chrome (**Pengaturan Sistem → Privasi & Keamanan → Otomasi**).
 - **Hapus Riwayat dari Chrome** membuang semua riwayat dan pencarian yang diambil dari Chrome, tanpa menyentuh riwayat PY-Surf sendiri.
 
 **Batasan:** satu arah (Chrome → PY-Surf) dan hanya Chrome di Mac yang sama. Chrome di HP/Mac lain dan akun Google tidak bisa disinkron, karena Chrome Sync milik Google tertutup untuk browser lain. Kata sandi Chrome tidak dibaca; pindahkan lewat **Ekspor CSV → Impor CSV** (lihat *Kata sandi tersimpan*). PY-Surf tidak pernah mengubah data Chrome.
@@ -459,6 +481,7 @@ PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 | Nomor DOI (cek versi gratis & retraksi) | Cache 7 hari di Mac Anda | OpenAlex dan Crossref. **Bisa dimatikan** |
 | Kata kunci yang diketik di address bar (saran pencarian) | — | Mesin pencari pilihan Anda. **Bisa dimatikan**; tidak pernah di jendela private, untuk alamat, atau untuk DOI |
 | Kata sandi tersimpan | Keychain Mac Anda (terenkripsi) | Tidak ke mana pun |
+| Jejak Sitasi | — | OpenAlex (hanya nomor DOI) |
 | Riwayat, pencarian, dan bookmark yang diambil dari Chrome | Mac Anda (dibaca dari profil Chrome) | Tidak ke mana pun |
 | Teks halaman yang Anda kirim lewat **Kirim ke AI** | — | AI pilihan Anda di panel AI, hanya saat Anda menekan Kirim |
 | Pemeriksaan pembaruan | — | GitHub (hanya nomor versi terbaru) |
@@ -543,6 +566,8 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⇧⌘S | Simpan halaman sebagai PDF |
 | ⌥⌘A | Isi kata sandi tersimpan |
 | ⌥⌘I | Buka/tutup panel AI |
+| ⇧⌘J | Jejak Sitasi |
+| ⇧⌘D | Split View |
 | ⇧⌥⌘I | Kirim ke AI: ringkas artikel ini |
 | ⌘P | Cetak |
 

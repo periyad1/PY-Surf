@@ -68,6 +68,13 @@ struct TabBarView: View {
                                 }
                                 Divider()
                             }
+                            if tab.id != manager.selectedID {
+                                Button(manager.splitTabID == tab.id ? tr("Tutup Split View", "Close Split View")
+                                                                    : tr("Buka di Sebelah Kanan (Split View)", "Open on the Right (Split View)")) {
+                                    if manager.splitTabID == tab.id { manager.closeSplit() } else { manager.openInSplit(tab) }
+                                }
+                                Divider()
+                            }
                             Button(tr("Tutup Tab", "Close Tab")) { manager.close(tab) }
                                 .disabled(tab.isPinned)
                             Button(tr("Tidurkan Tab", "Put Tab to Sleep")) {

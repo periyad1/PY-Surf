@@ -31,7 +31,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.4.0</string>
+	<string>1.5.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -47,7 +47,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>21</string>
+	<string>22</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>
@@ -62,5 +62,7 @@
 	<string>Situs web yang Anda buka di PY-Surf meminta akses mikrofon, misalnya untuk panggilan video atau rekaman suara. / A website you opened in PY-Surf is asking to use the microphone, for example for a call or voice recording.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>PY-Surf membaca daftar tab yang terbuka di Google Chrome agar bisa dibuka di PY-Surf (menu Navigasi → Ambil Tab dari Chrome).</string>
 </dict>
 </plist>

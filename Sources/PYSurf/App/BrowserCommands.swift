@@ -309,6 +309,24 @@ struct BrowserCommands: Commands {
                 services.mainManager.isWorkspaceSearchVisible = true
             }
             .keyboardShortcut("a", modifiers: [.command, .shift])
+
+            Divider()
+
+            // Tanpa .disabled: status menu tidak selalu ikut diperbarui (lihat 1.1.0).
+            Button(tr("Split View", "Split View")) {
+                guard manager.tabs.count > 0 else { NSSound.beep(); return }
+                manager.toggleSplitView()
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+
+            Button(tr("Tukar Kiri–Kanan", "Swap Left and Right")) { manager.swapSplit() }
+
+            Divider()
+
+            Button(tr("Ambil Tab dari Chrome", "Get Tabs from Chrome")) {
+                guard !manager.isPrivate else { NSSound.beep(); return }
+                services.chromeSync.importOpenTabs(into: manager)
+            }
         }
 
         // MARK: Menu Workspace
@@ -356,6 +374,9 @@ struct BrowserCommands: Commands {
 
             Button(tr("Simpan PDF ke Proyek…", "Save PDF to Project…")) { manager.requestCitation() }
                 .disabled(manager.isPrivate)
+
+            Button(tr("Jejak Sitasi…", "Citation Trail…")) { manager.showCitationTrail() }
+                .keyboardShortcut("j", modifiers: [.command, .shift])
 
             Divider()
 

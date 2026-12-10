@@ -189,9 +189,30 @@ To save somewhere else just once without changing the setting: right-click → *
 - Click **📄** in the address bar, or press **⌥⌘R** (**View → Show Reader**).
 - Adjust the **text size** (A− / A+), **Serif/Sans** typeface, and **Light, Sepia, or Dark** theme. Your choices are remembered.
 - Clicking a link inside Reader opens it in the tab.
+- **Save as PDF** (the ⬇︎📄 button in the Reader bar, or **⇧⌘S** while Reader is open): a clean PDF with just the article text, light theme, in your chosen text size and typeface.
 - **Close** or press **esc** to return to the original page.
 - Not every page fits, e.g. a site's home page or a login page. If it can't, a short notice appears.
 - Highlights and citations still come from the original page.
+
+### Citation Trail
+
+**Why:** trace the literature quickly (*snowballing*) for a literature review.
+
+- On an article page with a DOI, click **⛬** (Citation Trail) in the address bar or press **⇧⌘J** (**Research → Citation Trail…**).
+- **Cited by:** papers that cite this article, most cited first (*forward* search).
+- **References:** papers this article cites (*backward* search).
+- Each row: **Open** (in a new tab), **+ Reference** (added straight to the active workspace's References, complete from doi.org), and **⑂** to follow that paper's trail. **←** goes back to the previous trail.
+- Filter by words in the title, author, or journal; **Load more** for the next 25 papers.
+- Data from **OpenAlex** (free and open); only the DOI is sent. Very new papers or papers without a DOI may not be available yet.
+
+### Split View
+
+**Why:** read a paper while writing in Google Docs or Overleaf, or compare two articles, in one window.
+
+- Press **⇧⌘D** (**Navigate → Split View**): the tab you used last appears on the right. Or right-click a tab → **Open on the Right**.
+- Drag the middle line to set the left/right width.
+- The address bar controls the **left** tab. Click **⇄** in the right tab's header to swap; **✕** closes split view (the tab stays open).
+- The right tab isn't put to sleep while it's showing. The AI panel can still open beside it.
 
 ### Saved passwords
 
@@ -232,6 +253,7 @@ To save somewhere else just once without changing the setting: right-click → *
   - **Search terms** from Chrome appear as suggestions while you type in PY-Surf's address bar.
   - **New bookmarks** from Chrome arrive in the **Chrome** or **Chrome – folder name** categories (can be turned off). Bookmarks you delete in PY-Surf don't come back.
 - Several Chrome profiles? Choose the profile in the same settings.
+- **Get Tabs from Chrome** (**Navigate** menu, or the button in the same settings): every tab open in Chrome is added to PY-Surf as a sleeping tab that only loads when you open it, so it doesn't use RAM right away. The first time, macOS asks to let PY-Surf access Chrome (**System Settings → Privacy & Security → Automation**).
 - **Remove Chrome History** removes all history and searches taken from Chrome, without touching PY-Surf's own history.
 
 **Limits:** one way (Chrome → PY-Surf) and only Chrome on the same Mac. Chrome on your phone/other Macs and your Google account can't be synced, because Google's Chrome Sync is closed to other browsers. Chrome passwords aren't read; move them with **Export CSV → Import CSV** (see *Saved passwords*). PY-Surf never changes Chrome's data.
@@ -459,6 +481,7 @@ PY-Surf is designed to stay light even with dozens of tabs open:
 | DOI (free-version & retraction check) | 7-day cache on your Mac | OpenAlex and Crossref. **Can be turned off** |
 | Keywords typed in the address bar (search suggestions) | — | Your chosen search engine. **Can be turned off**; never in private windows, for addresses, or for DOIs |
 | Saved passwords | Your Mac Keychain (encrypted) | Nowhere |
+| Citation Trail | — | OpenAlex (DOI only) |
 | History, searches, and bookmarks taken from Chrome | Your Mac (read from the Chrome profile) | Nowhere |
 | Page text you send with **Send to AI** | — | The AI you chose in the AI panel, only when you press Send |
 | Update check | — | GitHub (latest version number only) |
@@ -543,6 +566,8 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⇧⌘S | Save page as PDF |
 | ⌥⌘A | Fill in saved password |
 | ⌥⌘I | Show/hide the AI panel |
+| ⇧⌘J | Citation Trail |
+| ⇧⌘D | Split View |
 | ⇧⌥⌘I | Send to AI: summarize this article |
 | ⌘P | Print |
 

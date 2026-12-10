@@ -372,6 +372,11 @@ private struct ChromeSyncSection: View {
                     }
                 }
                 Toggle(tr("Ambil juga bookmark baru dari Chrome", "Also bring in new Chrome bookmarks"), isOn: $sync.syncBookmarks)
+                LabeledContent(tr("Tab yang sedang terbuka di Chrome", "Tabs open in Chrome right now")) {
+                    Button(tr("Ambil Tab dari Chrome", "Get Tabs from Chrome")) {
+                        sync.importOpenTabs(into: AppServices.shared.mainManager)
+                    }
+                }
                 HStack {
                     Button(tr("Sinkron Sekarang", "Sync Now")) { sync.syncNow() }
                     Button(tr("Hapus Riwayat dari Chrome", "Remove Chrome History")) { sync.removeImportedHistory() }

@@ -2,6 +2,13 @@
 
 ## Belum dirilis
 
+## 1.5.0 — 2026-12-10
+
+- Jejak Sitasi (⇧⌘J atau ⛬ di address bar): paper yang mengutip artikel ini dan daftar pustakanya dari OpenAlex, urut dari yang paling banyak dikutip; tambah ke Referensi satu klik dan telusuri berantai (snowballing)
+- Split View (⇧⌘D, atau klik kanan tab → Buka di Sebelah Kanan): dua tab berdampingan, garis tengah bisa diseret, tukar kiri–kanan
+- Simpan PDF dari Mode Baca (tombol di bilah Mode Baca, atau ⇧⌘S saat Mode Baca terbuka): teks artikel bersih tanpa iklan
+- Ambil Tab dari Chrome (menu Navigasi): semua tab yang terbuka di Chrome masuk ke PY-Surf sebagai tab tidur, tidak langsung memakan RAM
+
 ## 1.4.0 — 2026-12-10
 
 - Panel AI (⌥⌘I atau ✨ di toolbar): Gemini, ChatGPT, Claude, Perplexity, Copilot, atau NotebookLM di samping halaman dengan akun Anda sendiri, tanpa kunci API; lebarnya bisa diubah

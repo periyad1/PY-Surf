@@ -91,6 +91,19 @@ struct AddressBarView: View {
                 ScholarlyBadges(tab: tab, manager: manager)
             }
 
+            if let doi = tab?.article?.doi, !doi.isEmpty {
+                Button {
+                    manager.citationTrail = CitationTrailRequest(doi: doi)
+                } label: {
+                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                }
+                .buttonStyle(.borderless)
+                .focusable(false)
+                .help(tr("Jejak Sitasi: siapa yang mengutip artikel ini, dan apa yang dikutipnya (⇧⌘J)",
+                         "Citation Trail: who cites this article, and what it cites (⇧⌘J)"))
+                .accessibilityLabel(tr("Jejak Sitasi", "Citation Trail"))
+            }
+
             if let tab, tab.displayURL != nil, !tab.isPDF {
                 Button {
                     manager.toggleReader()

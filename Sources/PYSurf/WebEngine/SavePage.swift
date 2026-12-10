@@ -17,7 +17,7 @@ extension BrowserTab {
     }
 
     /// Nama file aman dari judul halaman.
-    private var suggestedFileStem: String {
+    var suggestedFileStem: String {
         let base = title.isEmpty ? (displayURL?.host() ?? "Halaman") : title
         let cleaned = base.replacingOccurrences(of: "[/:\\\\?%*|\"<>]", with: "-", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -91,7 +91,19 @@ extension BrowserTab {
 extension TabManager {
     func saveSelectedPage(as format: BrowserTab.SaveFormat) {
         guard let tab = selectedTab else { return }
+        // Mode Baca terbuka: simpan versi bersihnya (1.5).
+        if format == .pdf, let article = readerArticle, article.pageURL == tab.displayURL {
+            saveReaderPDF()
+            return
+        }
         Task { await tab.savePage(as: format) }
+    }
+
+    /// PDF dari Mode Baca: teks artikel bersih tanpa iklan/menu, tema terang, huruf sesuai pilihan.
+    func saveReaderPDF() {
+        guard let article = readerArticle, let tab = selectedTab else { return }
+        let stem = tab.suggestedFileStem
+        Task { await ReaderPDF.save(article, fileStem: stem) }
     }
 
     /// Nyalakan/matikan alat pengembang untuk semua tab di jendela ini.
@@ -106,5 +118,69 @@ enum DeveloperTools {
     static func apply(_ enabled: Bool, to webView: WKWebView) {
         webView.isInspectable = enabled
         webView.configuration.preferences.setValue(enabled, forKey: "developerExtrasEnabled")
+    }
+}
+
+// MARK: - PDF dari Mode Baca (1.5)
+
+@MainActor
+enum ReaderPDF {
+    static func save(_ article: ReaderArticle, fileStem: String) async {
+        let defaults = UserDefaults.standard
+        let fontSize = defaults.object(forKey: "readerFontSize") as? Int ?? 19
+        let serif = defaults.object(forKey: "readerSerif") as? Bool ?? true
+        let html = Reader.html(for: article, theme: .light, fontSize: fontSize, serif: serif)
+
+        // Penampil sementara di luar layar: JavaScript mati, tanpa cookie.
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.defaultWebpagePreferences.allowsContentJavaScript = false
+        let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 820, height: 1100), configuration: config)
+        let waiter = LoadWaiter()
+        view.navigationDelegate = waiter
+        view.loadHTMLString(html, baseURL: article.pageURL)
+        await waiter.wait(timeout: 15)
+        try? await Task.sleep(for: .milliseconds(300))   // beri waktu gambar tampil
+
+        guard let data = try? await view.pdf(configuration: WKPDFConfiguration()), !data.isEmpty else {
+            BrowserTab.showSaveProblem(tr("Mode Baca tidak bisa diubah menjadi PDF.", "Reader view could not be turned into a PDF."))
+            return
+        }
+        let panel = NSSavePanel()
+        panel.title = tr("Simpan Mode Baca sebagai PDF", "Save Reader as PDF")
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        panel.nameFieldStringValue = fileStem + ".pdf"
+        panel.allowedContentTypes = [.pdf]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+
+    /// Menunggu halaman selesai dimuat (atau gagal / batas waktu).
+    private final class LoadWaiter: NSObject, WKNavigationDelegate {
+        private var continuation: CheckedContinuation<Void, Never>?
+        private var finished = false
+
+        func wait(timeout: Double) async {
+            if finished { return }
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                self.continuation = continuation
+                DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in self?.finish() }
+            }
+        }
+
+        private func finish() {
+            finished = true
+            continuation?.resume()
+            continuation = nil
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { finish() }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { finish() }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { finish() }
     }
 }

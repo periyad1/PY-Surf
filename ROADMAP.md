@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** ✅ v1.4 — berikutnya 1.5 · **Pembaruan terakhir:** 9 Desember 2026
+**Status:** ✅ v1.5 — berikutnya 1.6 · **Pembaruan terakhir:** 9 Desember 2026
 
 ---
 
@@ -161,6 +161,10 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 
 **1.3 — Rencana**
 - [x] Indikator RAM di toolbar dengan rincian per tab
+- [x] Jejak Sitasi: dikutip oleh & daftar pustaka dari OpenAlex (1.5)
+- [x] Split view dua tab (1.5)
+- [x] Simpan PDF dari Mode Baca (1.5)
+- [x] Ambil tab yang terbuka di Chrome (1.5)
 - [x] Sinkron satu arah dari Chrome di Mac yang sama: riwayat, pencarian, bookmark (1.4)
 - [x] Panel AI di samping (Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM) dengan "Kirim ke AI" (1.4)
 - [ ] Izin kamera/mikrofon per situs

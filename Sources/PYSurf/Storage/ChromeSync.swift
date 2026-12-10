@@ -428,3 +428,64 @@ final class ChromeSync {
         return out
     }
 }
+
+// MARK: - Ambil tab yang terbuka di Chrome (1.5)
+
+extension ChromeSync {
+    /// Semua tab yang sedang terbuka di Chrome menjadi tab "tidur" di PY-Surf (dimuat saat dibuka,
+    /// jadi tidak langsung memakan RAM). Memakai AppleScript; macOS meminta izin sekali.
+    func importOpenTabs(into manager: TabManager) {
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.google.Chrome").first != nil else {
+            Self.inform(tr("Chrome tidak sedang berjalan", "Chrome isn't running"),
+                        tr("Buka Chrome dulu, lalu coba lagi.", "Open Chrome first, then try again."))
+            return
+        }
+        let source = """
+        tell application id "com.google.Chrome"
+            set out to ""
+            repeat with w in windows
+                repeat with t in tabs of w
+                    set out to out & (URL of t) & tab & (title of t) & linefeed
+                end repeat
+            end repeat
+            return out
+        end tell
+        """
+        var error: NSDictionary?
+        guard let result = NSAppleScript(source: source)?.executeAndReturnError(&error), error == nil else {
+            let code = (error?[NSAppleScript.errorNumber] as? Int) ?? 0
+            if code == -1743 {
+                Self.inform(tr("PY-Surf belum diizinkan mengakses Chrome", "PY-Surf isn't allowed to control Chrome yet"),
+                            tr("Buka Pengaturan Sistem → Privasi & Keamanan → Otomasi, lalu nyalakan Google Chrome di bawah PY-Surf.",
+                               "Open System Settings → Privacy & Security → Automation, then turn on Google Chrome under PY-Surf."))
+            } else {
+                Self.inform(tr("Tab Chrome tidak bisa diambil", "Couldn't get Chrome's tabs"),
+                            (error?[NSAppleScript.errorMessage] as? String) ?? "")
+            }
+            return
+        }
+        let open = Set(manager.tabs.compactMap { $0.displayURL?.absoluteString })
+        var added = 0
+        for line in (result.stringValue ?? "").split(separator: "\n") {
+            let parts = line.split(separator: "\t", maxSplits: 1).map(String.init)
+            guard let raw = parts.first, let url = URL(string: raw),
+                  let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+                  !open.contains(url.absoluteString) else { continue }
+            manager.appendSuspendedTab(url: url, title: parts.count > 1 ? parts[1] : (url.host() ?? raw))
+            added += 1
+        }
+        manager.saveSession()
+        Self.inform(added > 0 ? tr("\(added) tab dari Chrome ditambahkan", "\(added) tabs added from Chrome")
+                              : tr("Tidak ada tab baru", "No new tabs"),
+                    added > 0 ? tr("Tab-tab itu \"tidur\" dan baru dimuat saat Anda membukanya, jadi tidak langsung memakan RAM.",
+                                   "They're asleep and only load when you open them, so they don't use RAM right away.")
+                              : tr("Semua tab Chrome sudah terbuka di PY-Surf.", "All of Chrome's tabs are already open in PY-Surf."))
+    }
+
+    private static func inform(_ title: String, _ text: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.runModal()
+    }
+}

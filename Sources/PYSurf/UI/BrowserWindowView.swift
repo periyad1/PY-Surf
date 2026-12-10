@@ -17,6 +17,34 @@ struct BrowserWindowView: View {
 
     private var downloads: DownloadManager { manager.services.downloads }
 
+    /// Isi tab aktif: halaman web, Tab Baru, atau Mode Baca.
+    @ViewBuilder
+    private func mainPane(_ tab: BrowserTab) -> some View {
+        ZStack {
+            WebView(tab: tab)
+                .id(tab.id)
+            // Tab baru yang masih kosong: tampilkan halaman Tab Baru.
+            if tab.displayURL == nil, !tab.isLoading {
+                StartPage(manager: manager)
+            }
+            // Mode Baca menutupi halaman aslinya (tetap termuat di bawah).
+            if let article = manager.readerArticle, article.pageURL == tab.displayURL {
+                ReaderOverlay(manager: manager, article: article)
+            }
+            if manager.readerUnavailable {
+                Label(tr("Halaman ini tidak bisa ditampilkan dalam Mode Baca", "This page can't be shown in Reader"),
+                      systemImage: "doc.plaintext")
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 16)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+
     var body: some View {
         VStack(spacing: 0) {
             if !manager.isPrivate {
@@ -37,29 +65,16 @@ struct BrowserWindowView: View {
             }
 
             HStack(spacing: 0) {
-                if let tab = manager.selectedTab {
-                    ZStack {
-                        WebView(tab: tab)
-                            .id(tab.id)
-                        // Tab baru yang masih kosong: tampilkan halaman Tab Baru.
-                        if tab.displayURL == nil, !tab.isLoading {
-                            StartPage(manager: manager)
-                        }
-                        // Mode Baca menutupi halaman aslinya (tetap termuat di bawah).
-                        if let article = manager.readerArticle, article.pageURL == tab.displayURL {
-                            ReaderOverlay(manager: manager, article: article)
-                        }
-                        if manager.readerUnavailable {
-                            Label(tr("Halaman ini tidak bisa ditampilkan dalam Mode Baca", "This page can't be shown in Reader"),
-                                  systemImage: "doc.plaintext")
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(.regularMaterial, in: Capsule())
-                                .frame(maxHeight: .infinity, alignment: .top)
-                                .padding(.top, 16)
-                                .transition(.opacity)
-                        }
+                if let tab = manager.selectedTab, let split = manager.splitTab {
+                    // Split view (1.5): tab aktif di kiri, tab kedua di kanan; garis tengah bisa diseret.
+                    HSplitView {
+                        mainPane(tab)
+                            .frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
+                        SplitPane(manager: manager, tab: split)
+                            .frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
                     }
+                } else if let tab = manager.selectedTab {
+                    mainPane(tab)
                 } else {
                     Color(nsColor: .windowBackgroundColor)
                 }
@@ -77,6 +92,9 @@ struct BrowserWindowView: View {
             }
         }
         .frame(minWidth: 800, minHeight: 500)
+        .sheet(item: Binding(get: { manager.citationTrail }, set: { manager.citationTrail = $0 })) { request in
+            CitationTrailView(manager: manager, doi: request.doi)
+        }
         .navigationTitle(windowTitle)
         .focusedSceneValue(\.tabManager, manager)
         .onAppear {

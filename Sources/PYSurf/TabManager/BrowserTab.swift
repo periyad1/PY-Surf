@@ -117,7 +117,8 @@ final class BrowserTab: NSObject, Identifiable {
         guard media != .playing,
               webView.cameraCaptureState == .none,
               webView.microphoneCaptureState == .none,
-              !isSuspended, allowSelected || manager?.selectedID != id else { return }
+              !isSuspended, allowSelected || manager?.selectedID != id,
+              manager?.splitTabID != id else { return }   // tab di split view sedang tampil
 
         suspendedURL = current
         isSuspended = true

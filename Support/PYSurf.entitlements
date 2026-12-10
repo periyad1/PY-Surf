@@ -25,5 +25,12 @@
     <!-- Mengingat izin folder pustaka PDF yang dipilih pengguna -->
     <key>com.apple.security.files.bookmarks.app-scope</key>
     <true/>
+    <!-- "Ambil Tab dari Chrome": membaca daftar tab Chrome lewat AppleScript (macOS meminta izin) -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+    <key>com.apple.security.temporary-exception.apple-events</key>
+    <array>
+        <string>com.google.Chrome</string>
+    </array>
 </dict>
 </plist>
