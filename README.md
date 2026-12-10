@@ -37,6 +37,8 @@ PY-Surf adalah **browser untuk peneliti** di macOS, dibangun di atas **WebKit** 
 - Multi-tab, restore sesi otomatis (juga setelah crash), buka kembali tab yang ditutup
 - Address bar untuk URL dan pencarian, indikator HTTPS, progres loading; tombol **Salin** dan **Tempel & Buka**, DOI bisa langsung ditempel
 - **Bookmark berkategori** (☆ atau ⌘D, kelola di ⌥⌘B), cari di halaman (⌘F), swipe trackpad, pinch zoom
+- **Panel AI** (⌥⌘I): Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM di samping halaman dengan akun Anda sendiri; **Kirim ke AI** dengan perintah siap pakai (ringkas, metode, kelemahan, tinjauan pustaka)
+- **Sinkron dari Chrome** (Mac yang sama, otomatis): riwayat, kata kunci pencarian, dan bookmark baru Chrome ikut muncul di PY-Surf
 - **Indikator RAM** di toolbar: total RAM aplikasi + semua tab, rincian per tab, tidurkan tab dengan satu klik
 - **Kata sandi tersimpan** di Keychain Mac: tawaran simpan setelah login, isi dengan 🔑 / ⌥⌘A dan Touch ID, impor & ekspor CSV (Google, Chrome, Passwords)
 - Link `target="_blank"` dibuka di tab baru; upload file dan dialog halaman web
@@ -142,6 +144,8 @@ PY-Surf is a **browser for researchers** on macOS, built on **WebKit** with **Sw
 **Browsing**
 - Tabs, automatic session restore (also after a crash), reopen closed tabs
 - Address bar for URLs and search, HTTPS indicator, loading progress; **Copy** and **Paste & Go** buttons, paste a DOI directly
+- **AI panel** (⌥⌘I): Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM beside the page with your own account; **Send to AI** with ready-made prompts (summarize, method, weaknesses, literature review)
+- **Sync from Chrome** (same Mac, automatic): Chrome history, search terms, and new bookmarks show up in PY-Surf
 - **RAM indicator** in the toolbar: total RAM of the app + all tabs, per-tab breakdown, put tabs to sleep in one click
 - **Saved passwords** in the Mac Keychain: offer to save after signing in, fill in with 🔑 / ⌥⌘A and Touch ID, CSV import & export (Google, Chrome, Passwords)
 - **Bookmarks with categories** (☆ or ⌘D, manage with ⌥⌘B), find on page (⌘F), trackpad swipe, pinch to zoom

@@ -3,7 +3,7 @@
 > Browser web native untuk macOS yang ringan, privat, dan cepat.
 > Saudara dari [PY-Sys](https://github.com/periyad1/PY-Sys).
 
-**Status:** 🚧 v1.3 sedang dikerjakan · **Pembaruan terakhir:** 9 Desember 2026
+**Status:** ✅ v1.4 — berikutnya 1.5 · **Pembaruan terakhir:** 9 Desember 2026
 
 ---
 
@@ -161,7 +161,8 @@ Tujuan: semua kebutuhan menjelajah literatur untuk satu proyek riset ada di satu
 
 **1.3 — Rencana**
 - [x] Indikator RAM di toolbar dengan rincian per tab
-- [ ] Panel AI di samping (Gemini, Claude, ChatGPT, Perplexity, NotebookLM) dengan "Kirim ke AI"
+- [x] Sinkron satu arah dari Chrome di Mac yang sama: riwayat, pencarian, bookmark (1.4)
+- [x] Panel AI di samping (Gemini, ChatGPT, Claude, Perplexity, Copilot, NotebookLM) dengan "Kirim ke AI" (1.4)
 - [ ] Izin kamera/mikrofon per situs
 - [ ] Profil terpisah per workspace (login & cookie berbeda)
 - [ ] Impor riwayat dan tab terbuka dari Chrome/Edge/Brave/Firefox

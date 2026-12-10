@@ -293,6 +293,8 @@ private struct DataSettings: View {
                     .foregroundStyle(.secondary)
             }
 
+            ChromeSyncSection(sync: services.chromeSync)
+
             Section(tr("Cadangan", "Backup")) {
                 LabeledContent(tr("Semua workspace, tab, referensi, catatan, bookmark, riwayat", "All workspaces, tabs, references, notes, bookmarks, history")) {
                     Button(tr("Cadangkan…", "Back Up…")) { message = DataTransfer.backup() }
@@ -350,5 +352,48 @@ struct DownloadLocationSettings: View {
                 "Right-click → \"Download … As…\" always asks where to save, whatever you choose above."))
             .font(.caption)
             .foregroundStyle(.secondary)
+    }
+}
+
+// MARK: - Sinkron dari Chrome (1.4)
+
+private struct ChromeSyncSection: View {
+    let sync: ChromeSync
+
+    var body: some View {
+        @Bindable var sync = sync
+        Section(tr("Sinkron dari Google Chrome", "Sync from Google Chrome")) {
+            if sync.isConnected {
+                if sync.profiles.count > 1 {
+                    Picker(tr("Profil Chrome", "Chrome profile"), selection: $sync.profileID) {
+                        ForEach(sync.profiles) { profile in
+                            Text(profile.name).tag(profile.id)
+                        }
+                    }
+                }
+                Toggle(tr("Ambil juga bookmark baru dari Chrome", "Also bring in new Chrome bookmarks"), isOn: $sync.syncBookmarks)
+                HStack {
+                    Button(tr("Sinkron Sekarang", "Sync Now")) { sync.syncNow() }
+                    Button(tr("Hapus Riwayat dari Chrome", "Remove Chrome History")) { sync.removeImportedHistory() }
+                    Spacer()
+                    Button(tr("Putuskan", "Disconnect")) { sync.disconnect() }
+                }
+                if let result = sync.lastResult {
+                    Text(result).font(.caption).foregroundStyle(.secondary)
+                } else if let date = sync.lastSync {
+                    Text(tr("Terakhir dicek: ", "Last checked: ") + date.formatted(date: .omitted, time: .shortened))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            } else {
+                LabeledContent(tr("Riwayat, pencarian, dan bookmark Chrome di Mac ini", "Chrome history, searches, and bookmarks on this Mac")) {
+                    Button(tr("Hubungkan Chrome…", "Connect Chrome…")) { sync.connect() }
+                }
+            }
+            Text(tr("Satu arah, Chrome → PY-Surf, otomatis tiap ±30 detik. Yang Anda cari di Chrome muncul sebagai saran di address bar PY-Surf. Kata sandi Chrome tidak dibaca (pakai Impor CSV di Pengaturan → Kata Sandi). Akun Google / Chrome di perangkat lain tidak bisa disinkron.",
+                    "One way, Chrome → PY-Surf, automatically every ~30 seconds. What you search in Chrome shows up as suggestions in PY-Surf's address bar. Chrome passwords aren't read (use Import CSV in Settings → Passwords). Your Google account / Chrome on other devices can't be synced."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

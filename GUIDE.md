@@ -208,6 +208,34 @@ To save somewhere else just once without changing the setting: right-click → *
 
 **Limits:** these passwords don't sync to iPhone/iPad, and *passkey* sign-in isn't supported yet (both need special Apple permissions for paid developer apps). When you change Macs, move them with Export CSV → Import CSV.
 
+### AI panel
+
+**Why:** ask an AI about the article you're reading without switching apps or tabs.
+
+- Click **✨ AI Panel** in the toolbar or press **⌥⌘I**. The panel opens to the right of the page. Drag the line on its left edge to change its width.
+- Choose the AI at the top of the panel: **Gemini, ChatGPT, Claude, Perplexity, Copilot, or NotebookLM**. Sign in once with your own account; existing subscriptions (e.g. Gemini Pro, ChatGPT Plus, Claude Pro) still apply. No API key and no cost from PY-Surf.
+- **Send to AI:** pick a ready-made prompt: *Summarize this article, Explain the method, Weaknesses & limitations, Points for a literature review, Explain the key terms, Translate,* or *Send the text only*. PY-Surf takes the article text (or just the text you selected), adds the title, address, and DOI, and pastes it into the chat box. Check it, then press **Enter**. Shortcut for *Summarize*: **⇧⌥⌘I**. If the text didn't go in, click the chat box and press **⌘V**.
+- Very long text is cut at about 30,000 characters. For PDFs, select and copy the text, or upload the PDF to the AI directly.
+- Links in AI answers open in a new tab. **↗** opens the conversation in a tab.
+- **Saves RAM:** the AI page only loads when you first open the panel, and is released from memory when the panel has been closed for more than 10 minutes.
+- The AI panel isn't available in private windows.
+
+**Privacy:** page text is only sent to the AI you chose when you press **Send to AI**, and is subject to that AI provider's privacy policy. Don't send confidential data or research data you aren't allowed to share.
+
+### Sync from Google Chrome
+
+**Why:** what you open and search in Chrome also shows up in PY-Surf, handy if you still use Chrome alongside PY-Surf.
+
+- Open **Settings → Data → Sync from Google Chrome**, click **Connect Chrome…**, then click **Allow** (the Chrome folder is already selected). Only once.
+- After that, automatically every ~30 seconds:
+  - Chrome **history** goes into PY-Surf's History (⌘Y) and address bar suggestions. The first sync takes the last 90 days.
+  - **Search terms** from Chrome appear as suggestions while you type in PY-Surf's address bar.
+  - **New bookmarks** from Chrome arrive in the **Chrome** or **Chrome – folder name** categories (can be turned off). Bookmarks you delete in PY-Surf don't come back.
+- Several Chrome profiles? Choose the profile in the same settings.
+- **Remove Chrome History** removes all history and searches taken from Chrome, without touching PY-Surf's own history.
+
+**Limits:** one way (Chrome → PY-Surf) and only Chrome on the same Mac. Chrome on your phone/other Macs and your Google account can't be synced, because Google's Chrome Sync is closed to other browsers. Chrome passwords aren't read; move them with **Export CSV → Import CSV** (see *Saved passwords*). PY-Surf never changes Chrome's data.
+
 ### Bookmarks and categories
 
 **Why:** your bookmarks don't pile up in one long list. Group them, e.g. *Journals*, *Databases* (Scopus, Web of Science), *University* (student portal, library), *Writing Tools* (Overleaf, Grammarly).
@@ -431,6 +459,8 @@ PY-Surf is designed to stay light even with dozens of tabs open:
 | DOI (free-version & retraction check) | 7-day cache on your Mac | OpenAlex and Crossref. **Can be turned off** |
 | Keywords typed in the address bar (search suggestions) | — | Your chosen search engine. **Can be turned off**; never in private windows, for addresses, or for DOIs |
 | Saved passwords | Your Mac Keychain (encrypted) | Nowhere |
+| History, searches, and bookmarks taken from Chrome | Your Mac (read from the Chrome profile) | Nowhere |
+| Page text you send with **Send to AI** | — | The AI you chose in the AI panel, only when you press Send |
 | Update check | — | GitHub (latest version number only) |
 
 - **Tracker & ad blocking** is on by default.
@@ -512,6 +542,8 @@ An example for a doctoral student writing Chapter 2 of a dissertation:
 | ⇧⌘N | Private window |
 | ⇧⌘S | Save page as PDF |
 | ⌥⌘A | Fill in saved password |
+| ⌥⌘I | Show/hide the AI panel |
+| ⇧⌥⌘I | Send to AI: summarize this article |
 | ⌘P | Print |
 
 ### Tabs and navigation

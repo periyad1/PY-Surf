@@ -15,6 +15,8 @@ struct HistoryEntry: Codable, Identifiable, Hashable {
     let url: URL
     var title: String
     var visitedAt: Date
+    /// Asal kunjungan: nil = PY-Surf, "chrome" = diambil dari Google Chrome (1.4).
+    var source: String? = nil
 }
 
 @MainActor
@@ -45,6 +47,30 @@ final class HistoryStore {
                 entries.removeLast(entries.count - maxEntries)
             }
         }
+        scheduleSave()
+    }
+
+    /// Tambah kunjungan dari browser lain (Chrome). Kunjungan yang sama (alamat + menit) dilewati.
+    @discardableResult
+    func importVisits(_ visits: [(URL, String, Date)], source: String) -> Int {
+        guard !visits.isEmpty else { return 0 }
+        func key(_ url: URL, _ date: Date) -> String { "\(url.absoluteString)|\(Int(date.timeIntervalSince1970 / 60))" }
+        var known = Set(entries.map { key($0.url, $0.visitedAt) })
+        var added = 0
+        for (url, title, date) in visits where known.insert(key(url, date)).inserted {
+            entries.append(HistoryEntry(url: url, title: title, visitedAt: date, source: source))
+            added += 1
+        }
+        guard added > 0 else { return 0 }
+        entries.sort { $0.visitedAt > $1.visitedAt }
+        if entries.count > maxEntries { entries.removeLast(entries.count - maxEntries) }
+        scheduleSave()
+        return added
+    }
+
+    /// Hapus semua kunjungan dari satu sumber (mis. "chrome").
+    func removeAll(source: String) {
+        entries.removeAll { $0.source == source }
         scheduleSave()
     }
 

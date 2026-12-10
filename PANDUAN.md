@@ -208,6 +208,34 @@ Untuk sesekali menyimpan di tempat lain tanpa mengubah pengaturan: klik kanan �
 
 **Keterbatasan:** kata sandi ini tidak disinkronkan ke iPhone/iPad, dan login dengan *passkey* belum didukung (keduanya memerlukan izin khusus dari Apple untuk aplikasi berbayar). Bila Mac diganti, pindahkan dengan Ekspor CSV → Impor CSV.
 
+### Panel AI
+
+**Manfaat:** bertanya ke AI tentang artikel yang sedang dibaca tanpa berpindah aplikasi atau tab.
+
+- Klik **✨ Panel AI** di toolbar atau tekan **⌥⌘I**. Panel muncul di kanan halaman. Lebarnya bisa diubah dengan menyeret garis di sisi kirinya.
+- Pilih AI-nya di atas panel: **Gemini, ChatGPT, Claude, Perplexity, Copilot, atau NotebookLM**. Login sekali dengan akun Anda sendiri; langganan yang sudah ada (mis. Gemini Pro, ChatGPT Plus, Claude Pro) tetap berlaku. Tidak perlu kunci API dan tidak ada biaya dari PY-Surf.
+- **Kirim ke AI:** pilih perintah siap pakai, yaitu *Ringkas artikel ini, Jelaskan metodenya, Kelemahan & keterbatasan, Poin untuk tinjauan pustaka, Jelaskan istilah penting, Terjemahkan,* atau *Kirim teksnya saja*. PY-Surf mengambil teks artikel (atau hanya teks yang Anda blok), menambahkan judul, alamat, dan DOI, lalu menempelkannya di kotak chat. Periksa, lalu tekan **Enter**. Pintasan untuk *Ringkas*: **⇧⌥⌘I**. Bila teks belum masuk, klik kotak chat dan tekan **⌘V**.
+- Teks yang sangat panjang dipotong di ±30.000 karakter. Untuk PDF, blok teksnya lalu salin, atau unggah PDF-nya langsung ke AI.
+- Tautan dari jawaban AI dibuka di tab baru. **↗** membuka percakapan di tab.
+- **Hemat RAM:** halaman AI baru dimuat saat panel pertama kali dibuka, dan dilepas dari memori bila panel tertutup lebih dari 10 menit.
+- Panel AI tidak tersedia di jendela private.
+
+**Privasi:** teks halaman hanya dikirim ke AI pilihan Anda saat Anda menekan **Kirim ke AI**, dan mengikuti kebijakan privasi penyedia AI tersebut. Jangan kirim data rahasia atau data penelitian yang belum boleh dibagikan.
+
+### Sinkron dari Google Chrome
+
+**Manfaat:** yang Anda buka dan cari di Chrome ikut muncul di PY-Surf, cocok bila Anda masih memakai Chrome berdampingan dengan PY-Surf.
+
+- Buka **Pengaturan → Data → Sinkron dari Google Chrome**, klik **Hubungkan Chrome…**, lalu klik **Izinkan** (folder Chrome sudah dipilihkan). Cukup sekali.
+- Setelah itu, otomatis tiap ±30 detik:
+  - **Riwayat** Chrome masuk ke Riwayat PY-Surf (⌘Y) dan saran address bar. Sinkron pertama mengambil 90 hari terakhir.
+  - **Kata kunci yang dicari** di Chrome muncul sebagai saran saat Anda mengetik di address bar PY-Surf.
+  - **Bookmark baru** dari Chrome masuk dengan kategori **Chrome** atau **Chrome – nama folder** (bisa dimatikan). Bookmark yang Anda hapus di PY-Surf tidak muncul lagi.
+- Punya beberapa profil Chrome? Pilih profilnya di pengaturan yang sama.
+- **Hapus Riwayat dari Chrome** membuang semua riwayat dan pencarian yang diambil dari Chrome, tanpa menyentuh riwayat PY-Surf sendiri.
+
+**Batasan:** satu arah (Chrome → PY-Surf) dan hanya Chrome di Mac yang sama. Chrome di HP/Mac lain dan akun Google tidak bisa disinkron, karena Chrome Sync milik Google tertutup untuk browser lain. Kata sandi Chrome tidak dibaca; pindahkan lewat **Ekspor CSV → Impor CSV** (lihat *Kata sandi tersimpan*). PY-Surf tidak pernah mengubah data Chrome.
+
 ### Bookmark dan kategori
 
 **Manfaat:** bookmark tidak menumpuk dalam satu daftar panjang. Kelompokkan, misalnya: *Jurnal*, *Basis Data* (Scopus, SINTA, Garuda), *Kampus* (SIAKAD, perpustakaan), *Alat Menulis* (Overleaf, Grammarly).
@@ -431,6 +459,8 @@ PY-Surf dirancang agar tetap ringan walaupun puluhan tab terbuka:
 | Nomor DOI (cek versi gratis & retraksi) | Cache 7 hari di Mac Anda | OpenAlex dan Crossref. **Bisa dimatikan** |
 | Kata kunci yang diketik di address bar (saran pencarian) | — | Mesin pencari pilihan Anda. **Bisa dimatikan**; tidak pernah di jendela private, untuk alamat, atau untuk DOI |
 | Kata sandi tersimpan | Keychain Mac Anda (terenkripsi) | Tidak ke mana pun |
+| Riwayat, pencarian, dan bookmark yang diambil dari Chrome | Mac Anda (dibaca dari profil Chrome) | Tidak ke mana pun |
+| Teks halaman yang Anda kirim lewat **Kirim ke AI** | — | AI pilihan Anda di panel AI, hanya saat Anda menekan Kirim |
 | Pemeriksaan pembaruan | — | GitHub (hanya nomor versi terbaru) |
 
 - **Pemblokir pelacak & iklan** aktif secara bawaan.
@@ -512,6 +542,8 @@ Contoh untuk mahasiswa doktoral yang menulis Bab 2 disertasi:
 | ⇧⌘N | Jendela private |
 | ⇧⌘S | Simpan halaman sebagai PDF |
 | ⌥⌘A | Isi kata sandi tersimpan |
+| ⌥⌘I | Buka/tutup panel AI |
+| ⇧⌥⌘I | Kirim ke AI: ringkas artikel ini |
 | ⌘P | Cetak |
 
 ### Tab dan navigasi

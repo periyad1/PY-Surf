@@ -2,6 +2,13 @@
 
 ## Belum dirilis
 
+## 1.4.0 — 2026-12-10
+
+- Panel AI (⌥⌘I atau ✨ di toolbar): Gemini, ChatGPT, Claude, Perplexity, Copilot, atau NotebookLM di samping halaman dengan akun Anda sendiri, tanpa kunci API; lebarnya bisa diubah
+- Kirim ke AI (⇧⌥⌘I untuk Ringkas): teks artikel atau teks terpilih + judul, alamat, dan DOI ditempel di kotak chat dengan perintah siap pakai (ringkas, metode, kelemahan, tinjauan pustaka, istilah, terjemahan)
+- Sinkron dari Google Chrome di Mac yang sama (Pengaturan → Data): riwayat, kata kunci pencarian (jadi saran di address bar), dan bookmark baru Chrome masuk otomatis tiap ±30 detik, satu arah; kata sandi Chrome tidak dibaca
+- Hemat RAM: halaman AI baru dimuat saat panel dibuka dan dilepas bila panel tertutup lebih dari 10 menit
+
 ## 1.3.0 — 2026-12-09
 
 - Indikator RAM di toolbar: total RAM PY-Surf (aplikasi + semua proses tab) dengan warna hijau/kuning/merah; klik untuk rincian (aplikasi, tab, GPU, jaringan, CPU), RAM per tab, menidurkan satu tab, atau menidurkan semua tab latar. Angka proses tab dikirim PY-Sys 1.7.7+ karena sandbox Apple melarang PY-Surf mengukurnya sendiri. Bisa disembunyikan di Pengaturan → Privasi & RAM

@@ -24,6 +24,8 @@ final class AppServices {
     let theme = ThemeSettings()
     let scholarly = ScholarlyChecker()
     let passwords = PasswordStore()
+    let aiPanel = AIPanelModel()
+    let chromeSync = ChromeSync()
 
     /// Workspace per proyek; jendela utama menampilkan workspace aktif.
     private(set) var workspaces: WorkspaceStore!

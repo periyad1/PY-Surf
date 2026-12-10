@@ -36,31 +36,38 @@ struct BrowserWindowView: View {
                 Divider()
             }
 
-            if let tab = manager.selectedTab {
-                ZStack {
-                    WebView(tab: tab)
-                        .id(tab.id)
-                    // Tab baru yang masih kosong: tampilkan halaman Tab Baru.
-                    if tab.displayURL == nil, !tab.isLoading {
-                        StartPage(manager: manager)
+            HStack(spacing: 0) {
+                if let tab = manager.selectedTab {
+                    ZStack {
+                        WebView(tab: tab)
+                            .id(tab.id)
+                        // Tab baru yang masih kosong: tampilkan halaman Tab Baru.
+                        if tab.displayURL == nil, !tab.isLoading {
+                            StartPage(manager: manager)
+                        }
+                        // Mode Baca menutupi halaman aslinya (tetap termuat di bawah).
+                        if let article = manager.readerArticle, article.pageURL == tab.displayURL {
+                            ReaderOverlay(manager: manager, article: article)
+                        }
+                        if manager.readerUnavailable {
+                            Label(tr("Halaman ini tidak bisa ditampilkan dalam Mode Baca", "This page can't be shown in Reader"),
+                                  systemImage: "doc.plaintext")
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(.regularMaterial, in: Capsule())
+                                .frame(maxHeight: .infinity, alignment: .top)
+                                .padding(.top, 16)
+                                .transition(.opacity)
+                        }
                     }
-                    // Mode Baca menutupi halaman aslinya (tetap termuat di bawah).
-                    if let article = manager.readerArticle, article.pageURL == tab.displayURL {
-                        ReaderOverlay(manager: manager, article: article)
-                    }
-                    if manager.readerUnavailable {
-                        Label(tr("Halaman ini tidak bisa ditampilkan dalam Mode Baca", "This page can't be shown in Reader"),
-                              systemImage: "doc.plaintext")
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.regularMaterial, in: Capsule())
-                            .frame(maxHeight: .infinity, alignment: .top)
-                            .padding(.top, 16)
-                            .transition(.opacity)
-                    }
+                } else {
+                    Color(nsColor: .windowBackgroundColor)
                 }
-            } else {
-                Color(nsColor: .windowBackgroundColor)
+                // Panel AI di kanan (tidak di jendela private).
+                if !manager.isPrivate, manager.services.aiPanel.isVisible {
+                    AIPanelResizeHandle(model: manager.services.aiPanel)
+                    AIPanelView(model: manager.services.aiPanel, manager: manager)
+                }
             }
         }
         .overlay(alignment: .top) {
@@ -145,6 +152,18 @@ struct BrowserWindowView: View {
                     }
                     .help(tr("Cari tab, referensi, catatan, dan highlight (⇧⌘F)",
                              "Search tabs, references, notes, and highlights (⇧⌘F)"))
+                }
+            }
+
+            if !manager.isPrivate {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        manager.services.aiPanel.isVisible.toggle()
+                    } label: {
+                        Label(tr("Panel AI", "AI Panel"), systemImage: "sparkles")
+                    }
+                    .help(tr("Panel AI: Gemini, ChatGPT, Claude, dan lainnya di samping halaman (⌥⌘I)",
+                             "AI panel: Gemini, ChatGPT, Claude, and more beside the page (⌥⌘I)"))
                 }
             }
 

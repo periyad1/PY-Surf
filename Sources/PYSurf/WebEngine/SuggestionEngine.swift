@@ -40,7 +40,8 @@ enum SuggestionEngine {
         tabs: [BrowserTab],
         currentTabID: UUID?,
         bookmarks: [Bookmark],
-        history: [HistoryEntry]
+        history: [HistoryEntry],
+        searchHistory: [String] = []
     ) -> [Suggestion] {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !query.isEmpty else { return [] }
@@ -101,7 +102,13 @@ enum SuggestionEngine {
             ))
         }
 
-        // 3. Selalu ada pilihan "cari"
+        // 3. Kata kunci yang pernah dicari (dari Chrome)
+        for term in searchHistory where results.count < limit - 1 {
+            guard let url = URLResolver.searchURL(for: term) else { continue }
+            results.append(Suggestion(id: "searched-\(term)", kind: .search, title: term, url: url, tabID: nil))
+        }
+
+        // 4. Selalu ada pilihan "cari"
         if let searchURL = URLResolver.searchURL(for: rawQuery) {
             results.append(Suggestion(id: "search", kind: .search, title: rawQuery, url: searchURL, tabID: nil))
         }

@@ -404,7 +404,8 @@ final class TabManager {
             tabs: tabs,
             currentTabID: selectedID,
             bookmarks: services.bookmarks.items,
-            history: isPrivate ? [] : Array(HistoryStore.shared.entries.prefix(4_000))
+            history: isPrivate ? [] : Array(HistoryStore.shared.entries.prefix(4_000)),
+            searchHistory: isPrivate ? [] : services.chromeSync.matchingTerms(query)
         )
         selectedSuggestionIndex = nil
         fetchOnlineSuggestions(for: query)

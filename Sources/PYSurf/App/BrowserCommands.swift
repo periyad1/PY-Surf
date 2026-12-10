@@ -28,6 +28,11 @@ struct BrowserCommands: Commands {
 
     private var manager: TabManager { focusedManager ?? services.mainManager }
 
+    private func sendToAI(_ prompt: AIPrompt) {
+        guard !manager.isPrivate else { NSSound.beep(); return }
+        manager.services.aiPanel.send(prompt, from: manager)
+    }
+
     var body: some Commands {
         // MARK: Menu aplikasi
         CommandGroup(replacing: .appInfo) {
@@ -156,6 +161,26 @@ struct BrowserCommands: Commands {
             }
             .keyboardShortcut("r", modifiers: [.command, .option])
             .disabled(manager.selectedTab?.displayURL == nil)
+
+            Divider()
+
+            // Tanpa .disabled: status menu tidak selalu ikut diperbarui (lihat 1.1.0).
+            Button(tr("Panel AI", "AI Panel")) {
+                guard !manager.isPrivate else { NSSound.beep(); return }
+                manager.services.aiPanel.isVisible.toggle()
+            }
+            .keyboardShortcut("i", modifiers: [.command, .option])
+
+            Menu(tr("Kirim ke AI", "Send to AI")) {
+                ForEach(AIPrompt.allCases) { prompt in
+                    if prompt == .summarize {
+                        Button(prompt.title) { sendToAI(prompt) }
+                            .keyboardShortcut("i", modifiers: [.command, .option, .shift])
+                    } else {
+                        Button(prompt.title) { sendToAI(prompt) }
+                    }
+                }
+            }
 
             Divider()
 
